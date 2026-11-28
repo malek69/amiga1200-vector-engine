@@ -37,16 +37,11 @@
 - **Exit:** `LMB`, **Fire (Joystick Port 2 / THEA1200)**, or `ESC`.
 
 ## Engine Capabilities
-- **N-gon XOR LUT Rasterizer:** fast arbitrary-vertex polygon filling and hole cutouts via a 512 KB prefix table in Fast RAM.
-- **M68020+ / AGA & 4CH Paula DMA:** VBL-locked `50.00 FPS PAL` double-buffering, 4CH PCM audio (LED filter off), and Python video converters (`tools/`).
-
-## What is New in v1.1.3
-- **Fluke Tribute & FLUKE II (`tools/build_fluke_demo.py`, `tools/build_fluke2_demo.py`):** two multi-act **50.00 FPS PAL** real-time vector demos (prismatic kaleidoscope, 3D vortex tunnel, shaded icosahedron, extruded 3D *FLUKE 2* typography, 3D Cyber Torus, *Viper 3D* starfighter, and geodesic morphing) with hardware **Paula DMA Stereo** and dynamic **Copper raster gradients**.
-- **Zero-Skip 4-Bitplane C2P & Fast Clear (`src/c2p_chunky.i`, `src/fast_clear.i`):** background-skipping Chunky-to-Planar converter (`beq.s`) and unrolled Fast RAM clear locking `50.00 FPS PAL` even on stock `68020` and `THEA1200`.
-
-## What is New in v1.1.2
-- **AGA + Blitter AA `320x256` (`BPLCON0 = $A200`, `DDFSTRT = $0028, DDFSTOP = $00B8`, `FMODE = $0003`):** 2x horizontal sharpness with 64-bit DMA and zero CPU contention.
-- **Fast-RAM Backbuffer + `movem.l` Burst & THEA1200:** Fast-RAM rasterization, `48 B/iter` Chip-RAM copy, and THEA1200 gamepad exit.
+- **Multi-Pipeline Vector Rasterizer (`50.00 FPS PAL`):** 16-bit edge scanning with polygon hole cutouts via a 512 KB XOR LUT prefix table in Fast RAM, paired with a borderless 256-color AGA N-gon polygon renderer (`src/eon_poly_player.i`).
+- **Fast-RAM to Chip-RAM Pipeline (`Zero-Skip C2P` & `movem.l`):** off-screen Fast RAM rendering, unrolled buffer clearing (`src/fast_clear.i`), background-skipping Chunky-to-Planar conversion (`src/c2p_chunky.i`), and `48 B/iter` `movem.l` burst transfers locking `50 FPS` even on stock `68020`.
+- **AGA Display Modes & Dynamic Copper:** supports `320x256` AGA + 8-shade **Blitter AA** (`FMODE = $0003`, 64-bit DMA), native `640x256` AGA Hi-Res, `640x512` Interlace, and VBL-driven Copper raster gradients at zero CPU cost.
+- **Hardware Paula 4CH Stereo DMA Audio:** double-buffered Fast-to-Chip PCM streaming (IRQ Level 4) and wide hardware stereo loops with the analog LED low-pass filter disabled.
+- **Native `MC68060` & Kickstart-Free Boot:** full `68060` cache configuration (`CACR = $A0808000`), custom **WHDLoad Slave v17** (`ws_KickSize=0`) requiring no Kickstart ROM images, and native **THEA1200** joypad exit support.
 
 ## Engine Architecture &amp; Modules (`src/`)
 

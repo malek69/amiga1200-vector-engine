@@ -37,21 +37,13 @@
 - **Wyjście:** `LMB`, **Fire (Joystick Port 2 / THEA1200)** lub `ESC`.
 
 ## Możliwości silnika
-- **Rasteryzator N-gon XOR LUT:** szybkie wypelnianie wielokatow i wycinanie otworow (cutouts) w oparciu o 512 KB tablice prefiksow w Fast RAM.
-- **Potok M68020+ / AGA & Paula 4CH DMA:** podwojne buforowanie VBL `50.00 FPS PAL`, 4-kanalowe audio PCM (filtr LED wyl.) oraz konwertery wideo `tools/`.
+- **Wielopotomowy rasteryzer wektorowy (`50.00 FPS PAL`):** 16-bitowe skanowanie krawędzi z wycinaniem otworów (*cutouts*) przez 512 KB tablicę prefiksów XOR LUT w Fast RAM oraz bezkonturowy renderer wielokątów N-gon w 256 kolorach AGA (`src/eon_poly_player.i`).
+- **Potok Fast-RAM -> Chip-RAM (`Zero-Skip C2P` & `movem.l`):** renderowanie klatek w Fast RAM, rozwinięte czyszczenie bufora (`src/fast_clear.i`), konwersja Chunky-to-Planar z pomijaniem pustych bloków tła (`src/c2p_chunky.i`) oraz transfer blokowy `48 B/iter` — pełne `50 FPS` nawet na bazowym `68020`.
+- **Tryby obrazu AGA i dynamiczny Copper:** obsługa trybów `320x256` AGA + 8-odcieniowy **Blitter AA** (`FMODE = $0003`, 64-bitowe DMA), natywnego `640x256` AGA Hi-Res, `640x512` Interlace oraz przełączanych w przerwaniu VBL wielobarwnych rastrów Coppera (0% narzutu CPU).
+- **Sprzętowe audio Paula 4CH Stereo DMA:** strumieniowe odtwarzanie PCM z Fast RAM przez podwójne bufory w Chip RAM (IRQ Level 4) oraz wielokanałowe pętle stereo z wyłączonym filtrem dolnoprzepustowym LED.
+- **Natywna obsługa `MC68060` i boot bez Kickstartu:** pełne wykorzystanie pamięci podręcznej `68060` (`CACR = $A0808000`), autorski **WHDLoad Slave v17** (`ws_KickSize=0`) uruchamiający produkcje bez plików Kickstart ROM oraz obsługa wyjścia padem **THEA1200**.
 
-- **Zero-Skip C2P & Fast Clear (`src/c2p_chunky.i`, `src/fast_clear.i`):** sprzętowo zoptymalizowana konwersja Chunky-to-Planar i czyszczenie bufora w Fast RAM gwarantujące `50.00 FPS PAL`.
-- **Wielotonowy odtwarzacz scen rotoskopowych *Eon* (TBL) (`src/eon_poly_player.i`):** bezkonturowy rasteryzer wielokątów N-gon w 256 kolorach AGA przeniesiony z gry *Aether Falcon: Vanguard* oraz natywna obsługa **MC68060 (`CACR = $A0808000`, 7.5 MB Fast RAM)**.
-
-## Co nowego w v1.1.3
-- **Fluke Tribute & FLUKE II (`tools/build_fluke_demo.py`, `tools/build_fluke2_demo.py`):** dwa wieloaktowe dema wektorowe **50.00 FPS PAL** (kalejdoskop pryzmatyczny, tunel 3D, cieniowany dwudziestościan, bryłowy napis 3D *FLUKE 2*, 3D Cyber Torus, myśliwiec *Viper 3D* oraz morfing sfery geodezyjnej) ze sprzętowym **Stereo Paula DMA** oraz dynamicznym **rastrem Coppera**.
-- **Zero-Skip 4-Bitplane C2P & Fast Clear (`src/c2p_chunky.i`, `src/fast_clear.i`):** konwersja Chunky-to-Planar z pomijaniem bloków tła (`beq.s`) utrzymująca sztywne `50.00 FPS PAL` nawet na bazowym `68020` oraz `THEA1200`.
-
-## Co nowego w v1.1.2
-- **AGA + Blitter AA `320x256` (`BPLCON0 = $A200`, `DDFSTRT = $0028, DDFSTOP = $00B8`, `FMODE = $0003`):** 2x wyzsza ostrosc pozioma wektorow z 64-bitowym DMA bez dlawienia CPU.
-- **Fast-RAM Backbuffer + `movem.l` Burst & THEA1200:** rysowanie w Fast RAM, transfer blokowy `48 B/iter` do Chip RAM oraz wyjscie padem THEA1200.
-
-## Architektura i Moduly Silnika (`src/`)
+## Architektura i Moduły Silnika (`src/`)
 
 | Modul | Rola w silniku | Mechanizmy sprzetowe i algorytmy |
 | :--- | :--- | :--- |

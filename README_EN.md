@@ -17,7 +17,7 @@
 | Fluke Tribute v1.1.3 | FLUKE II — The Sequel v1.1.3 |
 | :---: | :---: |
 | ![Fluke Tribute](screenshots/fluke1.png) | ![FLUKE II](screenshots/fluke2.png) |
-| **1. Standard `020` (`320x256` AGA Stereo):**<br>[.LHA](https://github.com) · [.ZIP](https://github.com)<br>**2. THEA1200 (`320x256` AGA Stereo):**<br>[.LHA](https://github.com) · [.ZIP](https://github.com)<br>**3. Turbo `MC68060` (`320x256` AGA Stereo):**<br>[.LHA](https://github.com) · [.ZIP](https://github.com) | **1. Standard `020` (`320x256` AGA Stereo):**<br>[.LHA](https://github.com) · [.ZIP](https://github.com)<br>**2. THEA1200 (`320x256` AGA Stereo):**<br>[.LHA](https://github.com) · [.ZIP](https://github.com)<br>**3. Turbo `MC68060` (`320x256` AGA Stereo):**<br>[.LHA](https://github.com) · [.ZIP](https://github.com) |
+| **1. Standard `020` (`320x256` AGA Stereo):**<br>[.LHA](https://github.com/FlukeA1200_AGA_020.lha) · [.ZIP](https://github.com/FlukeA1200_AGA_020_FSUAE.zip)<br>**2. THEA1200 (`320x256` AGA Stereo):**<br>[.LHA](https://github.com/FlukeA1200_AGA_THEA1200.lha) · [.ZIP](https://github.com/FlukeA1200_AGA_THEA1200_FSUAE.zip)<br>**3. Turbo `MC68060` (`320x256` AGA Stereo):**<br>[.LHA](https://github.com/FlukeA1200_AGA_060.lha) · [.ZIP](https://github.com/FlukeA1200_AGA_060_FSUAE.zip) | **1. Standard `020` (`320x256` AGA Stereo):**<br>[.LHA](https://github.com/Fluke2_AGA_020.lha) · [.ZIP](https://github.com/Fluke2_AGA_020_FSUAE.zip)<br>**2. THEA1200 (`320x256` AGA Stereo):**<br>[.LHA](https://github.com/Fluke2_AGA_THEA1200.lha) · [.ZIP](https://github.com/Fluke2_AGA_THEA1200_FSUAE.zip)<br>**3. Turbo `MC68060` (`320x256` AGA Stereo):**<br>[.LHA](https://github.com/Fluke2_AGA_060.lha) · [.ZIP](https://github.com/Fluke2_AGA_060_FSUAE.zip) |
 
 ## Three Target Profiles (`--profile`)
 | Profile (`--profile`) | Target Hardware | Resolution & Pipeline | Audio & Detail Budget |
@@ -26,7 +26,7 @@
 | **`thea1200`** | **THEA1200**, **Amiberry (PC)**, **FS-UAE** | Native **`640x256` AGA Hi-Res** + Fast-RAM `movem.l` @ `50 FPS` | `12.1-16.5 kHz` PCM, up to `650` vertices |
 | **`060`** | Turbo **`MC68060` (50+ MHz, Z3 Fast RAM)** | **`640x512` AGA Hi-Res Interlace** (`1:1`, 0 stair-stepping) | `16.5 kHz` PCM, up to `1200` vertices |
 
-## Package Variants & Verified Compatibility (v1.1.2)
+## Package Variants & Verified Compatibility (v1.1.3)
 - **`.lha` (`*_AGA_THEA1200.lha` — RetroArch PUAE / THEA1200 / Real A1200):** packed with Amiga LHA Level 1 headers and 78-byte `WBPROJECT` WHDLoad icons. Tested and verified out-of-the-box via **Load Content** in **RetroArch (`PUAE` core)** and **THEA1200 (`Amiberry`)**.
 - **`.zip` (`*_AGA_THEA1200_FSUAE.zip` — FS-UAE Launcher / WinUAE):** standard WHDLoad ZIP archive supported natively without external `python-lhafile` plugins. 1-click auto-boot via `S/startup-sequence` — simply mount the `.zip` as Hard Drive (`DH0`) on an A1200 (8 MB Fast RAM) profile and click **Start**.
 
@@ -39,6 +39,10 @@
 ## Engine Capabilities
 - **N-gon XOR LUT Rasterizer:** fast arbitrary-vertex polygon filling and hole cutouts via a 512 KB prefix table in Fast RAM.
 - **M68020+ / AGA & 4CH Paula DMA:** VBL-locked `50.00 FPS PAL` double-buffering, 4CH PCM audio (LED filter off), and Python video converters (`tools/`).
+
+## What is New in v1.1.3
+- **Fluke Tribute & FLUKE II (`tools/build_fluke_demo.py`, `tools/build_fluke2_demo.py`):** two multi-act **50.00 FPS PAL** real-time vector demos (prismatic kaleidoscope, 3D vortex tunnel, shaded icosahedron, extruded 3D *FLUKE 2* typography, 3D Cyber Torus, *Viper 3D* starfighter, and geodesic morphing) with hardware **Paula DMA Stereo** and dynamic **Copper raster gradients**.
+- **Zero-Skip 4-Bitplane C2P & Fast Clear (`src/c2p_chunky.i`, `src/fast_clear.i`):** background-skipping Chunky-to-Planar converter (`beq.s`) and unrolled Fast RAM clear locking `50.00 FPS PAL` even on stock `68020` and `THEA1200`.
 
 ## What is New in v1.1.2
 - **AGA + Blitter AA `320x256` (`BPLCON0 = $A200`, `DDFSTRT = $0028, DDFSTOP = $00B8`, `FMODE = $0003`):** 2x horizontal sharpness with 64-bit DMA and zero CPU contention.
@@ -61,6 +65,8 @@
 ---
 
 ## Developer Toolchain (`tools/`)
+
+- **`tools/build_fluke_demo.py` & `tools/build_fluke2_demo.py`** — builders for *Fluke Tribute* and *FLUKE II — The Sequel* (`320x256` AGA @ `50 FPS`, Paula Stereo DMA, dynamic Copper rasters, packaging `.lha` + `*_FSUAE.zip` for `standard`, `thea1200`, `060`).
 
 - **`tools/build_median.py`** — dedicated pipeline converting *Median* (`624x496` -> `320x256` AGA + Blitter AA @ `50 FPS`, dual black/red layer extraction, polygon simplification, and packaging into `.lha` + `*_FSUAE.zip`).
 - **`tools/build_demo.py`** — universal video-to-vector `320x256` AGA + Blitter AA AGA converter (`--video`, `--fps`, `--threshold`, `--crop-43`, `--thin-lines`) compiling the M68020 executable (`vasmm68k_mot`), WHDLoad Slave, `.lha`, and `*_FSUAE.zip` archives.

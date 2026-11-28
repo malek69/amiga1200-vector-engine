@@ -2,16 +2,22 @@
 
 ![Logo](docs/engine_logo_v4.png)
 
-# Amiga 1200 / THEA1200 Vector Stream Demo Engine v1.1.2
+# Amiga 1200 / THEA1200 Vector Stream Demo Engine v1.1.3
 
 **Bare-metalowy silnik wektorowy M68020+ / AGA + Blitter AA 320x256 @ 50.00 FPS PAL** (*malek69 & Gemini AI, 2026*)
 
-## Pobieranie i Podgląd (v1.1.2 — 3 Obozy Wydawnicze)
+## Pobieranie i Podgląd (v1.1.3 — 3 Obozy Wydawnicze)
 
 | Median A1200 v1.1.1 | Bad Apple!! A1200 v1.1.0 | Intrinsic Gravity (Still) v1.1.2 |
 | :---: | :---: | :---: |
 | ![Median](docs/preview_median.png) | ![Bad Apple](docs/preview.png) | ![Intrinsic Gravity](docs/preview_ig.png) |
 | **1. Standard `020` (`320x256` + Blitter AA):**<br>[.LHA](https://github.com/malek69/amiga1200-vector-engine/releases/download/v1.1.2/MedianA1200_AGA_THEA1200.lha) · [.ZIP](https://github.com/malek69/amiga1200-vector-engine/releases/download/v1.1.2/MedianA1200_AGA_THEA1200_FSUAE.zip)<br>**2. THEA1200 (`640x256` AGA Hi-Res):**<br>[.LHA](https://github.com/malek69/amiga1200-vector-engine/releases/download/v1.1.2/MedianA1200_AGA_HiRes640.lha) · [.ZIP](https://github.com/malek69/amiga1200-vector-engine/releases/download/v1.1.2/MedianA1200_AGA_HiRes640_FSUAE.zip)<br>**3. Turbo `MC68060` (`640x512` Interlace):**<br>[.LHA](https://github.com/malek69/amiga1200-vector-engine/releases/download/v1.1.2/MedianA1200_AGA_060_HiRes512.lha) · [.ZIP](https://github.com/malek69/amiga1200-vector-engine/releases/download/v1.1.2/MedianA1200_AGA_060_HiRes512_FSUAE.zip) | **1. Standard `020` (`320x256` + Blitter AA):**<br>[.LHA](https://github.com/malek69/amiga1200-vector-engine/releases/download/v1.1.2/BadappleA1200_AGA_THEA1200.lha) · [.ZIP](https://github.com/malek69/amiga1200-vector-engine/releases/download/v1.1.2/BadappleA1200_AGA_THEA1200_FSUAE.zip)<br>**2. THEA1200 (`640x256` AGA Hi-Res):**<br>[.LHA](https://github.com/malek69/amiga1200-vector-engine/releases/download/v1.1.2/BadappleA1200_AGA_HiRes640.lha) · [.ZIP](https://github.com/malek69/amiga1200-vector-engine/releases/download/v1.1.2/BadappleA1200_AGA_HiRes640_FSUAE.zip)<br>**3. Turbo `MC68060` (`640x512` Interlace):**<br>[.LHA](https://github.com/malek69/amiga1200-vector-engine/releases/download/v1.1.2/BadappleA1200_AGA_060_HiRes512.lha) · [.ZIP](https://github.com/malek69/amiga1200-vector-engine/releases/download/v1.1.2/BadappleA1200_AGA_060_HiRes512_FSUAE.zip) | **3. Intrinsic Gravity (Still — `pixtur` & `Hoffman`)**:<br>• **020 + Blitter AA (`320×256`)**: [.LHA](releases/v1.1.0/Intrinsicgravity_THEA1200.lha) · [.ZIP](releases/v1.1.0/Intrinsicgravity_THEA1200_FSUAE.zip)<br>• **THEA1200 HiRes (`640×256`)**: [.LHA](releases/v1.1.0/Intrinsicgravity_HiRes640.lha) · [.ZIP](releases/v1.1.0/Intrinsicgravity_HiRes640_FSUAE.zip)<br>• **060 Interlace (`640×512`)**: [.LHA](releases/v1.1.0/Intrinsicgravity_060_HiRes512.lha) · [.ZIP](releases/v1.1.0/Intrinsicgravity_060_HiRes512_FSUAE.zip) |
+
+
+| Fluke Tribute v1.1.3 | FLUKE II — The Sequel v1.1.3 |
+| :---: | :---: |
+| ![Fluke Tribute](screenshots/fluke1.png) | ![FLUKE II](screenshots/fluke2.png) |
+| **1. Standard `020` (`320x256` AGA Stereo):**<br>[.LHA](https://github.com) · [.ZIP](https://github.com)<br>**2. THEA1200 (`320x256` AGA Stereo):**<br>[.LHA](https://github.com) · [.ZIP](https://github.com)<br>**3. Turbo `MC68060` (`320x256` AGA Stereo):**<br>[.LHA](https://github.com) · [.ZIP](https://github.com) | **1. Standard `020` (`320x256` AGA Stereo):**<br>[.LHA](https://github.com) · [.ZIP](https://github.com)<br>**2. THEA1200 (`320x256` AGA Stereo):**<br>[.LHA](https://github.com) · [.ZIP](https://github.com)<br>**3. Turbo `MC68060` (`320x256` AGA Stereo):**<br>[.LHA](https://github.com) · [.ZIP](https://github.com) |
 
 ## Trzy Obozy Wydawnicze (3 Target Profiles)
 | Profil (`--profile`) | Platforma docelowa | Rozdzielczosc i potok | Audio i detale |
@@ -36,6 +42,10 @@
 
 - **Wielotonowy odtwarzacz scen rotoskopowych *Eon* (TBL) (`src/eon_poly_player.i`):** bezkonturowy rasteryzer wielokątów N-gon w 256 kolorach AGA przeniesiony z gry *Aether Falcon: Vanguard* oraz natywna obsługa **MC68060 (`CACR = $A0808000`, 7.5 MB Fast RAM)**.
 
+## Co nowego w v1.1.3
+- **Fluke Tribute & FLUKE II (`tools/build_fluke_demo.py`, `tools/build_fluke2_demo.py`):** dwa wieloaktowe dema wektorowe **50.00 FPS PAL** (kalejdoskop pryzmatyczny, tunel 3D, cieniowany dwudziestościan, bryłowy napis 3D *FLUKE 2*, 3D Cyber Torus, myśliwiec *Viper 3D* oraz morfing sfery geodezyjnej) ze sprzętowym **Stereo Paula DMA** oraz dynamicznym **rastrem Coppera**.
+- **Zero-Skip 4-Bitplane C2P & Fast Clear (`src/c2p_chunky.i`, `src/fast_clear.i`):** konwersja Chunky-to-Planar z pomijaniem bloków tła (`beq.s`) utrzymująca sztywne `50.00 FPS PAL` nawet na bazowym `68020` oraz `THEA1200`.
+
 ## Co nowego w v1.1.2
 - **AGA + Blitter AA `320x256` (`BPLCON0 = $A200`, `DDFSTRT = $0028, DDFSTOP = $00B8`, `FMODE = $0003`):** 2x wyzsza ostrosc pozioma wektorow z 64-bitowym DMA bez dlawienia CPU.
 - **Fast-RAM Backbuffer + `movem.l` Burst & THEA1200:** rysowanie w Fast RAM, transfer blokowy `48 B/iter` do Chip RAM oraz wyjscie padem THEA1200.
@@ -56,15 +66,9 @@
 
 ## Narzędzia Deweloperskie (`tools/`)
 
+- **`tools/build_fluke_demo.py` & `tools/build_fluke2_demo.py`** — generatory dwuczęściowego dema *Fluke Tribute* oraz *FLUKE II — The Sequel* (`320x256` AGA @ `50 FPS`, Paula Stereo DMA, dynamiczny Copper, budowa paczek `.lha` + `*_FSUAE.zip` dla profili `standard`, `thea1200`, `060`).
+
 - **`tools/build_median.py`** — dedykowany potok przetwarzajacy material *Median* (`624x496` -> `320x256` AGA + Blitter AA @ `50 FPS`, separacja warstw czerni i czerwieni, upraszczanie wielokatow i budowa paczek `.lha` + `*_FSUAE.zip`).
 - **`tools/build_demo.py`** — uniwersalny konwerter wideo na strumien wektorowy `320x256` AGA + Blitter AA AGA (`--video`, `--fps`, `--threshold`, `--crop-43`, `--thin-lines`) automatycznie kompilujacy binarke `vasmm68k_mot`, WHDLoad Slave oraz archiwa `.lha` i `*_FSUAE.zip`.
 
 ---
-
-## Fluke Tribute & FLUKE II — Dema 50 FPS AGA Stereo (`v1.1.3`)
-
-Dwie autorskie produkcje wektorowe **50.00 FPS PAL** na Amigę 1200 / THEA1200 (AGA + 8 MB Fast RAM) ze sprzętowym **Stereo Paula DMA** oraz dynamicznym **rastrem Coppera**:
-
-| Fluke Tribute (`tools/build_fluke_demo.py`) | FLUKE II — The Sequel (`tools/build_fluke2_demo.py`) |
-| :---: | :---: |
-| ![Fluke Tribute](screenshots/fluke1.png) | ![FLUKE II](screenshots/fluke2.png) |

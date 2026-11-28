@@ -40,6 +40,7 @@
 - **Rasteryzator N-gon XOR LUT:** szybkie wypelnianie wielokatow i wycinanie otworow (cutouts) w oparciu o 512 KB tablice prefiksow w Fast RAM.
 - **Potok M68020+ / AGA & Paula 4CH DMA:** podwojne buforowanie VBL `50.00 FPS PAL`, 4-kanalowe audio PCM (filtr LED wyl.) oraz konwertery wideo `tools/`.
 
+- **Zero-Skip C2P & Fast Clear (`src/c2p_chunky.i`, `src/fast_clear.i`):** sprzętowo zoptymalizowana konwersja Chunky-to-Planar i czyszczenie bufora w Fast RAM gwarantujące `50.00 FPS PAL`.
 - **Wielotonowy odtwarzacz scen rotoskopowych *Eon* (TBL) (`src/eon_poly_player.i`):** bezkonturowy rasteryzer wielokątów N-gon w 256 kolorach AGA przeniesiony z gry *Aether Falcon: Vanguard* oraz natywna obsługa **MC68060 (`CACR = $A0808000`, 7.5 MB Fast RAM)**.
 
 ## Co nowego w v1.1.3
@@ -60,6 +61,8 @@
 | **`scene_player.i`** | Dekoder strumienia klatek | Odczyt tablicy klatek `vec_frame_table` i dyspozycja wielokatow na aktywne bitplany AGA |
 | **`audio_player.i`** | Odtwarzacz Paula 4CH DMA | Strumieniowe audio PCM z Fast RAM przez podwojne bufory `2048 B` w Chip RAM (IRQ Level 4) z wylaczonym filtrem LED |
 | **`eon_poly_player.i`** | Sceny rotoskopowe *Eon* (TBL) | Wielotonowy odtwarzacz bezkonturowych wielokątów N-gon w 256 kolorach AGA (`af_play_eon_scene`) |
+| **`c2p_chunky.i`** | Konwerter Zero-Skip C2P | Błyskawiczna konwersja Chunky-to-Planar (`320x256` AGA) z pomijaniem bloków pustego tła (`beq.s`) dla `68020+` |
+| **`fast_clear.i`** | Czyszczenie Fast RAM | Rozwinięte czyszczenie bufora klatki (`move.l` burst) z zerowym narzutem przed rasteryzacją |
 | **`whdload_slave.s`** | Loader bez Kickstart ROM | Autorski WHDLoad Slave v17 (`ws_KickSize=0`) alokujacy Chip/Fast RAM i uruchamiajacy demo bez plikow Kickstart |
 
 ---

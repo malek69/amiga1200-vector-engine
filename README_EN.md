@@ -54,6 +54,8 @@
 | **`scene_player.i`** | Frame Stream Decoder | Reads `vec_frame_table` stream and dispatches polygons to target AGA bitplanes |
 | **`audio_player.i`** | 4CH Paula DMA Audio | Streams PCM audio from Fast RAM via dual `2048 B` Chip-RAM buffers (Level 4 IRQ) with hardware LED filter disabled |
 | **`eon_poly_player.i`** | *Eon* (TBL) Rotoscoped Scenes | Multi-tone borderless 256-color AGA N-gon polygon cutscene player (`af_play_eon_scene`) |
+| **`c2p_chunky.i`** | Zero-Skip C2P Converter | High-speed Chunky-to-Planar (`320x256` AGA) skipping empty background blocks (`beq.s`) for `68020+` |
+| **`fast_clear.i`** | Fast RAM Buffer Clear | Unrolled `move.l` burst frame buffer clear prior to polygon rasterization |
 | **`whdload_slave.s`** | Kickstart-Free Loader | Custom WHDLoad Slave v17 (`ws_KickSize=0`) allocating Chip/Fast RAM and booting without external Kickstart ROMs |
 
 ---

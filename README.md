@@ -60,6 +60,7 @@
 - **`tools/build_demo.py`** — uniwersalny konwerter wideo na strumien wektorowy `320x256` AGA + Blitter AA AGA (`--video`, `--fps`, `--threshold`, `--crop-43`, `--thin-lines`) automatycznie kompilujacy binarke `vasmm68k_mot`, WHDLoad Slave oraz archiwa `.lha` i `*_FSUAE.zip`.
 
 ---
+
 ## Fluke Tribute & FLUKE II — Dema 50 FPS AGA Stereo (`v1.1.3`)
 
 Dwie autorskie produkcje wektorowe **50.00 FPS PAL** na Amigę 1200 / THEA1200 (AGA + 8 MB Fast RAM) ze sprzętowym **Stereo Paula DMA** oraz dynamicznym **rastrem Coppera**:

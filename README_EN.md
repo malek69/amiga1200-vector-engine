@@ -61,14 +61,8 @@
 
 ## Fluke Tribute & FLUKE II — 50 FPS AGA Stereo Demos (`v1.1.3`)
 
-Two real-time 50.00 FPS PAL vector productions built with `amiga1200-vector-engine` for Amiga 1200 / THEA1200 (AGA + 8 MB Fast RAM) featuring hardware **Paula DMA Stereo** and **Copper raster gradients**:
+Two real-time **50.00 FPS PAL** vector productions for Amiga 1200 / THEA1200 (AGA + 8 MB Fast RAM) featuring hardware **Paula DMA Stereo** and **Copper raster gradients**:
 
-### Fluke Tribute (`tools/build_fluke_demo.py`)
-| Kaleidoscope | 3D Vortex Tunnel | Shaded Icosahedron | Op-Art Matrix |
-| :---: | :---: | :---: | :---: |
-| ![Fluke 1 Kaleidoscope](screenshots/fluke1_kaleidoscope.png) | ![Fluke 1 Tunnel](screenshots/fluke1_tunnel.png) | ![Fluke 1 Icosahedron](screenshots/fluke1_icosahedron.png) | ![Fluke 1 Op-Art](screenshots/fluke1_opart.png) |
-
-### FLUKE II — The Sequel (`tools/build_fluke2_demo.py`)
-| 3D Block Title | 3D Cyber Torus | Viper Starfighter 3D | Geodesic Morph 3D |
-| :---: | :---: | :---: | :---: |
-| ![Fluke 2 Title 3D](screenshots/fluke2_title3d.png) | ![Fluke 2 Torus 3D](screenshots/fluke2_torus3d.png) | ![Fluke 2 Viper 3D](screenshots/fluke2_viper3d.png) | ![Fluke 2 Geodesic 3D](screenshots/fluke2_geodesic3d.png) |
+| Fluke Tribute (`tools/build_fluke_demo.py`) | FLUKE II — The Sequel (`tools/build_fluke2_demo.py`) |
+| :---: | :---: |
+| ![Fluke Tribute](screenshots/fluke1.png) | ![FLUKE II](screenshots/fluke2.png) |

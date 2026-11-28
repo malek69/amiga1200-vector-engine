@@ -1,3 +1,9 @@
+## [v1.1.3] - 2026-11-28
+
+### Dodano
+- **Fluke Tribute (`tools/build_fluke_demo.py`)** oraz **FLUKE II — The Sequel (`tools/build_fluke2_demo.py`)**: dwie pełne, wieloaktowe produkcje wektorowe **50.00 FPS PAL** na Amigę 1200 / THEA1200 (AGA + 8 MB Fast RAM) z dynamicznym rastrem Coppera oraz sprzętowym stereo **Paula DMA** (`020`, `thea1200`, `060`).
+- **Zrzuty ekranu (`screenshots/fluke1.png`, `screenshots/fluke2.png`)** oraz galeria w `README.md` i `README_EN.md`.
+
 <p align="right"><strong>Polski</strong> | <a href="CHANGELOG_EN.md">English</a> | <a href="README.md">README</a></p>
 
 # Historia Zmian — A1200 Vector Engine

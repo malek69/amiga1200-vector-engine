@@ -1,3 +1,9 @@
+## [v1.1.3] - 2026-11-28
+
+### Added
+- **Fluke Tribute (`tools/build_fluke_demo.py`)** and **FLUKE II — The Sequel (`tools/build_fluke2_demo.py`)**: two multi-act **50.00 FPS PAL** real-time vector productions for Amiga 1200 / THEA1200 (AGA + 8 MB Fast RAM) featuring dynamic Copper raster gradients and hardware **Paula DMA Stereo** (`020`, `thea1200`, `060`).
+- **Preview screenshots (`screenshots/fluke1.png`, `screenshots/fluke2.png`)** and showcase tables in `README.md` and `README_EN.md`.
+
 <p align="right"><a href="CHANGELOG.md">Polski</a> | <strong>English</strong> | <a href="README_EN.md">README</a></p>
 
 # Changelog — A1200 Vector Engine

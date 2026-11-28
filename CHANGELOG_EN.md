@@ -1,16 +1,18 @@
-## [v1.1.3] - 2026-11-28
-
-| Fluke Tribute (`v1.1.3`) | FLUKE II — The Sequel (`v1.1.3`) |
-| :---: | :---: |
-| ![Fluke Tribute](screenshots/fluke1.png) | ![FLUKE II](screenshots/fluke2.png) |
-
-### Added
-- **Fluke Tribute (`tools/build_fluke_demo.py`)** and **FLUKE II — The Sequel (`tools/build_fluke2_demo.py`)**: two multi-act **50.00 FPS PAL** real-time vector productions for Amiga 1200 / THEA1200 (AGA + 8 MB Fast RAM) featuring dynamic Copper raster gradients and hardware **Paula DMA Stereo** (`020`, `thea1200`, `060`).
-- **Preview screenshots (`screenshots/fluke1.png`, `screenshots/fluke2.png`)** and showcase tables in `README.md` and `README_EN.md`.
-
 <p align="right"><a href="CHANGELOG.md">Polski</a> | <strong>English</strong> | <a href="README_EN.md">README</a></p>
 
 # Changelog — A1200 Vector Engine
+
+## v1.1.3 — New *Eon* C2P + Copper Graphics Mode, Fluke Tribute & FLUKE II (2026-11-28)
+
+| <img src="screenshots/fluke1.png" width="280"> | <img src="screenshots/fluke2.png" width="280"> |
+|:---:|:---:|
+| **Fluke Tribute — 50 FPS PAL AGA Stereo** | **FLUKE II — The Sequel — 50 FPS PAL AGA Stereo** |
+
+- **New Chunky-to-Planar Graphics Mode (*Eon* C2P + Dynamic Copper, `src/c2p_chunky.i`, `src/fast_clear.i`, `src/eon_poly_player.i`):** a second full rendering pipeline alongside Planar + Blitter AA, rendering contour-free 256-color AGA N-gon polygons via background-skipping `Zero-Skip C2P` paired with VBL-switched multi-band Copper raster gradients (0% CPU overhead), locking `50.00 FPS PAL` even on stock `68020` and `THEA1200`.
+- **New Showcase Demos: *Fluke Tribute* (`tools/build_fluke_demo.py`) & *FLUKE II — The Sequel* (`tools/build_fluke2_demo.py`):** two multi-act demoscene productions built on the new graphics mode with hardware **Paula DMA Stereo** across all 3 target profiles (`020`, `THEA1200`, `060`).
+- *Note: Earlier releases (**Intrinsic Gravity** `v1.1.2`, **Median A1200** `v1.1.1`, **Bad Apple!! A1200** `v1.1.0`) use the Planar + Blitter AA graphics mode.*
+
+---
 
 ## v1.1.2 — Intrinsic Gravity (Still), `--crisp-opart` & `--anti-flicker` (2026-11-27)
 

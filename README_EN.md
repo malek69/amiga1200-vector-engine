@@ -43,6 +43,12 @@
 - **Hardware Paula 4CH Stereo DMA Audio:** double-buffered Fast-to-Chip PCM streaming (IRQ Level 4) and wide hardware stereo loops with the analog LED low-pass filter disabled.
 - **Native `MC68060` & Kickstart-Free Boot:** full `68060` cache configuration (`CACR = $A0808000`), custom **WHDLoad Slave v17** (`ws_KickSize=0`) requiring no Kickstart ROM images, and native **THEA1200** joypad exit support.
 
+| Feature | 1. Planar + Blitter AA Mode (`vec3d_engine.i`) | 2. Chunky-to-Planar + Copper Mode (`eon_poly_player.i`) |
+| :--- | :--- | :--- |
+| **Rendering Pipeline** | Edge scanning + **XOR LUT** filling directly on Fast RAM bitplanes (with polygon hole *cutouts*) | Full N-gon rasterization into a Fast RAM *chunky* buffer + **Zero-Skip C2P** (`c2p_chunky.i`) |
+| **AGA Resolutions** | `320×256` (+ 8-shade **Blitter AA**), `640×256` Hi-Res, `640×512` Interlace | `320×256` AGA (up to 256 AGA palette colors + multi-band **Copper raster** background) |
+| **Best Suited For** | High-contrast rotoscoped animations and shapes with holes (*Median*, *Bad Apple!!*, *Intrinsic Gravity*) | Multi-color shaded 3D meshes, kaleidoscopes, and demoscene effects (*Fluke Tribute*, *FLUKE II*) |
+
 ## Engine Architecture &amp; Modules (`src/`)
 
 | Module | Role | Hardware &amp; Algorithms |

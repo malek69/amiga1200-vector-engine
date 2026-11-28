@@ -43,6 +43,12 @@
 - **Sprzętowe audio Paula 4CH Stereo DMA:** strumieniowe odtwarzanie PCM z Fast RAM przez podwójne bufory w Chip RAM (IRQ Level 4) oraz wielokanałowe pętle stereo z wyłączonym filtrem dolnoprzepustowym LED.
 - **Natywna obsługa `MC68060` i boot bez Kickstartu:** pełne wykorzystanie pamięci podręcznej `68060` (`CACR = $A0808000`), autorski **WHDLoad Slave v17** (`ws_KickSize=0`) uruchamiający produkcje bez plików Kickstart ROM oraz obsługa wyjścia padem **THEA1200**.
 
+| Cecha | 1. Tryb Planarny + Blitter AA (`vec3d_engine.i`) | 2. Tryb Chunky-to-Planar + Copper (`eon_poly_player.i`) |
+| :--- | :--- | :--- |
+| **Technika renderowania** | Skanowanie krawędzi + wypełnianie **XOR LUT** bezpośrednio na bitplanach w Fast RAM (z wycinaniem otworów *cutouts*) | Rasteryzacja pełnych wielokątów do bufora *chunky* w Fast RAM + konwersja **Zero-Skip C2P** (`c2p_chunky.i`) |
+| **Rozdzielczości AGA** | `320×256` (+ 8-odcieniowy **Blitter AA**), `640×256` Hi-Res, `640×512` Interlace | `320×256` AGA (do 256 kolorów palety AGA + wielobarwny **raster Coppera** w tle) |
+| **Zastosowanie** | Kontrastowe animacje rotoskopowe i złożone bryły z otworami (*Median*, *Bad Apple!!*, *Intrinsic Gravity*) | Wielokolorowe sceny 3D z cieniowaniem, kalejdoskopy i efekty demoscenowe (*Fluke Tribute*, *FLUKE II*) |
+
 ## Architektura i Moduły Silnika (`src/`)
 
 | Modul | Rola w silniku | Mechanizmy sprzetowe i algorytmy |

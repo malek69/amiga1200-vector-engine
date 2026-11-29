@@ -2,7 +2,7 @@
 
 ![Logo](docs/engine_logo_v4.png)
 
-# Amiga 1200 / THEA1200 Vector Stream Demo Engine v1.1.3
+# Amiga 1200 / THEA1200 Vector Stream Demo Engine v1.2.0
 
 **Bare-metal M68020+ / AGA + Blitter AA 320x256 @ 50.00 FPS PAL Vector Demo Engine** (*malek69 & Gemini AI, 2026*)
 
@@ -61,11 +61,17 @@
 | **`eon_poly_player.i`** | *Eon* (TBL) Rotoscoped Scenes | Multi-tone borderless 256-color AGA N-gon polygon cutscene player (`af_play_eon_scene`) |
 | **`c2p_chunky.i`** | Zero-Skip C2P Converter | High-speed Chunky-to-Planar (`320x256` AGA) skipping empty background blocks (`beq.s`) for `68020+` |
 | **`fast_clear.i`** | Fast RAM Buffer Clear | Unrolled `move.l` burst frame buffer clear prior to polygon rasterization |
+| **`pt_mod_sfx.i`** | `.MOD` + SFX Player | 31-sample ProTracker `.MOD` Paula DMA player with priority SFX channel (`AUD3`) and smooth volume fade (`pt_master_vol`) |
+| **`narrator_fx.i`** | Cinematic Narrator & Letterbox | Smooth sliding Letterbox bars (`0 <-> 24 px`), animated portrait, and `5x7` AGA typewriter dialogue overlay |
+| **`engine_ipc.i`** | Inter-Engine IPC Protocol | Bidirectional `64 B` Fast RAM ABI (`EngineIPCBlock` `VECT`) for sharing scenes, audio, and player choices with external engines |
 | **`whdload_slave.s`** | Kickstart-Free Loader | Custom WHDLoad Slave v17 (`ws_KickSize=0`) allocating Chip/Fast RAM and booting without external Kickstart ROMs |
 
 ---
 
 ## Developer Toolchain (`tools/`)
+
+- **`tools/vector_studio.py` & `tools/build_eon_demo.py`** — universal web preview studio (`http://127.0.0.1:8765`) and builder supporting both **`hi`** and **`color`** engines, standalone or narrator overlay modes, `.lha`/`_FSUAE.zip` packaging, and `.i` export.
+- **`tools/audio_conv.py` & `tools/mod_synth.py`** — universal audio router for any format (`.mod`, `.mp3`, `.wav`, `.ogg`, `.flac`, `.iff`, `.raw`) plus procedural 4-channel ProTracker `.MOD` and SFX synthesizer.
 
 - **`tools/build_fluke_demo.py` & `tools/build_fluke2_demo.py`** — builders for *Fluke Tribute* and *FLUKE II — The Sequel* (`320x256` AGA @ `50 FPS`, Paula Stereo DMA, dynamic Copper rasters, packaging `.lha` + `*_FSUAE.zip` for `standard`, `thea1200`, `060`).
 

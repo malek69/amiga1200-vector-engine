@@ -2,6 +2,14 @@
 
 # Historia Zmian — A1200 Vector Engine
 
+## v1.2.0 — Uniwersalne Narzędzia, Audio `.MOD`/PCM + SFX oraz Komunikacja Międzysilnikowa (2026-11-29)
+
+- **Dwukierunkowy protokół komunikacji międzysilnikowej (`src/engine_ipc.i`):** standardowy 64-bajtowy blok `EngineIPCBlock` (`VECT`) w Fast RAM umożliwiający wywoływanie silnika wektorowego (w trybie **`hi`** lub **`color`**) z dowolnego zewnętrznego silnika z bezszwowym przekazaniem buforów, muzyki i zwrotem decyzji gracza (`IPC_CHOICE_OUT`).
+- **Odtwarzacz ProTracker `.MOD` + priorytetowy SFX (`src/pt_mod_sfx.i`) oraz uniwersalny router audio (`tools/audio_conv.py`, `tools/mod_synth.py`):** obsługa dowolnych plików dźwiękowych (`.mod`, `.mp3`, `.wav`, `.ogg`, `.flac`, `.iff`, `.raw`), kanału SFX na `AUD3`, płynnego *fade-in/fade-out* oraz wbudowanego generatora `.MOD` i sampli SFX.
+- **Kinowy Narrator & Uniwersalne Studio (`src/narrator_fx.i`, `tools/vector_studio.py`, `tools/build_eon_demo.py`):** płynny wjazd/wyjazd pasów Letterbox (`0 <-> 24 px`), animowany portret, tekst *typewriter* oraz webowe studio podglądu i eksportu (`.lha`, `_FSUAE.zip`, `.i`).
+
+---
+
 ## v1.1.3 — Nowy tryb graficzny *Eon* C2P + Copper, Fluke Tribute & FLUKE II (2026-11-28)
 
 | <img src="screenshots/fluke1.png" width="280"> | <img src="screenshots/fluke2.png" width="280"> |

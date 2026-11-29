@@ -2,6 +2,14 @@
 
 # Changelog — A1200 Vector Engine
 
+## v1.2.0 — Universal Toolchain, `.MOD`/PCM + SFX Audio & Inter-Engine IPC (2026-11-29)
+
+- **Bidirectional Inter-Engine IPC Protocol (`src/engine_ipc.i`):** standardized 64-byte `EngineIPCBlock` (`VECT`) in Fast RAM enabling external engines to invoke either the **`hi`** or **`color`** vector pipeline with shared buffers, continuous `.MOD` handoff, and returned player choices (`IPC_CHOICE_OUT`).
+- **ProTracker `.MOD` + Priority SFX (`src/pt_mod_sfx.i`) & Universal Audio Router (`tools/audio_conv.py`, `tools/mod_synth.py`):** supports any input audio file (`.mod`, `.mp3`, `.wav`, `.ogg`, `.flac`, `.iff`, `.raw`), priority SFX on `AUD3`, smooth volume fades, and a built-in procedural `.MOD` + SFX synthesizer.
+- **Cinematic Narrator & Universal Vector Studio (`src/narrator_fx.i`, `tools/vector_studio.py`, `tools/build_eon_demo.py`):** smooth sliding Letterbox bars (`0 <-> 24 px`), animated portrait, typewriter dialogue, and local web studio for live preview and `.lha` / `_FSUAE.zip` / `.i` export.
+
+---
+
 ## v1.1.3 — New *Eon* C2P + Copper Graphics Mode, Fluke Tribute & FLUKE II (2026-11-28)
 
 | <img src="screenshots/fluke1.png" width="280"> | <img src="screenshots/fluke2.png" width="280"> |

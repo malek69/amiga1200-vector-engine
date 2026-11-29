@@ -2,7 +2,7 @@
 
 ![Logo](docs/engine_logo_v4.png)
 
-# Amiga 1200 / THEA1200 Vector Stream Demo Engine v1.1.3
+# Amiga 1200 / THEA1200 Vector Stream Demo Engine v1.2.0
 
 **Bare-metalowy silnik wektorowy M68020+ / AGA + Blitter AA 320x256 @ 50.00 FPS PAL** (*malek69 & Gemini AI, 2026*)
 
@@ -61,11 +61,17 @@
 | **`eon_poly_player.i`** | Sceny rotoskopowe *Eon* (TBL) | Wielotonowy odtwarzacz bezkonturowych wielokątów N-gon w 256 kolorach AGA (`af_play_eon_scene`) |
 | **`c2p_chunky.i`** | Konwerter Zero-Skip C2P | Błyskawiczna konwersja Chunky-to-Planar (`320x256` AGA) z pomijaniem bloków pustego tła (`beq.s`) dla `68020+` |
 | **`fast_clear.i`** | Czyszczenie Fast RAM | Rozwinięte czyszczenie bufora klatki (`move.l` burst) z zerowym narzutem przed rasteryzacją |
+| **`pt_mod_sfx.i`** | Odtwarzacz `.MOD` + SFX | 31-samplowy odtwarzacz ProTracker `.MOD` na Paula DMA z priorytetowym kanałem SFX (`AUD3`) oraz płynnym *fade-in/fade-out* (`pt_master_vol`) |
+| **`narrator_fx.i`** | Kinowy Narrator & Letterbox | Płynny wjazd/wyjazd pasów Letterbox (`0 <-> 24 px`), animowany portret oraz tekst *typewriter* (`5x7` AGA) |
+| **`engine_ipc.i`** | Komunikacja międzysilnikowa | Dwukierunkowy protokół ABI (`EngineIPCBlock` `VECT`, `64 B`) do wymiany danych, scen, audio i decyzji gracza między silnikami |
 | **`whdload_slave.s`** | Loader bez Kickstart ROM | Autorski WHDLoad Slave v17 (`ws_KickSize=0`) alokujacy Chip/Fast RAM i uruchamiajacy demo bez plikow Kickstart |
 
 ---
 
 ## Narzędzia Deweloperskie (`tools/`)
+
+- **`tools/vector_studio.py` & `tools/build_eon_demo.py`** — uniwersalne studio podglądu (`http://127.0.0.1:8765`) i kompilator dem/przerywników obsługujący oba silniki (**`hi`** oraz **`color`**), tryb pełnoekranowy i nakładkę narratora, paczki `.lha`/`_FSUAE.zip` oraz eksport `.i`.
+- **`tools/audio_conv.py` & `tools/mod_synth.py`** — uniwersalny router audio dla dowolnego formatu (`.mod`, `.mp3`, `.wav`, `.ogg`, `.flac`, `.iff`, `.raw`) oraz wbudowany generator 4-kanałowych utworów ProTracker `.MOD` i sampli SFX.
 
 - **`tools/build_fluke_demo.py` & `tools/build_fluke2_demo.py`** — generatory dwuczęściowego dema *Fluke Tribute* oraz *FLUKE II — The Sequel* (`320x256` AGA @ `50 FPS`, Paula Stereo DMA, dynamiczny Copper, budowa paczek `.lha` + `*_FSUAE.zip` dla profili `standard`, `thea1200`, `060`).
 

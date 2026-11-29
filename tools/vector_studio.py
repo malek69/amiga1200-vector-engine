@@ -51,6 +51,7 @@ HTML_PAGE = """<!DOCTYPE html>
     <option value="standard">Standard 020</option>
     <option value="060">Turbo MC68060</option>
   </select>
+  <button class="btn-orange" onclick="addTitleScreen()">🖼️ + Plansza Tytułowa</button>
   <button class="btn-blue" onclick="exportJson()">Pobierz .JSON</button>
 </header>
 <div class="main">
@@ -69,6 +70,7 @@ HTML_PAGE = """<!DOCTYPE html>
       <div class="row">
         <label>Scena 3D:</label>
         <select id="cueScene" onchange="syncForm()">
+          <option value="titlescreen">GEN: Plansza Tytułowa AGA (256 kol.)</option>
           <option value="text3d">GEN: Własny Napis 3D</option><option value="knot3d">GEN: Węzeł 3D Knot (p,q)</option><option value="crystal3d">GEN: Kryształ 3D (Twist)</option><option value="terrain3d">GEN: Falujący Teren 3D</option><option value="title3d">title3d (FLUKE 2)</option>
           <option value="viper3d">viper3d (Myśliwiec 3D)</option>
           <option value="torus3d">torus3d (Cyber Torus 3D)</option>
@@ -192,6 +194,18 @@ function autoGen() {
   sel = 0; tick = 0; renderList(); loadForm();
   document.getElementById("status").textContent = "Wygenerowano automatycznie sceny, dialogi i muzyke .MOD (" + m + ")!";
 }
+let titleImgObj = new Image();
+let lastTitleUrl = "";
+function addTitleScreen() {
+  project.cues.unshift({
+    scene: "titlescreen", duration_sec: 3.5, sfx: "whoosh",
+    line1: document.getElementById("projTitle").value.toUpperCase() || "AMIGA 1200 SHOWCASE",
+    line2: "256-COLOR AGA TITLE SCREEN READY.",
+    line3: "[FIRE / LMB] START"
+  });
+  sel = 0; tick = 0; renderList(); loadForm();
+  document.getElementById("status").textContent = "Dodano Plansze Tytulowa AGA (256 kolorow) na poczatek osi czasu!";
+}
 function addCue() {
   project.cues.push({
     scene: 'viper3d', duration_sec: 3.5, sfx: 'blip',
@@ -271,6 +285,12 @@ function drawPreview() {
         if (gx===0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
       }
       ctx.stroke();
+    }
+  } else if (c.scene === 'titlescreen') {
+    const tUrl = "/api/title_preview?title=" + encodeURIComponent(project.title || "AMIGA 1200") + "&sub=" + encodeURIComponent(c.line2 || "50 FPS PAL AGA") + "&seed=" + encodeURIComponent(project.pal_seed || 2026);
+    if (tUrl !== lastTitleUrl) { lastTitleUrl = tUrl; titleImgObj.src = tUrl; }
+    if (titleImgObj.complete && titleImgObj.naturalWidth > 0) {
+      ctx.drawImage(titleImgObj, 0, 0, 640, 512);
     }
   } else {
     const label = (c.scene === 'text3d' ? (c.text3d || 'AMIGA') : 'FLUKE / BRIEFING 3D');
@@ -355,6 +375,22 @@ class Handler(BaseHTTPRequestHandler):
         self.wfile.write(data)
 
     def do_GET(self):
+        if self.path.startswith("/api/title_preview"):
+            import urllib.parse
+            qs = urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query)
+            t_str = qs.get("title", ["AMIGA 1200"])
+            s_str = qs.get("sub", ["VECTOR ENGINE v1.2"])
+            seed_v = int(qs.get("seed", ["2026"]))
+            im = tsg.render_procedural_title(t_str, s_str, seed_v)
+            buf = io.BytesIO()
+            im.save(buf, format="PNG")
+            data = buf.getvalue()
+            self.send_response(200)
+            self.send_header("Content-Type", "image/png")
+            self.send_header("Content-Length", str(len(data)))
+            self.end_headers()
+            self.wfile.write(data)
+            return
         if self.path == "/api/project":
             self._send_json(STATE["project"])
             return

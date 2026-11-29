@@ -142,7 +142,39 @@ def generate_scene_frames_for_cues(cues):
             pulse = math.exp(-((t * 2.2) % 1.0) * 5.0)
             polys = list()
 
-            if sc_name == "torus3d":
+            if sc_name == "knot3d":
+                kv, kf = pg.make_torus_knot(int(cue.get("p", 2)), int(cue.get("q", 3)))
+                polys = f2.render_shaded_mesh(kv, kf, t * 1.8, t * 2.3, t * 1.1, 3.6, 210.0, 1, 9, pulse)
+            elif sc_name == "crystal3d":
+                cv, cf = pg.make_super_crystal(int(cue.get("spikes", 6)), float(cue.get("twist", 0.6)))
+                polys = f2.render_shaded_mesh(cv, cf, t * 1.9, t * 2.5, t * 1.2, 3.5, 215.0, 5, 13, pulse)
+            elif sc_name == "terrain3d":
+                tv, tf = pg.make_terrain_wave(phase=t * 3.2, amp=float(cue.get("amp", 0.45)))
+                polys = f2.render_shaded_mesh(tv, tf, 0.55, t * 1.1, 0.0, 3.8, 210.0, 13, 1, pulse)
+            elif sc_name == "text3d":
+                c_boxes = pg.make_custom_text_3d(cue.get("text3d", "AMIGA"))
+                rx, ry, rz = math.sin(t * 1.9) * 0.36, math.sin(t * 1.4) * 0.52, math.cos(t * 1.5) * 0.14
+                box_faces = ((0,1,2,3), (5,4,7,6), (4,0,3,7), (1,5,6,2), (4,5,1,0), (3,2,6,7))
+                all_faces = list()
+                for x0, y0, z0, x1, y1, z1 in c_boxes:
+                    bv = ((x0,y0-0.18,z0), (x1,y0-0.18,z0), (x1,y1-0.18,z0), (x0,y1-0.18,z0),
+                          (x0,y0-0.18,z1), (x1,y0-0.18,z1), (x1,y1-0.18,z1), (x0,y1-0.18,z1))
+                    rv = tuple(f2.rot_xyz(v, rx, ry, rz) for v in bv)
+                    pv = tuple(f2.proj3d(v, dist=3.75, fov=215.0) for v in rv)
+                    for f_i, idxs in enumerate(box_faces):
+                        i0, i1, i2, _ = idxs
+                        p0x, p0y, _ = pv[i0]
+                        p1x, p1y, _ = pv[i1]
+                        p2x, p2y, _ = pv[i2]
+                        if (p1x-p0x)*(p2y-p0y) - (p1y-p0y)*(p2x-p0x) <= 0:
+                            continue
+                        cp = f2.clip_poly(tuple((pv[i], pv[i]) for i in idxs), ymin=18, ymax=175)
+                        if cp:
+                            z_avg = sum(pv[i] for i in idxs) / 4.0 - (0.08 if f_i == 0 else 0.0)
+                            all_faces.append((-z_avg, 4 if f_i == 0 else (5 + (f_i % 4)), cp))
+                all_faces.sort(key=lambda it: it)
+                polys = list((col, cp) for _, col, cp in all_faces)
+            elif sc_name == "torus3d":
                 sc = 1.0 + 0.12 * pulse
                 sv = tuple((x * sc, y * sc - 0.18, z * sc) for x, y, z in torus_v)
                 polys = f2.render_shaded_mesh(sv, torus_f, t * 2.0, t * 2.5, t * 1.15, 3.65, 210.0, 9, 1, pulse)

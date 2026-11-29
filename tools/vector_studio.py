@@ -44,6 +44,8 @@ HTML_PAGE = """<!DOCTYPE html>
   <h1>🎬 Amiga 1200 / THEA1200 — Amiga 1200 Vector Studio (HI + COLOR)</h1>
   <input id="projTitle" type="text" style="width:260px" placeholder="Tytuł misji...">
   <select id="projMood" onchange="syncForm()" title="Generator muzyki .MOD"><option value="briefing">MOD: Orbital Briefing</option><option value="action">MOD: Action Intercept</option><option value="suspense">MOD: Deep Anomaly</option><option value="victory">MOD: Sector Victory</option></select>
+  <select id="projEngine" onchange="syncForm()"><option value="color">Silnik: COLOR (Eon)</option><option value="hi">Silnik: HI (Blitter AA)</option></select>
+  <select id="projMode" onchange="syncForm()"><option value="game">Tryb: Narrator + Letterbox</option><option value="standalone">Tryb: Pełny Ekran (Demo)</option></select>
   <select id="projProfile">
     <option value="thea1200">THEA1200 (JIT)</option>
     <option value="standard">Standard 020</option>
@@ -67,7 +69,7 @@ HTML_PAGE = """<!DOCTYPE html>
       <div class="row">
         <label>Scena 3D:</label>
         <select id="cueScene" onchange="syncForm()">
-          <option value="title3d">title3d (Napis 3D)</option>
+          <option value="text3d">GEN: Własny Napis 3D</option><option value="knot3d">GEN: Węzeł 3D Knot (p,q)</option><option value="crystal3d">GEN: Kryształ 3D (Twist)</option><option value="terrain3d">GEN: Falujący Teren 3D</option><option value="title3d">title3d (FLUKE 2)</option>
           <option value="viper3d">viper3d (Myśliwiec 3D)</option>
           <option value="torus3d">torus3d (Cyber Torus 3D)</option>
           <option value="geodesic3d">geodesic3d (Anomalia 3D)</option>
@@ -84,6 +86,7 @@ HTML_PAGE = """<!DOCTYPE html>
           <option value="none">none (Brak)</option>
         </select>
       </div>
+      <div class="row"><label>Napis 3D / P,Q:</label><input id="cueText3d" type="text" value="AMIGA" maxlength="8" style="width:95px" oninput="syncForm()" title="Własny napis 3D"><input id="cueP" type="number" value="3" min="1" max="7" style="width:48px" oninput="syncForm()" title="Knot P / Spikes"><input id="cueQ" type="number" value="5" min="1" max="9" style="width:48px" oninput="syncForm()" title="Knot Q / Twist"><input id="palSeed" type="number" value="0" min="0" max="9999" style="width:65px" oninput="syncForm()" title="Ziarno palety kolorów AGA (0=domyślna)"></div>
       <div class="row"><label>Linia 1 (Góra):</label><input id="cueL1" type="text" maxlength="40" oninput="syncForm()"></div>
       <div class="row"><label>Linia 2 (Środek):</label><input id="cueL2" type="text" maxlength="40" oninput="syncForm()"></div>
       <div class="row"><label>Linia 3 (Stopka):</label><input id="cueL3" type="text" maxlength="40" oninput="syncForm()"></div>
@@ -137,6 +140,9 @@ function loadForm() {
   document.getElementById('cueScene').value = c.scene;
   document.getElementById('cueDur').value = c.duration_sec;
   document.getElementById('cueSfx').value = c.sfx;
+  document.getElementById('cueText3d').value = c.text3d || 'AMIGA';
+  document.getElementById('cueP').value = c.p || 3;
+  document.getElementById('cueQ').value = c.q || 5;
   document.getElementById('cueL1').value = c.line1;
   document.getElementById('cueL2').value = c.line2;
   document.getElementById('cueL3').value = c.line3;
@@ -151,6 +157,11 @@ function syncForm() {
   c.scene = document.getElementById('cueScene').value;
   c.duration_sec = parseFloat(document.getElementById('cueDur').value) || 3.5;
   c.sfx = document.getElementById('cueSfx').value;
+  c.text3d = document.getElementById('cueText3d').value.toUpperCase();
+  c.p = parseInt(document.getElementById('cueP').value) || 3;
+  c.q = parseInt(document.getElementById('cueQ').value) || 5;
+  c.spikes = c.p; c.twist = (c.q * 0.15);
+  project.pal_seed = parseInt(document.getElementById('palSeed').value) || 0;
   c.line1 = document.getElementById('cueL1').value.toUpperCase();
   c.line2 = document.getElementById('cueL2').value.toUpperCase();
   c.line3 = document.getElementById('cueL3').value.toUpperCase();
@@ -233,10 +244,39 @@ function drawPreview() {
       if (k===0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
     }
     ctx.closePath(); ctx.fill();
+  } else if (c.scene === 'knot3d') {
+    const p = c.p || 3, q = c.q || 5;
+    for (let i=0; i<32; i++) {
+      const u = t + (i / 32) * Math.PI * 2;
+      const r = 65 + 26 * Math.cos(q * u);
+      ctx.fillStyle = i % 2 ? '#38bdf8' : '#f472b6';
+      ctx.beginPath(); ctx.arc(320 + r*Math.cos(p*u), 185 + r*Math.sin(p*u)*0.75, 14, 0, Math.PI*2); ctx.fill();
+    }
+  } else if (c.scene === 'crystal3d') {
+    const sp = (c.p || 6) * 2;
+    ctx.fillStyle = '#34d399'; ctx.beginPath();
+    for (let k=0; k<sp; k++) {
+      const r = k % 2 === 0 ? 105 : 42;
+      const a = t + (k * Math.PI * 2) / sp;
+      const px = 320 + Math.cos(a)*r, py = 185 + Math.sin(a)*r*0.85;
+      if (k===0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    }
+    ctx.closePath(); ctx.fill();
+  } else if (c.scene === 'terrain3d') {
+    ctx.strokeStyle = '#4ade80'; ctx.lineWidth = 2;
+    for (let gz=0; gz<6; gz++) {
+      ctx.beginPath();
+      for (let gx=0; gx<8; gx++) {
+        const px = 140 + gx * 52, py = 135 + gz * 22 + Math.sin(gx*0.9 + t*2)*14;
+        if (gx===0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+    }
   } else {
+    const label = (c.scene === 'text3d' ? (c.text3d || 'AMIGA') : 'FLUKE / BRIEFING 3D');
     ctx.fillStyle = '#1e3a8a'; ctx.fillRect(140, 130, 360, 110);
     ctx.strokeStyle = '#7dd3fc'; ctx.lineWidth = 4; ctx.strokeRect(140, 130, 360, 110);
-    ctx.fillStyle = '#e0f2fe'; ctx.font = 'bold 26px monospace'; ctx.fillText('FLUKE / BRIEFING 3D', 175, 195);
+    ctx.fillStyle = '#e0f2fe'; ctx.font = 'bold 28px monospace'; ctx.fillText(label, 185, 195);
   }
   ctx.restore();
 
@@ -347,6 +387,8 @@ class Handler(BaseHTTPRequestHandler):
 
 def main():
     port = 8765
+    ThreadingHTTPServer.allow_reuse_address = True
+    ThreadingHTTPServer.allow_reuse_address = True
     srv = ThreadingHTTPServer(("127.0.0.1", port), Handler)
     url = f"http://127.0.0.1:{port}"
     print(f"[*] Amiga 1200 Vector Studio dziala pod adresem: {url}", flush=True)

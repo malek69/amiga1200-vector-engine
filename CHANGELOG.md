@@ -4,6 +4,10 @@
 
 ## v1.2.0 — Uniwersalne Narzędzia, Proceduralne 3D, Audio `.MOD`/PCM + SFX oraz IPC (2026-11-29)
 
+| <img src="screenshots/vector_studio.png" width="540"> |
+|:---:|
+| **Amiga 1200 Vector Studio (`HI` + `COLOR`) — Generator 3D, Narrator & Audio `.MOD`/SFX (`v1.2.0`)** |
+
 - **Proceduralne generatory obiektów 3D (`tools/proc_3d_gen.py`):** synteza własnych bryłowych napisów 3D, węzłów `Torus Knot (p,q)`, kryształów z twistem, falującego terenu 3D oraz palet AGA z ziarna.
 
 - **Dwukierunkowy protokół komunikacji międzysilnikowej (`src/engine_ipc.i`):** standardowy 64-bajtowy blok `EngineIPCBlock` (`VECT`) w Fast RAM umożliwiający wywoływanie silnika wektorowego (w trybie **`hi`** lub **`color`**) z dowolnego zewnętrznego silnika z bezszwowym przekazaniem buforów, muzyki i zwrotem decyzji gracza (`IPC_CHOICE_OUT`).

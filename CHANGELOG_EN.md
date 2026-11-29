@@ -4,6 +4,10 @@
 
 ## v1.2.0 — Universal Toolchain, Procedural 3D, `.MOD`/PCM + SFX Audio & IPC (2026-11-29)
 
+| <img src="screenshots/vector_studio.png" width="540"> |
+|:---:|
+| **Amiga 1200 Vector Studio (`HI` + `COLOR`) — 3D Generator, Narrator & `.MOD`/SFX Audio (`v1.2.0`)** |
+
 - **Procedural 3D Object Generators (`tools/proc_3d_gen.py`):** on-the-fly synthesis of custom 3D extruded text, `Torus Knot (p,q)` sculptures, twisted crystals, wave terrain meshes, and seeded AGA palettes.
 
 - **Bidirectional Inter-Engine IPC Protocol (`src/engine_ipc.i`):** standardized 64-byte `EngineIPCBlock` (`VECT`) in Fast RAM enabling external engines to invoke either the **`hi`** or **`color`** vector pipeline with shared buffers, continuous `.MOD` handoff, and returned player choices (`IPC_CHOICE_OUT`).

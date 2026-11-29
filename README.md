@@ -70,6 +70,10 @@
 
 ## Narzędzia Deweloperskie (`tools/`)
 
+| <img src="screenshots/vector_studio.png" width="540"> |
+|:---:|
+| **Amiga 1200 Vector Studio (`HI` + `COLOR`)** |
+
 - **`tools/proc_3d_gen.py`** — proceduralny generator obiektów 3D (własne napisy 3D, węzły `Torus Knot (p,q)`, kryształy `Super-Crystal`, falujący teren 3D oraz ziarna palet AGA).
 - **`tools/vector_studio.py` & `tools/build_eon_demo.py`** — webowe studio podglądu (`http://127.0.0.1:8765`) i kompilator obsługujący oba silniki (**`hi`** oraz **`color`**), tryb pełnoekranowy i nakładkę narratora, paczki `.lha`/`_FSUAE.zip` oraz eksport `.i`.
 - **`tools/audio_conv.py` & `tools/mod_synth.py`** — uniwersalny router audio dla dowolnego formatu (`.mod`, `.mp3`, `.wav`, `.ogg`, `.flac`, `.iff`, `.raw`) oraz wbudowany generator 4-kanałowych utworów ProTracker `.MOD` i sampli SFX.

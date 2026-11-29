@@ -70,6 +70,10 @@
 
 ## Developer Toolchain (`tools/`)
 
+- **`tools/proc_3d_gen.py`** — procedural 3D object synthesizer (custom 3D extruded text, `Torus Knot (p,q)`, `Super-Crystal`, wave terrain meshes, and seeded AGA palettes).
+- **`tools/vector_studio.py` & `tools/build_eon_demo.py`** — local web preview studio (`http://127.0.0.1:8765`) and builder supporting both **`hi`** and **`color`** engines, standalone or narrator overlay modes, `.lha`/`_FSUAE.zip` packaging, and `.i` export.
+- **`tools/audio_conv.py` & `tools/mod_synth.py`** — universal audio router for any format (`.mod`, `.mp3`, `.wav`, `.ogg`, `.flac`, `.iff`, `.raw`) plus procedural 4-channel ProTracker `.MOD` and SFX synthesizer.
+
 - **`tools/vector_studio.py` & `tools/build_eon_demo.py`** — universal web preview studio (`http://127.0.0.1:8765`) and builder supporting both **`hi`** and **`color`** engines, standalone or narrator overlay modes, `.lha`/`_FSUAE.zip` packaging, and `.i` export.
 - **`tools/audio_conv.py` & `tools/mod_synth.py`** — universal audio router for any format (`.mod`, `.mp3`, `.wav`, `.ogg`, `.flac`, `.iff`, `.raw`) plus procedural 4-channel ProTracker `.MOD` and SFX synthesizer.
 

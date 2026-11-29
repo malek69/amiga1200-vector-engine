@@ -2,7 +2,9 @@
 
 # Historia Zmian — A1200 Vector Engine
 
-## v1.2.0 — Uniwersalne Narzędzia, Audio `.MOD`/PCM + SFX oraz Komunikacja Międzysilnikowa (2026-11-29)
+## v1.2.0 — Uniwersalne Narzędzia, Proceduralne 3D, Audio `.MOD`/PCM + SFX oraz IPC (2026-11-29)
+
+- **Proceduralne generatory obiektów 3D (`tools/proc_3d_gen.py`):** synteza własnych bryłowych napisów 3D, węzłów `Torus Knot (p,q)`, kryształów z twistem, falującego terenu 3D oraz palet AGA z ziarna.
 
 - **Dwukierunkowy protokół komunikacji międzysilnikowej (`src/engine_ipc.i`):** standardowy 64-bajtowy blok `EngineIPCBlock` (`VECT`) w Fast RAM umożliwiający wywoływanie silnika wektorowego (w trybie **`hi`** lub **`color`**) z dowolnego zewnętrznego silnika z bezszwowym przekazaniem buforów, muzyki i zwrotem decyzji gracza (`IPC_CHOICE_OUT`).
 - **Odtwarzacz ProTracker `.MOD` + priorytetowy SFX (`src/pt_mod_sfx.i`) oraz uniwersalny router audio (`tools/audio_conv.py`, `tools/mod_synth.py`):** obsługa dowolnych plików dźwiękowych (`.mod`, `.mp3`, `.wav`, `.ogg`, `.flac`, `.iff`, `.raw`), kanału SFX na `AUD3`, płynnego *fade-in/fade-out* oraz wbudowanego generatora `.MOD` i sampli SFX.

@@ -2,7 +2,9 @@
 
 # Changelog — A1200 Vector Engine
 
-## v1.2.0 — Universal Toolchain, `.MOD`/PCM + SFX Audio & Inter-Engine IPC (2026-11-29)
+## v1.2.0 — Universal Toolchain, Procedural 3D, `.MOD`/PCM + SFX Audio & IPC (2026-11-29)
+
+- **Procedural 3D Object Generators (`tools/proc_3d_gen.py`):** on-the-fly synthesis of custom 3D extruded text, `Torus Knot (p,q)` sculptures, twisted crystals, wave terrain meshes, and seeded AGA palettes.
 
 - **Bidirectional Inter-Engine IPC Protocol (`src/engine_ipc.i`):** standardized 64-byte `EngineIPCBlock` (`VECT`) in Fast RAM enabling external engines to invoke either the **`hi`** or **`color`** vector pipeline with shared buffers, continuous `.MOD` handoff, and returned player choices (`IPC_CHOICE_OUT`).
 - **ProTracker `.MOD` + Priority SFX (`src/pt_mod_sfx.i`) & Universal Audio Router (`tools/audio_conv.py`, `tools/mod_synth.py`):** supports any input audio file (`.mod`, `.mp3`, `.wav`, `.ogg`, `.flac`, `.iff`, `.raw`), priority SFX on `AUD3`, smooth volume fades, and a built-in procedural `.MOD` + SFX synthesizer.

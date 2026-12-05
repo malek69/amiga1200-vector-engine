@@ -2,13 +2,6 @@
 
 # Historia Zmian — A1200 Vector Engine
 
-## [v1.3.0] - 2026-12-05
-### Added
-- **Pełny silnik wektorowy 3D w czasie rzeczywistym (50.00 FPS PAL):** macierze obrotu 3×3 (`math3d.i`), obcinanie *near-plane* (`clipper3d.i`), sortowanie głębi (`depth_sort.i`), cieniowanie kierunkowe *dot-product* (`lighting3d.i`) oraz planarny rasteryzer Fast RAM -> Chip RAM (`fast_planar.i`).
-- **Wielobiektowe sceny i pole gwiazd 3D:** stacja *Ether Core* + myśliwiec/krążownik na tle 64 gwiazd 3D (`planar_stars.i`).
-- **HUD odprawy, Copper i Paula SFX:** raster Coppera (`gfx_engine.i`), dalekopis 8×8 (`hud_text.i`) z efektami Paula DMA (`paula_sfx.i`) oraz zwrot decyzji `[1]` / `[2]` przez `IPC_CHOICE_OUT`.
-- **Strumieniowy loader AmigaDOS (`disk_loader.i`) oraz eksport binarny `.vec` w `tools/blender_obj2vec.py`.**
-
 ## v1.2.0 — Uniwersalne Narzędzia, Proceduralne 3D, Audio `.MOD`/PCM + SFX oraz IPC (2026-11-29)
 
 | <img src="screenshots/vector_studio.png" width="540"> |

@@ -4,7 +4,7 @@
 
 # Amiga 1200 / THEA1200 Vector Stream Demo Engine v1.3.0
 
-**Bare-metalowy silnik wektorowy M68020+ / AGA + Blitter AA 320x256 @ 50.00 FPS PAL** (*malek69 & Gemini AI, 2026*)
+**Bare-metalowy silnik wektorowy 2D/3D w czasie rzeczywistym dla M68020+ / AGA / THEA1200 (`320x256` / `640x256` / `640x512` @ `50.00 FPS PAL`)** (*malek69 & Gemini AI, 2026*)
 
 ## Nowości w v1.3.0 — Real-Time 3D Vector Cutscene & Briefing Engine (50.00 FPS PAL)
 * **Natywny potok 3D w czasie rzeczywistym (50.00 FPS PAL):** macierze obrotu 3×3 (`src/math3d.i`), obcinanie *near-plane* (`src/clipper3d.i`), sortowanie głębi (`src/depth_sort.i`), dynamiczne oświetlenie kierunkowe *dot-product* (`src/lighting3d.i`) oraz planarny rasteryzer Fast RAM → Chip RAM (`src/fast_planar.i`, zero migotania).
@@ -70,6 +70,12 @@
 | **`pt_mod_sfx.i`** | Odtwarzacz `.MOD` + SFX | 31-samplowy odtwarzacz ProTracker `.MOD` na Paula DMA z priorytetowym kanałem SFX (`AUD3`) oraz płynnym *fade-in/fade-out* (`pt_master_vol`) |
 | **`narrator_fx.i`** | Kinowy Narrator & Letterbox | Płynny wjazd/wyjazd pasów Letterbox (`0 <-> 24 px`), animowany portret oraz tekst *typewriter* (`5x7` AGA) |
 | **`engine_ipc.i`** | Komunikacja międzysilnikowa | Dwukierunkowy protokół ABI (`EngineIPCBlock` `VECT`, `64 B`) do wymiany danych, scen, audio i decyzji gracza między silnikami |
+| **`math3d.i` / `clipper3d.i`** | Potok 3D czasu rzeczywistego | Macierze obrotu 3×3 (Yaw/Pitch/Roll), rzutowanie perspektywiczne i obcinanie wielokątów *near-plane* |
+
+| **`depth_sort.i` / `lighting3d.i`** | Sortowanie i cieniowanie 3D | Sortowanie głębi *Painter's Algorithm* oraz dynamiczne oświetlenie kierunkowe *dot-product* |
+| **`fast_planar.i` / `planar_stars.i`** | Rasteryzer 3D Fast → Chip | Wypełnianie wielokątów w Fast RAM (maski 32-bit + kontury wektorowe), 64 gwiazdy 3D i transfer `movem.l` (50 FPS) |
+| **`hud_text.i` / `paula_sfx.i`** | HUD odprawy i telemetria audio | Czcionka 8×8 z efektem dalekopisu, wielobarwny raster Coppera oraz impulsy Paula DMA (`IPC_CHOICE_OUT` `[1]`/`[2]`) |
+| **`disk_loader.i`** | Strumieniowy loader AmigaDOS | Bezpieczny odczyt binarnych modeli `.vec` z dysku bez przerywania animacji (`Permit` / `INTENA` / `Forbid`) |
 | **`whdload_slave.s`** | Loader bez Kickstart ROM | Autorski WHDLoad Slave v17 (`ws_KickSize=0`) alokujacy Chip/Fast RAM i uruchamiajacy demo bez plikow Kickstart |
 
 ---
@@ -80,11 +86,9 @@
 |:---:|
 | **Amiga 1200 Vector Studio (`HI` + `COLOR`)** |
 
+- **`tools/blender_obj2vec.py`** — konwerter modeli `.obj` z Blendera do tablic asemblerowych `.i` oraz binarnych plików dyskowych `.vec` big-endian (obsługa eksportu `--bin` i automatyczne wyliczanie wektorów normalnych).
 - **`tools/proc_3d_gen.py`** — proceduralny generator obiektów 3D (własne napisy 3D, węzły `Torus Knot (p,q)`, kryształy `Super-Crystal`, falujący teren 3D oraz ziarna palet AGA).
 - **`tools/vector_studio.py` & `tools/build_eon_demo.py`** — webowe studio podglądu (`http://127.0.0.1:8765`) i kompilator obsługujący oba silniki (**`hi`** oraz **`color`**), tryb pełnoekranowy i nakładkę narratora, paczki `.lha`/`_FSUAE.zip` oraz eksport `.i`.
-- **`tools/audio_conv.py` & `tools/mod_synth.py`** — uniwersalny router audio dla dowolnego formatu (`.mod`, `.mp3`, `.wav`, `.ogg`, `.flac`, `.iff`, `.raw`) oraz wbudowany generator 4-kanałowych utworów ProTracker `.MOD` i sampli SFX.
-
-- **`tools/vector_studio.py` & `tools/build_eon_demo.py`** — uniwersalne studio podglądu (`http://127.0.0.1:8765`) i kompilator dem/przerywników obsługujący oba silniki (**`hi`** oraz **`color`**), tryb pełnoekranowy i nakładkę narratora, paczki `.lha`/`_FSUAE.zip` oraz eksport `.i`.
 - **`tools/audio_conv.py` & `tools/mod_synth.py`** — uniwersalny router audio dla dowolnego formatu (`.mod`, `.mp3`, `.wav`, `.ogg`, `.flac`, `.iff`, `.raw`) oraz wbudowany generator 4-kanałowych utworów ProTracker `.MOD` i sampli SFX.
 
 - **`tools/build_fluke_demo.py` & `tools/build_fluke2_demo.py`** — generatory dwuczęściowego dema *Fluke Tribute* oraz *FLUKE II — The Sequel* (`320x256` AGA @ `50 FPS`, Paula Stereo DMA, dynamiczny Copper, budowa paczek `.lha` + `*_FSUAE.zip` dla profili `standard`, `thea1200`, `060`).

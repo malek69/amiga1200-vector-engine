@@ -2,6 +2,13 @@
 
 # Historia Zmian — A1200 Vector Engine
 
+## v1.3.0 — Natywny Silnik Wektorowy 3D w Czasie Rzeczywistym, HUD Odprawy, Paula SFX i Blender OBJ2VEC (2026-12-05)
+
+- **Pełny potok wektorowy 3D w czasie rzeczywistym (`50.00 FPS PAL`):** macierze obrotu 3×3 (`src/math3d.i`), obcinanie wielokątów *near-plane* (`src/clipper3d.i`), sortowanie głębi *Painter's Algorithm* (`src/depth_sort.i`), dynamiczne oświetlenie kierunkowe *dot-product* (`src/lighting3d.i`) oraz bezmigotaniowy rasteryzer planarny Fast RAM → Chip RAM (`src/fast_planar.i`).
+- **Wielobiektowe sceny 3D i pole gwiazd (`src/planar_stars.i`):** jednoczesne renderowanie stacji *Ether Core* i statków (*Vespera Interceptor* / *Leviathan*) na tle 64 gwiazd 3D z dwustopniową jasnością.
+- **Taktyczny HUD odprawy, Copper i Paula SFX (`src/hud_text.i`, `src/paula_sfx.i`, `src/gfx_engine.i`):** wielobarwne paski Coppera przy 0% obciążenia CPU, czcionka `8×8` z efektem dalekopisu, impulsy telegrafu Paula DMA oraz wybór opcji `[1]` / `[2]` zwracany do **Aura 3D** przez `IPC_CHOICE_OUT`.
+- **Strumieniowy loader AmigaDOS (`src/disk_loader.i`) i konwerter Blendera (`tools/blender_obj2vec.py`):** bezpieczny odczyt binarnych modeli `.vec` z dysku bez przerywania animacji oraz eksport modeli `.obj` do tablic `.i` i plików binarnych `.vec` (`--bin`).
+
 ## v1.2.0 — Uniwersalne Narzędzia, Proceduralne 3D, Audio `.MOD`/PCM + SFX oraz IPC (2026-11-29)
 
 | <img src="screenshots/vector_studio.png" width="540"> |

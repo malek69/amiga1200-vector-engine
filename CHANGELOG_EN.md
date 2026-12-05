@@ -2,6 +2,13 @@
 
 # Changelog — A1200 Vector Engine
 
+## v1.3.0 — Real-Time 3D Vector Pipeline, Tactical Briefing HUD, Paula SFX & Blender OBJ2VEC (2026-12-05)
+
+- **Native Real-Time 3D Vector Pipeline (`50.00 FPS PAL`):** 3×3 fixed-point rotation matrices (`src/math3d.i`), 3D near-plane polygon clipping (`src/clipper3d.i`), Painter's Algorithm depth sorting (`src/depth_sort.i`), directional dot-product shading (`src/lighting3d.i`), and flicker-free Fast-RAM to Chip-RAM planar rasterizer (`src/fast_planar.i`).
+- **Multi-Object 3D Scenes & 3D Starfield (`src/planar_stars.i`):** simultaneous rendering of *Ether Core* station and ships (*Vespera Interceptor* / *Leviathan*) over a 64-star 3D field.
+- **Tactical Briefing HUD, Copper Raster & Paula SFX (`src/hud_text.i`, `src/paula_sfx.i`, `src/gfx_engine.i`):** zero-CPU multi-color Copper bars, `8×8` teleprinter text effect with Paula DMA telemetry clicks, and `[1]` / `[2]` mission choice returned to **Aura 3D** via `IPC_CHOICE_OUT`.
+- **AmigaDOS Streaming Loader (`src/disk_loader.i`) & Blender Converter (`tools/blender_obj2vec.py`):** safe disk loading of binary `.vec` meshes without interrupting playback and OBJ-to-VEC export (`--bin`).
+
 ## v1.2.0 — Universal Toolchain, Procedural 3D, `.MOD`/PCM + SFX Audio & IPC (2026-11-29)
 
 | <img src="screenshots/vector_studio.png" width="540"> |

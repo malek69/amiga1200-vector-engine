@@ -1,68 +1,12 @@
-<p align="right"><strong>Polski</strong> | <a href="CHANGELOG_EN.md">English</a> | <a href="README.md">README</a></p>
+# Changelog
 
-# Historia Zmian — A1200 Vector Engine
+## [v1.3.0] - 2026-12-05
+### Added
+- **Pełny silnik wektorowy 3D w czasie rzeczywistym (50.00 FPS PAL):** macierze obrotu 3×3 (`math3d.i`), obcinanie *near-plane* (`clipper3d.i`), sortowanie głębi (`depth_sort.i`), cieniowanie kierunkowe *dot-product* (`lighting3d.i`) oraz planarny rasteryzer Fast RAM -> Chip RAM (`fast_planar.i`).
+- **Wielobiektowe sceny i pole gwiazd 3D:** jednoczesne renderowanie stacji *Ether Core* i statków (*Vespera Interceptor* / *Leviathan*) na tle 64 gwiazd 3D (`planar_stars.i`).
+- **HUD odprawy, Copper i Paula SFX:** wielobarwny raster Coppera (`gfx_engine.i`), efekt dalekopisu 8×8 (`hud_text.i`) z kliknięciami układu Paula (`paula_sfx.i`) oraz wybór opcji misji `[1]` / `[2]` zwracany przez `IPC_CHOICE_OUT`.
+- **Strumieniowy loader AmigaDOS (`disk_loader.i`):** dynamiczne wczytywanie binarnych modeli `scene_mesh.vec` z dysku bez wyłączania przerywnika.
+- **Konwerter z Blendera (`tools/blender_obj2vec.py`):** eksport modeli `.obj` do źródeł `.i` oraz plików binarnych `.vec`.
 
-## v1.2.0 — Uniwersalne Narzędzia, Proceduralne 3D, Audio `.MOD`/PCM + SFX oraz IPC (2026-11-29)
-
-| <img src="screenshots/vector_studio.png" width="540"> |
-|:---:|
-| **Amiga 1200 Vector Studio (`HI` + `COLOR`) — Generator 3D, Narrator & Audio `.MOD`/SFX (`v1.2.0`)** |
-
-- **Proceduralne generatory obiektów 3D (`tools/proc_3d_gen.py`):** synteza własnych bryłowych napisów 3D, węzłów `Torus Knot (p,q)`, kryształów z twistem, falującego terenu 3D oraz palet AGA z ziarna.
-
-- **Dwukierunkowy protokół komunikacji międzysilnikowej (`src/engine_ipc.i`):** standardowy 64-bajtowy blok `EngineIPCBlock` (`VECT`) w Fast RAM umożliwiający wywoływanie silnika wektorowego (w trybie **`hi`** lub **`color`**) z dowolnego zewnętrznego silnika z bezszwowym przekazaniem buforów, muzyki i zwrotem decyzji gracza (`IPC_CHOICE_OUT`).
-- **Odtwarzacz ProTracker `.MOD` + priorytetowy SFX (`src/pt_mod_sfx.i`) oraz uniwersalny router audio (`tools/audio_conv.py`, `tools/mod_synth.py`):** obsługa dowolnych plików dźwiękowych (`.mod`, `.mp3`, `.wav`, `.ogg`, `.flac`, `.iff`, `.raw`), kanału SFX na `AUD3`, płynnego *fade-in/fade-out* oraz wbudowanego generatora `.MOD` i sampli SFX.
-- **Kinowy Narrator & Uniwersalne Studio (`src/narrator_fx.i`, `tools/vector_studio.py`, `tools/build_eon_demo.py`):** płynny wjazd/wyjazd pasów Letterbox (`0 <-> 24 px`), animowany portret, tekst *typewriter* oraz webowe studio podglądu i eksportu (`.lha`, `_FSUAE.zip`, `.i`).
-
----
-
-## v1.1.3 — Nowy tryb graficzny *Eon* C2P + Copper, Fluke Tribute & FLUKE II (2026-11-28)
-
-| <img src="screenshots/fluke1.png" width="280"> | <img src="screenshots/fluke2.png" width="280"> |
-|:---:|:---:|
-| **Fluke Tribute — 50 FPS PAL AGA Stereo** | **FLUKE II — The Sequel — 50 FPS PAL AGA Stereo** |
-
-- **Nowy tryb graficzny Chunky-to-Planar (*Eon* C2P + dynamiczny Copper, `src/c2p_chunky.i`, `src/fast_clear.i`, `src/eon_poly_player.i`):** drugi, obok trybu planarnego z Blitter AA, potok renderowania bezkonturowych wielokątów N-gon w 256 kolorach AGA z pomijaniem bloków pustego tła (`Zero-Skip C2P`) oraz przełączanym w VBL wielobarwnym rastrem Coppera w tle (0% narzutu CPU), utrzymujący `50.00 FPS PAL` również na bazowym `68020` i `THEA1200`.
-- **Nowe dema pokazowe: *Fluke Tribute* (`tools/build_fluke_demo.py`) oraz *FLUKE II — The Sequel* (`tools/build_fluke2_demo.py`):** dwie wieloaktowe produkcje demoscenowe wykorzystujące nowy tryb graficzny i sprzętowe **Stereo Paula DMA** dla wszystkich 3 obozów (`020`, `THEA1200`, `060`).
-- *Uwaga: Wcześniejsze produkcje (**Intrinsic Gravity** `v1.1.2`, **Median A1200** `v1.1.1`, **Bad Apple!! A1200** `v1.1.0`) korzystają z trybu planarnego z Blitter AA.*
-
----
-
-## v1.1.2 — Intrinsic Gravity (Still), `--crisp-opart` & `--anti-flicker` (2026-11-27)
-
-| <img src="docs/preview_ig.png" width="280"> |
-|:---:|
-| **Intrinsic Gravity (Still — `pixtur` & `Hoffman`) — 50 FPS PAL (`--crisp-opart`)** |
-
-- **Nowe demo pokazowe: *Intrinsic Gravity* (Still — `pixtur` & `Hoffman`, 2014):** pełna adaptacja op-art wektorowego w 50 FPS PAL dla wszystkich 3 obozów (`020 + Blitter AA`, `THEA1200 HiRes 640×256`, `060 Interlace 640×512`).
-- **Tryb `--crisp-opart` i filtr `--anti-flicker` (`tools/build_demo.py`, `tools/profile_patch.py`):** zwiększono limit wierzchołków na klatkę do `2400` (`THEA1200`) / `3200` (`060`), wyłączono rozmywanie krawędzi dla czystej geometrii oraz odfiltrowano 1- i 2-klatkowe błyski stroboskopowe.
-- *Uwaga: Dema **Median A1200** (`v1.1.1`) oraz **Bad Apple!! A1200** (`v1.1.0`) pozostają na swoich oryginalnych wydaniach silnika.*
-
----
-
-## v1.1.1 — Eon (TBL) Cutscenes & Native MC68060 (2026-11-25)
-
-- **Moduł scen rotoskopowych *Eon* (TBL) (`src/eon_poly_player.i`):** bezkonturowy odtwarzacz wielotonowych wielokątów N-gon w 256 kolorach AGA (`af_play_eon_scene`) przeniesiony z gry *Aether Falcon: Vanguard*.
-- **Natywna obsługa MC68060 (`src/whdload_slave.s`, `tools/build_demo.py`, `tools/build_median.py`):** flaga WHDLoad `$0026`, **7.5 MB Fast RAM** (`$00780000`), 32-bitowy rejestr **`CACR = $A0808000`** oraz flaga kompilacji `-DM68060` dla profili `060`.
-- **Wydanie *Median A1200 v1.1.1*:** 3 profile sprzętowe (`020 + Blitter AA`, `THEA1200 HiRes 640×256`, `060 Interlace 640×512`).
-
----
-
-## v1.1.0 — Three Target Profiles & AGA Blitter AA 320×256 (2026-11-24)
-
-- **Trzy obozy wydawnicze (`--profile`):** `standard` (`320×256 AGA + Blitter AA` dla bazowej A1200 i RetroArch Android), `thea1200` (`640×256 AGA Hi-Res + Fast-RAM movem.l`), `060` (`640×512 AGA Interlace 1:1` + `14.6–16.5 kHz` PCM).
-- **Natywny tryb AGA + Blitter AA `320×256` (`BPLCON0 = $A200`, `DDFSTRT = $0028`, `DDFSTOP = $00B8`, `FMODE = $0003`):** 2× wyższa ostrość pozioma wektorów przy `50.00 FPS PAL` oraz szybki transfer `movem.l` (`48 B/iter`) z Fast RAM do Chip RAM.
-- **Kompatybilność WHDLoad / Amiberry / THEA1200:** zapasowy `S/startup-sequence` w `.lha`, flaga `$0026`, pełna synchronizacja pól `LOF` oraz wyjście przyciskiem Fire na Joystick Port 2 (`$BFE001` bit 7) obok LPM i `ESC`.
-- **Wydanie *Bad Apple!! A1200 v1.1.0*:** przeliczone wektory `320×256` / `640×256` / `640×512` dla wszystkich 3 obozów.
-
----
-
-## v1.0.1 (2026-11-23)
-
-- Dodanie archiwów `*_FSUAE.zip` z auto-bootem `S/startup-sequence` oraz matrycy kompatybilności.
-
----
-
-## v1.0.0 (2026-11-22)
-
-- Pierwsze wydanie silnika wektorowego M68020+ / AGA (`320×256 @ 50 FPS`) z WHDLoad Slave v17.
+## [v1.2.0] - 2026-11-29
+- Dwukierunkowy protokół IPC `"VECT"` (`engine_ipc.i`) dla silników **Aura 3D** i **Aether Falcon Vanguard**.

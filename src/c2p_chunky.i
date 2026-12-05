@@ -17,6 +17,7 @@ c2p_160x128_to_aga:
     move.l  draw_bpl3(pc),a3
     move.l  draw_bpl4(pc),a4
     move.w  #255,d7
+c2p_p1_row:
 .p1_row_060:
     moveq   #9,d6                       ; 10 blokow po 32 piksele = 320 px
 .p1_col_060:
@@ -248,6 +249,7 @@ c2p_160x128_to_aga:
     move.l  draw_bpl7(pc),a3
     move.l  draw_bpl8(pc),a4
     move.w  #255,d7
+c2p_p2_row:
 .p2_row_060:
     moveq   #9,d6
 .p2_col_060:

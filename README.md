@@ -65,7 +65,6 @@
 | **`narrator_fx.i`** | Kinowy Narrator & Letterbox | Płynny wjazd/wyjazd pasów Letterbox (`0 <-> 24 px`), animowany portret oraz tekst *typewriter* (`5x7` AGA) |
 | **`engine_ipc.i`** | Komunikacja międzysilnikowa | Dwukierunkowy protokół ABI (`EngineIPCBlock` `VECT`, `64 B`) do wymiany danych, scen, audio i decyzji gracza między silnikami |
 | **`math3d.i` / `clipper3d.i`** | Potok 3D czasu rzeczywistego (`v1.3.0`) | Macierze obrotu 3×3 (Yaw/Pitch/Roll), projekcja perspektywiczna i obcinanie *near-plane* |
-
 | **`depth_sort.i` / `lighting3d.i`** | Sortowanie i cieniowanie 3D (`v1.3.0`) | Sortowanie głębi *Painter's Algorithm* oraz oświetlenie kierunkowe *dot-product* |
 | **`fast_planar.i` / `planar_stars.i`** | Rasteryzer 3D Fast → Chip (`v1.3.0`) | Wypełnianie wielokątów w Fast RAM, transfer `movem.l` (50 FPS) oraz 64 gwiazdy 3D |
 | **`hud_text.i` / `paula_sfx.i`** | HUD odprawy i telemetria (`v1.3.0`) | Czcionka `8×8` z efektem dalekopisu, raster Coppera i impulsy Paula DMA (`[1]`/`[2]`) |
@@ -84,9 +83,7 @@
 - **`tools/proc_3d_gen.py`** — proceduralny generator obiektów 3D (własne napisy 3D, węzły `Torus Knot (p,q)`, kryształy `Super-Crystal`, falujący teren 3D oraz ziarna palet AGA).
 - **`tools/vector_studio.py` & `tools/build_eon_demo.py`** — webowe studio podglądu (`http://127.0.0.1:8765`) i kompilator obsługujący oba silniki (**`hi`** oraz **`color`**), tryb pełnoekranowy i nakładkę narratora, paczki `.lha`/`_FSUAE.zip` oraz eksport `.i`.
 - **`tools/audio_conv.py` & `tools/mod_synth.py`** — uniwersalny router audio dla dowolnego formatu (`.mod`, `.mp3`, `.wav`, `.ogg`, `.flac`, `.iff`, `.raw`) oraz wbudowany generator 4-kanałowych utworów ProTracker `.MOD` i sampli SFX.
-
 - **`tools/build_fluke_demo.py` & `tools/build_fluke2_demo.py`** — generatory dwuczęściowego dema *Fluke Tribute* oraz *FLUKE II — The Sequel* (`320x256` AGA @ `50 FPS`, Paula Stereo DMA, dynamiczny Copper, budowa paczek `.lha` + `*_FSUAE.zip` dla profili `standard`, `thea1200`, `060`).
-
 - **`tools/build_median.py`** — dedykowany potok przetwarzajacy material *Median* (`624x496` -> `320x256` AGA + Blitter AA @ `50 FPS`, separacja warstw czerni i czerwieni, upraszczanie wielokatow i budowa paczek `.lha` + `*_FSUAE.zip`).
 - **`tools/build_demo.py`** — uniwersalny konwerter wideo na strumien wektorowy `320x256` AGA + Blitter AA AGA (`--video`, `--fps`, `--threshold`, `--crop-43`, `--thin-lines`) automatycznie kompilujacy binarke `vasmm68k_mot`, WHDLoad Slave oraz archiwa `.lha` i `*_FSUAE.zip`.
 

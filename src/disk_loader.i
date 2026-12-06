@@ -27,7 +27,14 @@ load_file_from_disk:
         move.l  #1005,d2                ; MODE_OLDFILE
         jsr     -30(a6)                 ; Open()
         move.l  d0,d3
+        bne.s   .dl_opened
+        lea     disk_mesh_fb(pc),a1
+        move.l  a1,d1
+        move.l  #1005,d2
+        jsr     -30(a6)
+        move.l  d0,d7
         beq.s   .dl_cls_lib
+.dl_opened:
 
         move.l  d3,d1
         move.l  d7,d2

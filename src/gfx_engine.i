@@ -141,7 +141,7 @@ swap_ready: dc.b 0,0
 aga_palette_24bit:
         dc.w $0001,$0482
         dc.w $0023,$090b
-        dc.w $0024,$0b89
+        dc.w $0023,$0b89
         dc.w $0035,$0d07
         dc.w $0036,$0f75
         dc.w $0137,$02f3
@@ -237,7 +237,7 @@ aga_palette_24bit:
         dc.w $0bcd,$0432
         dc.w $0012,$079d
         dc.w $0023,$090b
-        dc.w $0024,$0b89
+        dc.w $0023,$0b89
         dc.w $0035,$0d07
         dc.w $0036,$0f75
         dc.w $0137,$02f3
@@ -333,7 +333,7 @@ aga_palette_24bit:
         dc.w $0bcd,$0432
         dc.w $0012,$079d
         dc.w $0023,$090b
-        dc.w $0024,$0b89
+        dc.w $0023,$0b89
         dc.w $0035,$0d07
         dc.w $0036,$0f75
         dc.w $0137,$02f3

@@ -46,6 +46,16 @@ start:
 
 mainloop:
         bsr.w   dirty_reset_frame
+        move.l  vec_ipc_active_ptr(pc),d0
+        beq.s   .no_ext_mod
+        move.l  d0,a0
+        btst    #1,IPC_FLAGS+1(a0)
+        beq.s   .no_ext_mod
+        move.l  IPC_AUDIO_PTR(a0),d0
+        beq.s   .no_ext_mod
+        move.l  d0,a2
+        jsr     (a2)                    ; Tyknij pt_music z gry nadrzednej (50 Hz)!
+.no_ext_mod:
         bsr.w   update_blip_sfx
 
         ; 1. Pole gwiazd 3D w tle
@@ -89,8 +99,8 @@ mainloop:
 
         ; 4. Taktyczny HUD odprawy + Typewriter z dzwiekiem Pauli
         lea     hud_top_str(pc),a0
-        moveq   #2,d0
-        moveq   #10,d1
+        moveq   #3,d0
+        moveq   #8,d1
         moveq   #15,d6
         bsr.w   draw_hud_string
 
@@ -112,9 +122,9 @@ mainloop:
         bsr.w   trigger_blip_sfx
 .no_blip:
         moveq   #2,d0
-        move.w  #224,d1
+        move.w  #218,d1
         moveq   #14,d6
-        bsr.w   draw_hud_typewriter
+        bsr.w   draw_hud_string
 
         lea     hud_bot_str2(pc),a0
         moveq   #2,d0
@@ -174,10 +184,12 @@ rot_z:          dc.w 18
 last_char_cnt:  dc.w 0
 chosen_opt:     dc.w 0
 has_disk_mesh:  dc.b 0,0
-disk_mesh_name: dc.b "scene_mesh.vec",0
-hud_top_str:    dc.b "AURA 3D // TACTICAL VECTOR BRIEFING",0
-hud_bot_str1:   dc.b "OBJECTIVE: SECURE ETHER CORE ORBIT",0
-hud_bot_str2:   dc.b "[1] ASSAULT [2] RECON [LMB] LAUNCH",0
+disk_mesh_name: dc.b "cutscenes_vec3d/scene_mesh.vec",0
+disk_mesh_fb:   dc.b "scene_mesh.vec",0
+hud_top_str:    dc.b "TCS AETHER // HOLOGRAM TAKTYCZNY",0
+hud_bot_str1:   dc.b "MISJA 1: OSLONA AETHER I ATAK",0
+hud_bot_str2:   dc.b "[1] SZTURM: DZIALA  [2] ZWIAD: TARCZE",0
+hud_bot_str3:   dc.b "[LMB / OGIEN] START DO KOKPITU",0
         even
 
 disp_bpl1:  dc.l 0

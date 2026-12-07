@@ -47,9 +47,12 @@ vec_transform_hp_mesh:
         add.l   d2,d0
         asr.l   #8,d0
         add.w   d6,d0
+        sub.w   vec_cam_z,d0
         move.w  d0,d2
         move.w  d3,d1
+        sub.w   vec_cam_y,d1
         move.w  (sp)+,d0
+        sub.w   vec_cam_x,d0
 
         cmp.w   #48,d2
         bge.s   .z_ok
@@ -114,15 +117,16 @@ vec_transform_hp_mesh:
         asr.l   #8,d0
         move.w  (sp)+,d1
 
-        muls.w  #115,d1
-        muls.w  #165,d3
+        muls.w  vec_light_x,d1
+        muls.w  vec_light_y,d3
         add.l   d3,d1
-        muls.w  #155,d0
-        sub.l   d0,d1
+        muls.w  vec_light_z,d0
+        add.l   d0,d1
         asr.l   #8,d1
 
         add.w   #256,d1
         asr.w   #4,d1
+        add.w   vec_light_boost,d1
         cmp.w   #24,d1
         blt.s   .no_spec
         addq.w  #3,d1
@@ -727,11 +731,16 @@ vec_play_victory:
         lea     hp_lucifer_tris,a0
         move.b  #96,d5
         bsr.w   vec_draw_gouraud_mesh
+        move.w  d2,d0
+        and.w   #15,d0
+        asr.w   #1,d0
+        move.w  d0,vec_light_boost      ; blysk wybuchu rozswietla pancernik 3D!
         move.w  #160,d0
         move.w  #112,d1
         lsr.w   #1,d2
         add.w   #12,d2
         bsr.w   vec_draw_particles
+        clr.w   vec_light_boost
         bra.w   .vcv_hud
 
 .vcv_a23:
@@ -861,43 +870,84 @@ vec_draw_beam:
         rts
 
 vec_draw_particles:
-        movem.l d0-d7/a0,-(sp)
-        lea     chunky_buf,a0
+        movem.l d0-d7/a0-a2,-(sp)
+        move.w  d2,vec_pt_rad
         moveq   #63,d7
         move.w  #$2b9d,d6
 .pt_lp: rol.w   #5,d6
         eor.w   #$4d27,d6
-        move.w  d6,d3
-        ext.w   d3
-        muls.w  d2,d3
-        asr.l   #7,d3
-        add.w   d0,d3
-        cmp.w   #4,d3
-        blt.s   .pt_nx
-        cmp.w   #315,d3
-        bgt.s   .pt_nx
+        ; Wylicz pozycje 3D czasteczki wokol zrodla (wx=0, wy=-15, wz=1050)
+        move.w  d6,d2
+        ext.w   d2
+        muls.w  vec_pt_rad,d2
+        asr.l   #5,d2
+        add.w   #1050,d2
+        sub.w   vec_cam_z,d2
+        cmp.w   #64,d2
+        ble.w   .pt_nx                  ; pz <= 64 -> odrzuc
 
         rol.w   #3,d6
-        move.w  d6,d4
-        ext.w   d4
-        muls.w  d2,d4
-        asr.l   #7,d4
-        add.w   d1,d4
-        cmp.w   #27,d4
+        move.w  d6,d0
+        ext.w   d0
+        muls.w  vec_pt_rad,d0
+        asr.l   #5,d0
+        sub.w   vec_cam_x,d0
+        ext.l   d0
+        asl.l   #8,d0
+        divs.w  d2,d0
+        tst.b   vec_hires_mode
+        beq.s   .px3
+        add.w   d0,d0
+        add.w   #320,d0
+        move.w  #636,d5
+        bra.s   .px_c
+.px3:   add.w   #160,d0
+        move.w  #316,d5
+.px_c:  cmp.w   #4,d0
+        blt.w   .pt_nx
+        cmp.w   d5,d0
+        bgt.w   .pt_nx
+
+        rol.w   #3,d6
+        move.w  d6,d1
+        ext.w   d1
+        muls.w  vec_pt_rad,d1
+        asr.l   #5,d1
+        sub.w   #15,d1
+        sub.w   vec_cam_y,d1
+        ext.l   d1
+        asl.l   #8,d1
+        divs.w  d2,d1
+        neg.w   d1
+        add.w   #118,d1
+        cmp.w   #27,d1
         blt.s   .pt_nx
-        cmp.w   #210,d4
+        cmp.w   #210,d1
         bgt.s   .pt_nx
 
-        mulu.w  #320,d4
-        add.w   d3,d4
-        move.b  #94,d5
+        ; Test w Z-Buforze 3D (iskry przelatuja przed i za statkiem!)
+        moveq   #0,d3
+        move.w  d1,d3
+        tst.b   vec_hires_mode
+        beq.s   .pm3
+        mulu.w  #640,d3
+        bra.s   .pm_o
+.pm3:   mulu.w  #320,d3
+.pm_o:  add.w   d0,d3
+        lea     zbuf_3d,a1
+        cmp.w   (a1,d3.l*2),d2
+        bge.s   .pt_nx
+        move.w  d2,(a1,d3.l*2)
+
+        lea     chunky_buf,a0
+        move.b  #94,d4
         cmp.w   #20,d7
         bge.s   .pt_c
-        move.b  #255,d5
-.pt_c:  move.b  d5,(a0,d4.l)
-        move.b  #90,1(a0,d4.l)
+        move.b  #255,d4
+.pt_c:  move.b  d4,(a0,d3.l)
+        move.b  #90,1(a0,d3.l)
 .pt_nx: dbf     d7,.pt_lp
-        movem.l (sp)+,d0-d7/a0
+        movem.l (sp)+,d0-d7/a0-a2
         rts
 
 vec_draw_letterbox:
@@ -1014,6 +1064,19 @@ vec_out_a3_2: dc.b "THANK YOU FOR PLAYING  MISSION DONE",0
         even
 
         include "hp_meshes.i"
+
+
+        section vec_ctrl,data
+        even
+vec_cam_x:       dc.w 0
+vec_cam_y:       dc.w 0
+vec_cam_z:       dc.w 0
+vec_light_x:     dc.w 115
+vec_light_y:     dc.w 165
+vec_light_z:     dc.w -155
+vec_light_boost: dc.w 0
+vec_pt_rad:      dc.w 16
+        section code,code
 
         section fastram_bss,bss
         even

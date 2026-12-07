@@ -2,7 +2,7 @@
 
 ![Logo](docs/engine_logo_v4.png)
 
-# Amiga 1200 / THEA1200 Unified Vector Engine v2.0.0
+# Amiga 1200 / THEA1200 Vector Stream Demo Engine v2.0.0
 
 **Bare-metalowy, jednopotokowy silnik wektorowy 3D AGA (Gouraud + Phong + 16-bit Z-Buffer + 3D Particles, `320×256` @ 50 FPS & `640×256` Hi-Res)** (*malek69 & Gemini AI, 2026*)
 

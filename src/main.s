@@ -7,18 +7,37 @@
 
 start:
         movem.l d0-a6,-(sp)
+        clr.b   req_hires_flag
         cmp.l   #IPC_MAGIC_ID,IPC_MAGIC(a0)
         bne.s   .standalone
         bsr.w   vec_ipc_validate
+        btst    #2,IPC_FLAGS+1(a0)      ; bit 2 IPC_FLAGS = wymus 640x256 Hi-Res
+        beq.s   .init_hw
+        move.b  #1,req_hires_flag
         bra.s   .init_hw
 .standalone:
         clr.l   vec_ipc_active_ptr
+        ; Sprawdz argument CLI (a0 = cmdline, d0 = len): szukaj 'H' lub '6' (HIRES / 640)
+        tst.l   d0
+        ble.s   .init_hw
+        subq.w  #1,d0
+.arg_lp:move.b  (a0)+,d1
+        cmp.b   #'H',d1
+        beq.s   .set_hr
+        cmp.b   #'h',d1
+        beq.s   .set_hr
+        cmp.b   #'6',d1
+        beq.s   .set_hr
+        dbf     d0,.arg_lp
+        bra.s   .init_hw
+.set_hr:move.b  #1,req_hires_flag
 
 .init_hw:
         bsr.w   sys_takeover
         tst.l   d0
         beq.w   exit_program
-        bsr.w   vec_auto_select_res
+        move.b  req_hires_flag(pc),d0
+        bsr.w   set_aga_hires_mode
 
         ; Zaladuj 256-kolorowa palete AGA do rejestrów sprzetowych
         lea     aga_pal256,a0
@@ -140,8 +159,13 @@ main_loop:
 
 .present:
         bsr.w   vec_draw_letterbox
-        bsr.w   c2p_640x256_to_aga
-        bsr.w   swap_buffers
+        tst.b   vec_hires_mode
+        bne.s   .do_hr
+        bsr.w   c2p_160x128_to_aga
+        bra.s   .c2p_dn
+.do_hr: bsr.w   c2p_640x256_to_aga
+.c2p_dn:
+        move.b  #1,swap_ready
 
         addq.w  #1,demo_tick
 
@@ -181,7 +205,8 @@ exit_program:
         rts
 
         even
-demo_tick:  dc.w 0
+demo_tick:      dc.w 0
+req_hires_flag: dc.b 0,0
 scene_idx:  dc.w 0
 rot_m00:    dc.w 256,0,0,0,256,0,0,0,256
 

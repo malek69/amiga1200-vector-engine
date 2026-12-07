@@ -1322,7 +1322,7 @@ c2p_640x256_to_aga:
     move.l  draw_bpl4(pc),a4
     move.w  #255,d7
 .hr1_y:
-    moveq   #19,d6
+    moveq   #79,d6
 .hr1_x:
     moveq   #0,d2
     move.l  a6,d0
@@ -1380,7 +1380,7 @@ c2p_640x256_to_aga:
     move.l  draw_bpl8(pc),a4
     move.w  #255,d7
 .hr2_y:
-    moveq   #19,d6
+    moveq   #79,d6
 .hr2_x:
     moveq   #0,d2
     move.l  (a0)+,d0

@@ -23,6 +23,12 @@ sys_takeover:
         move.w  #$7fff,INTENA(a5)
         move.w  #$7fff,INTREQ(a5)
 
+        lea     bpl_buf_a,a0
+        move.w  #40959,d0
+        moveq   #0,d1
+.cl_ca: move.l  d1,(a0)+
+        move.l  d1,(a0)+
+        dbf     d0,.cl_ca
         move.l  #bpl_buf_a+15,d0
         and.l   #$fffffff0,d0
         lea     disp_bpl1(pc),a0
@@ -66,38 +72,63 @@ sys_restore:
         rts
 
 load_aga_palette_256:
-        movem.l d0-d2/a0-a3,-(sp)
+        movem.l d0-d6/a0-a2,-(sp)
         lea     CUSTOM,a1
-        lea     aga_palette_24bit(pc),a0
+        lea     aga_palette_24bit,a0
         moveq   #0,d0
 .bk:    move.w  d0,d2
-        ror.w   #3,d2
+        lsl.w   #8,d2
+        lsl.w   #5,d2
         move.w  d2,BPLCON3(a1)
         lea     COLOR00(a1),a2
-        move.l  a0,a3
         moveq   #31,d1
-.hi:    move.w  (a3),(a2)+
-        addq.l  #4,a3
+.hi:    move.l  (a0)+,d3
+        move.l  d3,d4
+        swap    d4
+        and.w   #$f0,d4
+        lsl.w   #4,d4
+        move.w  d3,d5
+        and.w   #$f000,d5
+        lsr.w   #8,d5
+        or.w    d5,d4
+        move.w  d3,d5
+        and.w   #$00f0,d5
+        lsr.w   #4,d5
+        or.w    d5,d4
+        move.w  d4,(a2)+
         dbf     d1,.hi
+
+        sub.l   #128,a0
         or.w    #$0200,d2
         move.w  d2,BPLCON3(a1)
         lea     COLOR00(a1),a2
         moveq   #31,d1
-.lo:    addq.l  #2,a0
-        move.w  (a0)+,(a2)+
+.lo:    move.l  (a0)+,d3
+        move.l  d3,d4
+        swap    d4
+        and.w   #$0f,d4
+        lsl.w   #8,d4
+        move.w  d3,d5
+        and.w   #$0f00,d5
+        lsr.w   #4,d5
+        or.w    d5,d4
+        move.w  d3,d5
+        and.w   #$000f,d5
+        or.w    d5,d4
+        move.w  d4,(a2)+
         dbf     d1,.lo
+
         addq.w  #1,d0
         cmp.w   #8,d0
-        blo.s   .bk
+        blt.s   .bk
         move.w  #$0c00,BPLCON3(a1)
-        movem.l (sp)+,d0-d2/a0-a3
+        movem.l (sp)+,d0-d6/a0-a2
         rts
 
 wait_vbl:
-        bsr.w   wait_blitter
-        move.b  #1,swap_ready
-.wv:    tst.b   swap_ready
-        bne.s   .wv
+        move.l  vbl_tick(pc),d0
+.wv_lp: cmp.l   vbl_tick(pc),d0
+        beq.s   .wv_lp
         rts
 
 swap_buffers:
@@ -401,6 +432,7 @@ aga_palette_24bit:
 copper_list:
         dc.w    $0106,$0c00,$01fc,$0003
         dc.w    $008e,$2c81,$0090,$2cc1
+cop_ddf:
         dc.w    $0092,$0038,$0094,$00b8
         dc.w    $0108,$0000,$010a,$0000
         dc.w    $0102,$0000,$0104,$0000
@@ -409,7 +441,8 @@ cop_bpl_ptrs:
         dc.w    $00e8,0,$00ea,0,$00ec,0,$00ee,0
         dc.w    $00f0,0,$00f2,0,$00f4,0,$00f6,0
         dc.w    $00f8,0,$00fa,0,$00fc,0,$00fe,0
-        dc.w    $0100,$4200
+cop_bplcon0:
+        dc.w    $0100,$0210
         ; --- Wielobarwny raster Coppera (0% obciazenia CPU) ---
         dc.w    $2c07,$fffe,$0180,$0013 ; gorny pasek HUD (granat)
         dc.w    $4107,$fffe,$0180,$0048 ; jasna linia ramki HUD
@@ -433,17 +466,16 @@ bpl_buf_b:  ds.b 163840+32
 
 ; set_aga_hires_mode: d0.b = 0 -> 320x256 (50 FPS), d0.b = 1 -> 640x256 Hi-Res (25/50 FPS)
 set_aga_hires_mode:
-        lea     copper_list,a0
         tst.b   d0
         bne.s   .hi640
-        move.w  #$0038,10(a0)           ; DDFSTRT 320
-        move.w  #$00b8,14(a0)           ; DDFSTOP 320
-        move.w  #$0210,62(a0)           ; BPLCON0: 8 bitplanow Lo-Res AGA
+        move.w  #$0038,cop_ddf+2
+        move.w  #$00b8,cop_ddf+6
+        move.w  #$0210,cop_bplcon0+2
         clr.b   vec_hires_mode
         rts
-.hi640: move.w  #$003c,10(a0)           ; DDFSTRT 640 Hi-Res (FMODE=3)
-        move.w  #$00c4,14(a0)           ; DDFSTOP 640 Hi-Res
-        move.w  #$8210,62(a0)           ; BPLCON0: HIRES + 8 bitplanow AGA
+.hi640: move.w  #$003c,cop_ddf+2
+        move.w  #$00c4,cop_ddf+6
+        move.w  #$8210,cop_bplcon0+2
         move.b  #1,vec_hires_mode
         rts
 

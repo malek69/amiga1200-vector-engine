@@ -5,6 +5,20 @@ def normalize(v):
     l = math.sqrt(v[0]*v[0] + v[1]*v[1] + v[2]*v[2]) or 1.0
     return (v[0]/l, v[1]/l, v[2]/l)
 
+def fix_outward_winding(verts, tris):
+    fixed = []
+    for i0, i1, i2 in tris:
+        v0, v1, v2 = verts[i0], verts[i1], verts[i2]
+        ux, uy, uz = v1[0]-v0[0], v1[1]-v0[1], v1[2]-v0[2]
+        vx, vy, vz = v2[0]-v0[0], v2[1]-v0[1], v2[2]-v0[2]
+        nx, ny, nz = uy*vz - uz*vy, uz*vx - ux*vz, ux*vy - uy*vx
+        cx, cy, cz = (v0[0]+v1[0]+v2[0])/3.0, (v0[1]+v1[1]+v2[1])/3.0, (v0[2]+v1[2]+v2[2])/3.0
+        if nx*cx + ny*cy + nz*cz < 0:
+            fixed.append((i0, i2, i1))
+        else:
+            fixed.append((i0, i1, i2))
+    return fixed
+
 def compute_vertex_normals(verts, tris):
     vn = [[0.0, 0.0, 0.0] for _ in verts]
     for i0, i1, i2 in tris:
@@ -145,6 +159,7 @@ def build_lucifer_hp():
     return verts, tris
 
 def export_hp_mesh(name, verts, tris):
+    tris = fix_outward_winding(verts, tris)
     vnorms = compute_vertex_normals(verts, tris)
     out = [f"{name}_vcount equ {len(verts)}", f"{name}_verts:"]
     for (vx, vy, vz), (nx, ny, nz) in zip(verts, vnorms):

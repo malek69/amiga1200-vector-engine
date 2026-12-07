@@ -17,7 +17,7 @@ def main():
     ], check=True)
 
     # Spakuj auto-bootowalna paczke FS-UAE / THEA1200 (.zip)
-    pkg_dir = os.path.join(BUILD, "pkg_tmp", "VectorEngine3D")
+    pkg_dir = os.path.join(BUILD, "pkg_tmp")
     os.makedirs(os.path.join(pkg_dir, "S"), exist_ok=True)
     shutil.copyfile(out_exe, os.path.join(pkg_dir, "VectorEngine3D"))
     with open(os.path.join(pkg_dir, "S", "startup-sequence"), "w", encoding="ascii") as f:

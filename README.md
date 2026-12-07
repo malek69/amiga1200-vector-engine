@@ -8,8 +8,8 @@
 
 ## Pobieranie Silnika `v2.0.0` (Standalone Showcase & IPC `"VECT"`)
 
-- **Auto-boot `.ZIP` (`FS-UAE` / `THEA1200` / `Amiberry`):** `build/VectorEngine3D_AGA_v2.0.0_FSUAE.zip` (domyślnie `320×256` @ 50 FPS; argument CLI `VectorEngine3D HIRES` lub flaga IPC bit 2 aktywuje natywne `640×256` AGA Hi-Res)
-- **Archiwum `.LHA` (`RetroArch PUAE` / Real A1200):** `build/VectorEngine3D_AGA_v2.0.0.lha`
+- **Auto-boot `.ZIP` (`FS-UAE` / `THEA1200` / `Amiberry`):** [VectorEngine3D_AGA_v2.0.0_FSUAE.zip](https://github.com/VectorEngine3D_AGA_v2.0.0_FSUAE.zip) (domyślnie `320×256` @ 50 FPS; argument CLI `VectorEngine3D HIRES` lub flaga IPC bit 2 aktywuje natywne `640×256` AGA Hi-Res)
+- **Archiwum `.LHA` (`RetroArch PUAE` / Real A1200):** [VectorEngine3D_AGA_v2.0.0.lha](https://github.com/VectorEngine3D_AGA_v2.0.0.lha)
 
 ## Archiwalne Dema Pokazowe (Zamrożone Wydania v1.1.0 – v1.1.3)
 

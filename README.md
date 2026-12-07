@@ -4,7 +4,12 @@
 
 # Amiga 1200 / THEA1200 Unified Vector Engine v2.0.0
 
-**Bare-metalowy silnik wektorowy M68020+ / AGA + Blitter AA 320x256 @ 50.00 FPS PAL** (*malek69 & Gemini AI, 2026*)
+**Bare-metalowy, jednopotokowy silnik wektorowy 3D AGA (Gouraud + Phong + 16-bit Z-Buffer + 3D Particles, `320×256` @ 50 FPS & `640×256` Hi-Res)** (*malek69 & Gemini AI, 2026*)
+
+## Pobieranie Silnika `v2.0.0` (Standalone Showcase & IPC `"VECT"`)
+
+- **Auto-boot `.ZIP` (`FS-UAE` / `THEA1200` / `Amiberry`):** `build/VectorEngine3D_AGA_v2.0.0_FSUAE.zip` (domyślnie `320×256` @ 50 FPS; argument CLI `VectorEngine3D HIRES` lub flaga IPC bit 2 aktywuje natywne `640×256` AGA Hi-Res)
+- **Archiwum `.LHA` (`RetroArch PUAE` / Real A1200):** `build/VectorEngine3D_AGA_v2.0.0.lha`
 
 ## Archiwalne Dema Pokazowe (Zamrożone Wydania v1.1.0 – v1.1.3)
 
@@ -44,21 +49,6 @@
 - **System 64 Cząsteczek 3D, Wiązki Plazmowe i Mgławica Paralaksy:** dynamiczne eksplozje cząsteczkowe w przestrzeni 3D, wolumetryczne wiązki energetyczne oraz wielowarstwowe tło kosmiczne.
 - **Zunifikowany Rasteryzer 2D N-gon i Potok Hi-Res Planarny:** obsługa wielokątów N-gon (3..16 wierzchołków, styl *Another World / Eon*), wycinania otworów (*cutouts*) oraz natywnego potoku `640×256` AGA Hi-Res + Blitter AA.
 - **Protokół Między-Silnikowy IPC `"VECT"` (`src/engine_ipc.i`):** bezpośrednia integracja z grami AGA (m.in. *Aether Falcon: Vanguard*) w 50 FPS bez przerywania muzyki `.MOD`.
-
-### Wcześniejsze warstwy potoku (`v1.0 – v1.3`)
-- **Wielopotomowy rasteryzer wektorowy (`50.00 FPS PAL`):** 16-bitowe skanowanie krawędzi z wycinaniem otworów (*cutouts*) przez 512 KB tablicę prefiksów XOR LUT w Fast RAM oraz bezkonturowy renderer wielokątów N-gon w 256 kolorach AGA (`src/eon_poly_player.i`).
-- **Potok Fast-RAM -> Chip-RAM (`Zero-Skip C2P` & `movem.l`):** renderowanie klatek w Fast RAM, rozwinięte czyszczenie bufora (`src/fast_clear.i`), konwersja Chunky-to-Planar z pomijaniem pustych bloków tła (`src/c2p_chunky.i`) oraz transfer blokowy `48 B/iter` — pełne `50 FPS` nawet na bazowym `68020`.
-- **Tryby obrazu AGA i dynamiczny Copper:** obsługa trybów `320x256` AGA + 8-odcieniowy **Blitter AA** (`FMODE = $0003`, 64-bitowe DMA), natywnego `640x256` AGA Hi-Res, `640x512` Interlace oraz przełączanych w przerwaniu VBL wielobarwnych rastrów Coppera (0% narzutu CPU).
-- **Sprzętowe audio Paula 4CH Stereo DMA:** strumieniowe odtwarzanie PCM z Fast RAM przez podwójne bufory w Chip RAM (IRQ Level 4) oraz wielokanałowe pętle stereo z wyłączonym filtrem dolnoprzepustowym LED.
-- **Natywny potok 3D w czasie rzeczywistym (`50.00 FPS PAL`, `v1.3.0`):** macierze obrotu 3×3 (`src/math3d.i`), obcinanie wielokątów *near-plane* (`src/clipper3d.i`), sortowanie głębi *Painter's Algorithm* (`src/depth_sort.i`), dynamiczne oświetlenie kierunkowe *dot-product* (`src/lighting3d.i`), wielobiektowe sceny 3D z ostrymi konturami wektorowymi oraz pole 64 gwiazd 3D (`src/planar_stars.i`).
-- **Taktyczny HUD odprawy, telemetria Paula SFX i IPC `"VECT"`:** czcionka `8×8` z efektem dalekopisu (`src/hud_text.i`), impulsy telegrafu Paula DMA (`src/paula_sfx.i`), wybór opcji misji `[1]` / `[2]` zwracany do **Aura 3D** / **Aether Falcon** (`src/engine_ipc.i`) oraz bezpieczny odczyt modeli `.vec` z dysku AmigaDOS (`src/disk_loader.i`).
-- **Natywna obsługa `MC68060` i boot bez Kickstartu:** pełne wykorzystanie pamięci podręcznej `68060` (`CACR = $A0808000`), autorski **WHDLoad Slave v17** (`ws_KickSize=0`) uruchamiający produkcje bez plików Kickstart ROM oraz obsługa wyjścia padem **THEA1200**.
-
-| Cecha | 1. Tryb Planarny + Blitter AA (`vec3d_engine.i`) | 2. Tryb Chunky-to-Planar + Copper (`eon_poly_player.i`) |
-| :--- | :--- | :--- |
-| **Technika renderowania** | Skanowanie krawędzi + wypełnianie **XOR LUT** bezpośrednio na bitplanach w Fast RAM (z wycinaniem otworów *cutouts*) | Rasteryzacja pełnych wielokątów do bufora *chunky* w Fast RAM + konwersja **Zero-Skip C2P** (`c2p_chunky.i`) |
-| **Rozdzielczości AGA** | `320×256` (+ 8-odcieniowy **Blitter AA**), `640×256` Hi-Res, `640×512` Interlace | `320×256` AGA (do 256 kolorów palety AGA + wielobarwny **raster Coppera** w tle) |
-| **Zastosowanie** | Kontrastowe animacje rotoskopowe i złożone bryły z otworami (*Median*, *Bad Apple!!*, *Intrinsic Gravity*) | Wielokolorowe sceny 3D z cieniowaniem, kalejdoskopy i efekty demoscenowe (*Fluke Tribute*, *FLUKE II*) |
 
 ## Architektura i Moduły Silnika `v2.0.0` (`src/`)
 

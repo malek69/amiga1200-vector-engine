@@ -2,11 +2,13 @@
 
 ![Logo](docs/engine_logo_v4.png)
 
-# Amiga 1200 / THEA1200 Vector Stream Demo Engine v2.0.0
+# Amiga 1200 / THEA1200 Unified Vector Engine v2.0.0
 
 **Bare-metal M68020+ / AGA + Blitter AA 320x256 @ 50.00 FPS PAL Vector Demo Engine** (*malek69 & Gemini AI, 2026*)
 
-## Downloads & Preview (v1.1.3 — 3 Target Profiles)
+## Legacy Demo Releases (Frozen Editions v1.1.0 – v1.1.3)
+
+> The productions below were built on earlier generations of the engine and remain available as frozen legacy downloads in their original form. The engine itself evolved into the pure 3D **v2.0.0** architecture.
 
 | Median A1200 v1.1.1 | Bad Apple!! A1200 v1.1.0 | Intrinsic Gravity (Still) v1.1.2 |
 | :---: | :---: | :---: |
@@ -41,19 +43,6 @@
 - **High-Poly Subdivided 3D Meshes (`tools/build_highpoly_scenes.py`):** automated vertex-normal generation for multi-segment 3D spacecraft and orbital stations (`src/hp_meshes.i`).
 - **3D Particle Explosions, Volumetric Plasma Beams & Parallax Starfield:** 64-particle 3D thermal bursts and multi-layer space backdrops at locked 50.00 FPS PAL.
 - **Unified 2D N-gon & Hi-Res Planar Modes:** combines N-gon polygons, XOR LUT cutouts, and native `640x256` AGA Hi-Res + Blitter AA.
-
-### Legacy Pipeline Layers (`v1.0 – v1.3`)
-- **Multi-Pipeline Vector Rasterizer (`50.00 FPS PAL`):** 16-bit edge scanning with polygon hole cutouts via a 512 KB XOR LUT prefix table in Fast RAM, paired with a borderless 256-color AGA N-gon polygon renderer (`src/eon_poly_player.i`).
-- **Fast-RAM to Chip-RAM Pipeline (`Zero-Skip C2P` & `movem.l`):** off-screen Fast RAM rendering, unrolled buffer clearing (`src/fast_clear.i`), background-skipping Chunky-to-Planar conversion (`src/c2p_chunky.i`), and `48 B/iter` `movem.l` burst transfers locking `50 FPS` even on stock `68020`.
-- **AGA Display Modes & Dynamic Copper:** supports `320x256` AGA + 8-shade **Blitter AA** (`FMODE = $0003`, 64-bit DMA), native `640x256` AGA Hi-Res, `640x512` Interlace, and VBL-driven Copper raster gradients at zero CPU cost.
-- **Hardware Paula 4CH Stereo DMA Audio:** double-buffered Fast-to-Chip PCM streaming (IRQ Level 4) and wide hardware stereo loops with the analog LED low-pass filter disabled.
-- **Native `MC68060` & Kickstart-Free Boot:** full `68060` cache configuration (`CACR = $A0808000`), custom **WHDLoad Slave v17** (`ws_KickSize=0`) requiring no Kickstart ROM images, and native **THEA1200** joypad exit support.
-
-| Feature | 1. Planar + Blitter AA Mode (`vec3d_engine.i`) | 2. Chunky-to-Planar + Copper Mode (`eon_poly_player.i`) |
-| :--- | :--- | :--- |
-| **Rendering Pipeline** | Edge scanning + **XOR LUT** filling directly on Fast RAM bitplanes (with polygon hole *cutouts*) | Full N-gon rasterization into a Fast RAM *chunky* buffer + **Zero-Skip C2P** (`c2p_chunky.i`) |
-| **AGA Resolutions** | `320×256` (+ 8-shade **Blitter AA**), `640×256` Hi-Res, `640×512` Interlace | `320×256` AGA (up to 256 AGA palette colors + multi-band **Copper raster** background) |
-| **Best Suited For** | High-contrast rotoscoped animations and shapes with holes (*Median*, *Bad Apple!!*, *Intrinsic Gravity*) | Multi-color shaded 3D meshes, kaleidoscopes, and demoscene effects (*Fluke Tribute*, *FLUKE II*) |
 
 ## Unified Engine Architecture `v2.0.0` (`src/`)
 

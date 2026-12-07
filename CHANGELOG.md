@@ -2,6 +2,13 @@
 
 # Historia Zmian — A1200 Vector Engine
 
+## v2.0.0 — Zunifikowany Silnik Wektorowy 3D AGA: Gouraud + Phong, Z-Buffer, Cząsteczki 3D & Hi-Res (2026-12-07)
+- **Zunifikowany rdzeń 3D (`src/vector_engine_unified.i`):** zastąpienie wielotrybowych rasteryzerów 2D jednym potokiem 3D z płynnym cieniowaniem Gourauda (`16.16 fixed-point`), spekularnym błyskiem Phonga, 16-bitowym Z-Buforem (`zbuf_3d`) oraz przycinaniem *Z-near*.
+- **Pełna kinematyka 3D i efekty:** obrót Eulera 3 osi (`Pitch/Yaw/Roll`), kamera 3D, dynamiczny rozbłysk światła punktowego przy eksplozjach, 64 cząsteczki 3D oraz wirujące trójkątne odłamki pancerza w Z-Buforze (`vec_draw_3d_debris`).
+- **Odtwarzacz osi czasu przerywników (`vec_play_cutscene`) i płynny Fade palety (`vec_set_fade_level`):** sterowany tablicą ujęć system cutscenek z wyciemnianiem/rozjaśnianiem 256-kolorowej palety 24-bit AGA i synchronizacją buforów w VBL (`swap_ready`).
+- **Tryby `320×256` @ 50 FPS i `640×256` AGA Hi-Res:** domyślny tryb `320×256` @ 50.00 FPS oraz natywne `640×256` AGA Hi-Res aktywowane argumentem CLI (`VectorEngine3D HIRES`) lub flagą IPC `"VECT"`.
+- **Zintegrowane narzędzia CLI (`tools/vec_cli.py`) i porządek w repozytorium:** konwersja modeli `.OBJ` z Blendera na w pełni domknięte siatki Gourauda `.i` i binarne pliki `.hp3d` (do 32 KB w `disk_loader.i`), automatyczne pakowanie `.lha` / `_FSUAE.zip` oraz zachowanie wszystkich wydanych dem (*Median*, *Bad Apple!!*, *Intrinsic Gravity*, *Fluke Tribute*, *FLUKE II*) jako zamrożonych wydań historycznych.
+
 ## v1.3.0 — Natywny Silnik Wektorowy 3D w Czasie Rzeczywistym, HUD Odprawy, Paula SFX i Blender OBJ2VEC (2026-12-05)
 
 - **Pełny potok wektorowy 3D w czasie rzeczywistym (`50.00 FPS PAL`):** macierze obrotu 3×3 (`src/math3d.i`), obcinanie wielokątów *near-plane* (`src/clipper3d.i`), sortowanie głębi *Painter's Algorithm* (`src/depth_sort.i`), dynamiczne oświetlenie kierunkowe *dot-product* (`src/lighting3d.i`) oraz bezmigotaniowy rasteryzer planarny Fast RAM → Chip RAM (`src/fast_planar.i`).

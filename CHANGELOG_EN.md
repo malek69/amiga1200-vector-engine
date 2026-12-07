@@ -2,6 +2,13 @@
 
 # Changelog — A1200 Vector Engine
 
+## v2.0.0 — Unified 3D AGA Vector Engine: Gouraud + Phong, Z-Buffer, 3D Particles & Hi-Res (2026-12-07)
+- **Unified 3D Core (`src/vector_engine_unified.i`):** consolidated legacy 2D rasterizers into a single 3D AGA pipeline featuring `16.16` smooth Gouraud shading, Phong specular highlights, 16-bit Z-buffering (`zbuf_3d`), and *Z-near* clipping.
+- **Full 3D Kinematics & Effects:** 3-axis Euler XYZ rotation (`Pitch/Yaw/Roll`), 3D camera transforms, dynamic explosion point-light boost, 64 3D Z-buffered particles, and spinning 3D armor debris (`vec_draw_3d_debris`).
+- **Data-Driven Cutscene Timeline (`vec_play_cutscene`) & Palette Fade (`vec_set_fade_level`):** shot-table cutscene sequencer with smooth 24-bit 256-color AGA palette fade-in/out and VBL-locked buffer swapping (`swap_ready`).
+- **`320×256` @ 50 FPS & `640×256` AGA Hi-Res Modes:** defaults to `320×256` @ 50.00 FPS PAL and switches to native `640×256` AGA Hi-Res via CLI argument (`VectorEngine3D HIRES`) or `"VECT"` IPC flag.
+- **Unified CLI Tooling (`tools/vec_cli.py`) & Repository Cleanup:** Blender `.OBJ` to watertight Gouraud `.i` and binary `.hp3d` (32 KB `disk_loader.i`) converter, automated `.lha` / `_FSUAE.zip` packaging, and preservation of all released demos (*Median*, *Bad Apple!!*, *Intrinsic Gravity*, *Fluke Tribute*, *FLUKE II*) as frozen legacy releases.
+
 ## v1.3.0 — Real-Time 3D Vector Pipeline, Tactical Briefing HUD, Paula SFX & Blender OBJ2VEC (2026-12-05)
 
 - **Native Real-Time 3D Vector Pipeline (`50.00 FPS PAL`):** 3×3 fixed-point rotation matrices (`src/math3d.i`), 3D near-plane polygon clipping (`src/clipper3d.i`), Painter's Algorithm depth sorting (`src/depth_sort.i`), directional dot-product shading (`src/lighting3d.i`), and flicker-free Fast-RAM to Chip-RAM planar rasterizer (`src/fast_planar.i`).

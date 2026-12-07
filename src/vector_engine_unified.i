@@ -860,7 +860,7 @@ vec_out_a3_2: dc.b "THANK YOU FOR PLAYING  MISSION DONE",0
         endif
         even
 
-        include "/home/malek69/aether-falcon-vanguard/data/hp_meshes.i"
+        include "hp_meshes.i"
 
         section fastram_bss,bss
         even

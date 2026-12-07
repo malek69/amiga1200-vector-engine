@@ -21,19 +21,6 @@
 | ![Fluke Tribute](screenshots/fluke1.png) | ![FLUKE II](screenshots/fluke2.png) |
 | **1. Standard `020` (`320x256` AGA Stereo):**<br>[.LHA](https://github.com/malek69/amiga1200-vector-engine/releases/download/v1.1.3/FlukeA1200_AGA_020.lha) · [.ZIP](https://github.com/malek69/amiga1200-vector-engine/releases/download/v1.1.3/FlukeA1200_AGA_020_FSUAE.zip)<br>**2. THEA1200 (`320x256` AGA Stereo):**<br>[.LHA](https://github.com/malek69/amiga1200-vector-engine/releases/download/v1.1.3/FlukeA1200_AGA_THEA1200.lha) · [.ZIP](https://github.com/malek69/amiga1200-vector-engine/releases/download/v1.1.3/FlukeA1200_AGA_THEA1200_FSUAE.zip)<br>**3. Turbo `MC68060` (`320x256` AGA Stereo):**<br>[.LHA](https://github.com/malek69/amiga1200-vector-engine/releases/download/v1.1.3/FlukeA1200_AGA_060.lha) · [.ZIP](https://github.com/malek69/amiga1200-vector-engine/releases/download/v1.1.3/FlukeA1200_AGA_060_FSUAE.zip) | **1. Standard `020` (`320x256` AGA Stereo):**<br>[.LHA](https://github.com/malek69/amiga1200-vector-engine/releases/download/v1.1.3/Fluke2_AGA_020.lha) · [.ZIP](https://github.com/malek69/amiga1200-vector-engine/releases/download/v1.1.3/Fluke2_AGA_020_FSUAE.zip)<br>**2. THEA1200 (`320x256` AGA Stereo):**<br>[.LHA](https://github.com/malek69/amiga1200-vector-engine/releases/download/v1.1.3/Fluke2_AGA_THEA1200.lha) · [.ZIP](https://github.com/malek69/amiga1200-vector-engine/releases/download/v1.1.3/Fluke2_AGA_THEA1200_FSUAE.zip)<br>**3. Turbo `MC68060` (`320x256` AGA Stereo):**<br>[.LHA](https://github.com/malek69/amiga1200-vector-engine/releases/download/v1.1.3/Fluke2_AGA_060.lha) · [.ZIP](https://github.com/malek69/amiga1200-vector-engine/releases/download/v1.1.3/Fluke2_AGA_060_FSUAE.zip) |
 
-## Three Target Profiles (`--profile`)
-| Profile (`--profile`) | Target Hardware | Resolution & Pipeline | Audio & Detail Budget |
-| :--- | :--- | :--- | :--- |
-| **`standard`** | Stock **Amiga 1200 (`68020`)**, **RetroArch (Android)** | `320x256` AGA + 8-shade **Blitter AA** @ `50 FPS` | `8-16.5 kHz` PCM, up to `550` vertices |
-| **`thea1200`** | **THEA1200**, **Amiberry (PC)**, **FS-UAE** | Native **`640x256` AGA Hi-Res** + Fast-RAM `movem.l` @ `50 FPS` | `12.1-16.5 kHz` PCM, up to `650` vertices |
-| **`060`** | Turbo **`MC68060` (50+ MHz, Z3 Fast RAM)** | **`640x512` AGA Hi-Res Interlace** (`1:1`, 0 stair-stepping) | `16.5 kHz` PCM, up to `1200` vertices |
-
-## Package Variants & Verified Compatibility
-- **`.lha` (`*_AGA_THEA1200.lha` — RetroArch PUAE / THEA1200 / Real A1200):** packed with Amiga LHA Level 1 headers and 78-byte `WBPROJECT` WHDLoad icons. Tested and verified out-of-the-box via **Load Content** in **RetroArch (`PUAE` core)** and **THEA1200 (`Amiberry`)**.
-- **`.zip` (`*_AGA_THEA1200_FSUAE.zip` — FS-UAE Launcher / WinUAE):** standard WHDLoad ZIP archive supported natively without external `python-lhafile` plugins. 1-click auto-boot via `S/startup-sequence` — simply mount the `.zip` as Hard Drive (`DH0`) on an A1200 (8 MB Fast RAM) profile and click **Start**.
-
----
-
 ## Requirements & Controls
 - **Hardware:** Amiga 1200 (68EC020+ 14 MHz, AGA, **2 MB Chip RAM + 8 MB Fast RAM**), **THEA1200**, FS-UAE, or WinUAE (Kickstart-free WHDLoad Slave v17).
 - **Exit:** `LMB`, **Fire (Joystick Port 2 / THEA1200)**, or `ESC`.
@@ -59,10 +46,16 @@
 
 ---
 
-## Integrated CLI Tooling (`tools/`)
+## Tooling Architecture (`tools/`)
 
-- **`tools/vec_cli.py`** — unified CLI entry point for `v2.0.0`:
-  - `python3 tools/vec_cli.py build` — compiles `build/VectorEngine3D` (`vasmm68k_mot`) and packages `VectorEngine3D_AGA_v2.0.0_FSUAE.zip` and `VectorEngine3D_AGA_v2.0.0.lha`.
-  - `python3 tools/vec_cli.py obj model.obj out.i [name]` — converts Blender `.obj` meshes into watertight Gouraud `.i` assembly tables (with outward winding verification and averaged vertex normals) plus binary `.hp3d` files (up to 32 KB) for disk streaming via `src/disk_loader.i`.
-  - `python3 tools/vec_cli.py gen-meshes` — regenerates built-in high-poly 3D meshes in `data/hp_meshes.i` and `src/hp_meshes.i`.
-  - `python3 tools/vec_cli.py sync` — syncs `vector_engine_unified.i` and `hp_meshes.i` directly into *Aether Falcon: Vanguard*.
+The entire `v2.0.0` production pipeline is driven by the unified CLI router **`tools/vec_cli.py`** and its modular helpers:
+
+| Tool | Role in `v2.0.0` Pipeline |
+| :--- | :--- |
+| **`tools/vec_cli.py`** | **Unified CLI Entry Point** (`build`, `obj`, `gen-meshes`, `sync`) — orchestrates compilation, 3D mesh conversion, `.lha`/`.zip` packaging, and game synchronization |
+| **`tools/build_engine.py`** | Compiles the standalone `build/VectorEngine3D` executable (`vasmm68k_mot`) and auto-booting `VectorEngine3D_AGA_v2.0.0_FSUAE.zip` package |
+| **`tools/build_highpoly_scenes.py`** | Procedural generator for built-in high-poly 3D meshes (*Coriolis*, *SD Lucifer*, *Aether Falcon Mk.II*) with outward triangle winding verification and averaged vertex normals (`src/hp_meshes.i`) |
+| **`tools/obj_to_hp_mesh.py`** | Converts Blender `.OBJ` models into watertight Gouraud `.i` assembly tables and binary `.hp3d` files (up to 32 KB) streamed from disk via `src/disk_loader.i` |
+| **`tools/png_to_aga.py`** | Generates 256-color 24-bit AGA palettes (`assets/pal256.bin`) with 32-step shading ramps |
+| **`tools/audio_conv.py` & `tools/mod_synth.py`** | Audio sample converter and 4-channel ProTracker `.MOD` / Paula SFX synthesizer |
+| **`tools/gen_phong_lut.py` & `tools/gen_recip_table.py`** | Lookup table generators for Phong specular highlights and fixed-point division reciprocals |

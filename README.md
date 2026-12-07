@@ -26,19 +26,6 @@
 | ![Fluke Tribute](screenshots/fluke1.png) | ![FLUKE II](screenshots/fluke2.png) |
 | **1. Standard `020` (`320x256` AGA Stereo):**<br>[.LHA](https://github.com/malek69/amiga1200-vector-engine/releases/download/v1.1.3/FlukeA1200_AGA_020.lha) · [.ZIP](https://github.com/malek69/amiga1200-vector-engine/releases/download/v1.1.3/FlukeA1200_AGA_020_FSUAE.zip)<br>**2. THEA1200 (`320x256` AGA Stereo):**<br>[.LHA](https://github.com/malek69/amiga1200-vector-engine/releases/download/v1.1.3/FlukeA1200_AGA_THEA1200.lha) · [.ZIP](https://github.com/malek69/amiga1200-vector-engine/releases/download/v1.1.3/FlukeA1200_AGA_THEA1200_FSUAE.zip)<br>**3. Turbo `MC68060` (`320x256` AGA Stereo):**<br>[.LHA](https://github.com/malek69/amiga1200-vector-engine/releases/download/v1.1.3/FlukeA1200_AGA_060.lha) · [.ZIP](https://github.com/malek69/amiga1200-vector-engine/releases/download/v1.1.3/FlukeA1200_AGA_060_FSUAE.zip) | **1. Standard `020` (`320x256` AGA Stereo):**<br>[.LHA](https://github.com/malek69/amiga1200-vector-engine/releases/download/v1.1.3/Fluke2_AGA_020.lha) · [.ZIP](https://github.com/malek69/amiga1200-vector-engine/releases/download/v1.1.3/Fluke2_AGA_020_FSUAE.zip)<br>**2. THEA1200 (`320x256` AGA Stereo):**<br>[.LHA](https://github.com/malek69/amiga1200-vector-engine/releases/download/v1.1.3/Fluke2_AGA_THEA1200.lha) · [.ZIP](https://github.com/malek69/amiga1200-vector-engine/releases/download/v1.1.3/Fluke2_AGA_THEA1200_FSUAE.zip)<br>**3. Turbo `MC68060` (`320x256` AGA Stereo):**<br>[.LHA](https://github.com/malek69/amiga1200-vector-engine/releases/download/v1.1.3/Fluke2_AGA_060.lha) · [.ZIP](https://github.com/malek69/amiga1200-vector-engine/releases/download/v1.1.3/Fluke2_AGA_060_FSUAE.zip) |
 
-## Trzy Obozy Wydawnicze (3 Target Profiles)
-| Profil (`--profile`) | Platforma docelowa | Rozdzielczosc i potok | Audio i detale |
-| :--- | :--- | :--- | :--- |
-| **`standard`** | Bazowa **Amiga 1200 (`68020`)**, **RetroArch (Android)** | `320x256` AGA + 8-odcieniowy **Blitter AA** @ `50 FPS` | `8–16.5 kHz` PCM, do `550` wierzcholkow |
-| **`thea1200`** | Konsola **THEA1200**, **Amiberry (PC)**, **FS-UAE** | Natywne **`640x256` AGA Hi-Res** + Fast-RAM `movem.l` @ `50 FPS` | `12.1–16.5 kHz` PCM, do `650` wierzcholkow |
-| **`060`** | Karty turbo **`MC68060` (50+ MHz, Z3 Fast RAM)** | **`640x512` AGA Hi-Res Interlace** (`1:1`, 0 schodkow) | `16.5 kHz` PCM, do `1200` wierzcholkow |
-
-## Warianty Paczek i Kompatybilność
-- **`.lha` (`*_AGA_THEA1200.lha` — RetroArch PUAE / THEA1200 / Real A1200):** spakowane z naglowkami Amiga LHA Level 1 oraz 78-bajtowymi ikonami WHDLoad `WBPROJECT`. Przetestowane przez **Load Content** w **RetroArch (`PUAE`)** oraz **THEA1200 (`Amiberry`)**.
-- **`.zip` (`*_AGA_THEA1200_FSUAE.zip` — FS-UAE Launcher / WinUAE):** archiwum WHDLoad ZIP obslugiwane natywnie bez zewnetrznych wtyczek `python-lhafile`. Auto-boot jednym kliknieciem przez `S/startup-sequence` — zamontuj `.zip` jako dysk twardy (`DH0`) na profilu A1200 (8 MB Fast RAM) i kliknij **Start**.
-
----
-
 ## Wymagania i Sterowanie
 - **Sprzęt:** Amiga 1200 (68EC020+ 14 MHz, AGA, **2 MB Chip RAM + 8 MB Fast RAM**), **THEA1200**, FS-UAE lub WinUAE (WHDLoad Slave v17 bez Kickstart ROM).
 - **Wyjście:** `LMB`, **Fire (Joystick Port 2 / THEA1200)** lub `ESC`.
@@ -67,13 +54,16 @@
 
 ---
 
-## Zintegrowane Narzędzia CLI (`tools/`)
+## Architektura Narzędzi (`tools/`)
 
-- **`tools/vec_cli.py`** — główny panel CLI silnika `v2.0.0`:
-  - `python3 tools/vec_cli.py build` — kompiluje binarkę `build/VectorEngine3D` (`vasmm68k_mot`) oraz pakuje archiwa `VectorEngine3D_AGA_v2.0.0_FSUAE.zip` i `VectorEngine3D_AGA_v2.0.0.lha`.
-  - `python3 tools/vec_cli.py obj model.obj wyjscie.i [nazwa]` — konwertuje dowolny model `.obj` z Blendera na wysokopoligonową siatkę Gourauda `.i` (z weryfikacją orientacji ścian i uśrednionymi normalnymi wierzchołków) oraz binarny plik `.hp3d` (do 32 KB) do ładowania z dysku przez `src/disk_loader.i`.
-  - `python3 tools/vec_cli.py gen-meshes` — regeneruje wbudowane wysokopoligonowe bryły 3D w `data/hp_meshes.i` i `src/hp_meshes.i`.
-  - `python3 tools/vec_cli.py sync` — synchronizuje rdzeń `vector_engine_unified.i` i siatki `hp_meshes.i` bezpośrednio z repozytorium gry *Aether Falcon: Vanguard*.
-- **`tools/build_highpoly_scenes.py` & `tools/obj_to_hp_mesh.py`** — generatory wysokopoligonowych siatek 3D z automatyczną korekcją kierunku normalnych (*outward winding*) dla w pełni domkniętych brył.
-- **`tools/build_engine.py`** — samodzielny skrypt kompilacji binarki `VectorEngine3D` oraz auto-bootowalnej paczki `.zip`.
-- **`tools/audio_conv.py` & `tools/mod_synth.py`** — narzędzia konwersji audio oraz syntezy 4-kanałowych utworów ProTracker `.MOD` i efektów SFX.
+Cały potok produkcyjny `v2.0.0` jest sterowany przez główny router **`tools/vec_cli.py`** oraz moduły pomocnicze:
+
+| Narzędzie | Rola w potoku `v2.0.0` |
+| :--- | :--- |
+| **`tools/vec_cli.py`** | **Główny punkt wejścia CLI** (`build`, `obj`, `gen-meshes`, `sync`) — spina kompilację, konwersję modeli 3D, pakowanie `.lha`/`.zip` oraz synchronizację z grą |
+| **`tools/build_engine.py`** | Kompilator bare-metalowej binarki `build/VectorEngine3D` (`vasmm68k_mot`) oraz auto-bootowalnej paczki `VectorEngine3D_AGA_v2.0.0_FSUAE.zip` |
+| **`tools/build_highpoly_scenes.py`** | Proceduralny generator wbudowanych wysokopoligonowych brył 3D (*Coriolis*, *SD Lucifer*, *Aether Falcon Mk.II*) z automatyczną weryfikacją orientacji ścian (*outward winding*) i uśrednionymi normalnymi wierzchołków (`src/hp_meshes.i`) |
+| **`tools/obj_to_hp_mesh.py`** | Konwerter dowolnych modeli `.OBJ` z Blendera na w pełni domknięte siatki Gourauda `.i` oraz binarne pliki `.hp3d` (do 32 KB) ładowane z dysku przez `src/disk_loader.i` |
+| **`tools/png_to_aga.py`** | Generator 256-kolorowych, 24-bitowych palet AGA (`assets/pal256.bin`) z 32-stopniowymi rampami cieniowania |
+| **`tools/audio_conv.py` & `tools/mod_synth.py`** | Konwerter próbek audio oraz syntezator 4-kanałowych utworów ProTracker `.MOD` i efektów SFX dla układu Paula |
+| **`tools/gen_phong_lut.py` & `tools/gen_recip_table.py`** | Generatory tablic look-up (odbicia spekularne Phonga oraz tablice odwrotności dzielenia stałoprzecinkowego) |

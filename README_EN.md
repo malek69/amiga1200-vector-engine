@@ -2,7 +2,7 @@
 
 ![Logo](docs/engine_logo_v4.png)
 
-# Amiga 1200 / THEA1200 Vector Stream Demo Engine v2.0.0
+# Amiga 1200 / THEA1200 Unified 3D Vector Engine v2.0.0
 
 **Bare-metal M68020+ / AGA + Blitter AA 320x256 @ 50.00 FPS PAL Vector Demo Engine** (*malek69 & Gemini AI, 2026*)
 

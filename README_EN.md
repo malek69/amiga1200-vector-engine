@@ -55,41 +55,25 @@
 | **AGA Resolutions** | `320×256` (+ 8-shade **Blitter AA**), `640×256` Hi-Res, `640×512` Interlace | `320×256` AGA (up to 256 AGA palette colors + multi-band **Copper raster** background) |
 | **Best Suited For** | High-contrast rotoscoped animations and shapes with holes (*Median*, *Bad Apple!!*, *Intrinsic Gravity*) | Multi-color shaded 3D meshes, kaleidoscopes, and demoscene effects (*Fluke Tribute*, *FLUKE II*) |
 
-## Engine Architecture &amp; Modules (`src/`)
+## Unified Engine Architecture `v2.0.0` (`src/`)
 
-| Module | Role | Hardware &amp; Algorithms |
+| Module | Role | Hardware & Algorithmic Details |
 | :--- | :--- | :--- |
-| **`main.s`** | Main 50 Hz PAL Loop | VBL frame lock (`50.00 FPS`), Fast-RAM buffer clear, and unrolled `movem.l` (`48 B/iter`) `Fast -> Chip` burst transfer |
-| **`gfx_engine.i`** | AGA &amp; Copper Setup | Hardware takeover (`sys_takeover`), native **AGA + Blitter AA `320x256`** (`BPLCON0 = $A200`, `DDFSTRT = $0028, DDFSTOP = $00B8`), 64-bit bitplanes (`FMODE = $0003`), VBL double-buffering |
-| **`vec3d_engine.i`** | N-gon Polygon Rasterizer | 16-bit edge stepping (`0..639 x 0..255`) into `edge_buf` and XOR span filling with hole cutouts via 512 KB `fill_lut` in Fast RAM |
-| **`scene_player.i`** | Frame Stream Decoder | Reads `vec_frame_table` stream and dispatches polygons to target AGA bitplanes |
-| **`audio_player.i`** | 4CH Paula DMA Audio | Streams PCM audio from Fast RAM via dual `2048 B` Chip-RAM buffers (Level 4 IRQ) with hardware LED filter disabled |
-| **`eon_poly_player.i`** | *Eon* (TBL) Rotoscoped Scenes | Multi-tone borderless 256-color AGA N-gon polygon cutscene player (`af_play_eon_scene`) |
-| **`c2p_chunky.i`** | Zero-Skip C2P Converter | High-speed Chunky-to-Planar (`320x256` AGA) skipping empty background blocks (`beq.s`) for `68020+` |
-| **`fast_clear.i`** | Fast RAM Buffer Clear | Unrolled `move.l` burst frame buffer clear prior to polygon rasterization |
-| **`pt_mod_sfx.i`** | `.MOD` + SFX Player | 31-sample ProTracker `.MOD` Paula DMA player with priority SFX channel (`AUD3`) and smooth volume fade (`pt_master_vol`) |
-| **`narrator_fx.i`** | Cinematic Narrator & Letterbox | Smooth sliding Letterbox bars (`0 <-> 24 px`), animated portrait, and `5x7` AGA typewriter dialogue overlay |
-| **`engine_ipc.i`** | Inter-Engine IPC Protocol | Bidirectional `64 B` Fast RAM ABI (`EngineIPCBlock` `VECT`) for sharing scenes, audio, and player choices with external engines |
-| **`whdload_slave.s`** | Kickstart-Free Loader | Custom WHDLoad Slave v17 (`ws_KickSize=0`) allocating Chip/Fast RAM and booting without external Kickstart ROMs |
+| **`main.s`** | Main 50 Hz PAL Loop & CLI | VBL-synchronized double buffering (`swap_ready`), CLI `HIRES` argument (`320×256` @ 50 FPS vs `640×256` Hi-Res), Z-buffer clear, and `"VECT"` IPC host |
+| **`vector_engine_unified.i`** | Unified 3D AGA Core | `16.16` smooth Gouraud shading + Phong specular highlights, 16-bit Z-Buffer (`zbuf_3d`), *Z-near* clipping, 3-axis Euler XYZ rotation, 3D camera, 64 3D Z-buffered particles, spinning 3D armor debris, and data-driven cutscene timeline player (`vec_play_cutscene`) |
+| **`hp_meshes.i`** | High-Poly 3D Meshes | Subdivided 3D meshes with averaged vertex normals (*Coriolis*, *SD Lucifer*, *Aether Falcon Mk.II*) |
+| **`gfx_engine.i`** | AGA Hardware, Copper & Fade | Bare-metal takeover (`sys_takeover`), dynamic `set_aga_hires_mode` switch (`320×256` / `640×256` Hi-Res, `FMODE = $0003`), VBL buffer swap, and smooth 24-bit 256-color palette fade (`vec_set_fade_level`) |
+| **`c2p_chunky.i`** | Superscalar AGA C2P | High-speed 8-bitplane Chunky-to-Planar converters (`c2p_160x128_to_aga` for `320×256` and `c2p_640x256_to_aga` for `640×256` Hi-Res) |
+| **`engine_ipc.i`** | Inter-Engine IPC ABI | Bidirectional `64 B` `EngineIPCBlock` (`"VECT"`) sharing `chunky_buf`, Hi-Res mode flags, and continuous `.MOD` music playback with host games (*Aether Falcon: Vanguard*) |
+| **`disk_loader.i`** | AmigaDOS Mesh Loader (32 KB) | Streams binary `.hp3d` / `.vec` 3D meshes from disk without interrupting playback |
+| **`whdload_slave.s`** | Kickstart-Free Slave | Custom WHDLoad Slave v17 (`ws_KickSize=0`) |
 
 ---
 
-## Developer Toolchain (`tools/`)
+## Integrated CLI Tooling (`tools/`)
 
-| <img src="screenshots/vector_studio.png" width="540"> |
-|:---:|
-| **Amiga 1200 Vector Studio (`HI` + `COLOR`)** |
-
-- **`tools/proc_3d_gen.py`** — procedural 3D object synthesizer (custom 3D extruded text, `Torus Knot (p,q)`, `Super-Crystal`, wave terrain meshes, and seeded AGA palettes).
-- **`tools/vector_studio.py` & `tools/build_eon_demo.py`** — local web preview studio (`http://127.0.0.1:8765`) and builder supporting both **`hi`** and **`color`** engines, standalone or narrator overlay modes, `.lha`/`_FSUAE.zip` packaging, and `.i` export.
-- **`tools/audio_conv.py` & `tools/mod_synth.py`** — universal audio router for any format (`.mod`, `.mp3`, `.wav`, `.ogg`, `.flac`, `.iff`, `.raw`) plus procedural 4-channel ProTracker `.MOD` and SFX synthesizer.
-
-- **`tools/vector_studio.py` & `tools/build_eon_demo.py`** — universal web preview studio (`http://127.0.0.1:8765`) and builder supporting both **`hi`** and **`color`** engines, standalone or narrator overlay modes, `.lha`/`_FSUAE.zip` packaging, and `.i` export.
-- **`tools/audio_conv.py` & `tools/mod_synth.py`** — universal audio router for any format (`.mod`, `.mp3`, `.wav`, `.ogg`, `.flac`, `.iff`, `.raw`) plus procedural 4-channel ProTracker `.MOD` and SFX synthesizer.
-
-- **`tools/build_fluke_demo.py` & `tools/build_fluke2_demo.py`** — builders for *Fluke Tribute* and *FLUKE II — The Sequel* (`320x256` AGA @ `50 FPS`, Paula Stereo DMA, dynamic Copper rasters, packaging `.lha` + `*_FSUAE.zip` for `standard`, `thea1200`, `060`).
-
-- **`tools/build_median.py`** — dedicated pipeline converting *Median* (`624x496` -> `320x256` AGA + Blitter AA @ `50 FPS`, dual black/red layer extraction, polygon simplification, and packaging into `.lha` + `*_FSUAE.zip`).
-- **`tools/build_demo.py`** — universal video-to-vector `320x256` AGA + Blitter AA AGA converter (`--video`, `--fps`, `--threshold`, `--crop-43`, `--thin-lines`) compiling the M68020 executable (`vasmm68k_mot`), WHDLoad Slave, `.lha`, and `*_FSUAE.zip` archives.
-
----
+- **`tools/vec_cli.py`** — unified CLI entry point for `v2.0.0`:
+  - `python3 tools/vec_cli.py build` — compiles `build/VectorEngine3D` (`vasmm68k_mot`) and packages `VectorEngine3D_AGA_v2.0.0_FSUAE.zip` and `VectorEngine3D_AGA_v2.0.0.lha`.
+  - `python3 tools/vec_cli.py obj model.obj out.i [name]` — converts Blender `.obj` meshes into watertight Gouraud `.i` assembly tables (with outward winding verification and averaged vertex normals) plus binary `.hp3d` files (up to 32 KB) for disk streaming via `src/disk_loader.i`.
+  - `python3 tools/vec_cli.py gen-meshes` — regenerates built-in high-poly 3D meshes in `data/hp_meshes.i` and `src/hp_meshes.i`.
+  - `python3 tools/vec_cli.py sync` — syncs `vector_engine_unified.i` and `hp_meshes.i` directly into *Aether Falcon: Vanguard*.

@@ -60,42 +60,30 @@
 | **Rozdzielczości AGA** | `320×256` (+ 8-odcieniowy **Blitter AA**), `640×256` Hi-Res, `640×512` Interlace | `320×256` AGA (do 256 kolorów palety AGA + wielobarwny **raster Coppera** w tle) |
 | **Zastosowanie** | Kontrastowe animacje rotoskopowe i złożone bryły z otworami (*Median*, *Bad Apple!!*, *Intrinsic Gravity*) | Wielokolorowe sceny 3D z cieniowaniem, kalejdoskopy i efekty demoscenowe (*Fluke Tribute*, *FLUKE II*) |
 
-## Architektura i Moduły Silnika (`src/`)
+## Architektura i Moduły Silnika `v2.0.0` (`src/`)
 
-| Modul | Rola w silniku | Mechanizmy sprzetowe i algorytmy |
+| Moduł | Rola w silniku | Mechanizmy sprzętowe i algorytmy |
 | :--- | :--- | :--- |
-| **`main.s`** | Glowna petla 50 Hz PAL | Synchronizacja VBL (`50.00 FPS`), czyszczenie Fast RAM oraz rozwiniety transfer `movem.l` (`48 B/iter`) `Fast -> Chip` |
-| **`gfx_engine.i`** | Inicjalizacja AGA i Coppera | Przejecie sprzetu (`sys_takeover`), tryb **AGA + Blitter AA `320x256`** (`BPLCON0 = $A200`, `DDFSTRT = $0028, DDFSTOP = $00B8`), 64-bitowe bitplany (`FMODE = $0003`), podwojne buforowanie VBL |
-| **`vec3d_engine.i`** | Rasteryzator wielokatow N-gon | Skanowanie krawedzi 16-bitowych (`0..639 x 0..255`) do `edge_buf` i wypelnianie z wycinaniem otworow (cutouts) przez 512 KB tablice prefiksow `fill_lut` w Fast RAM |
-| **`scene_player.i`** | Dekoder strumienia klatek | Odczyt tablicy klatek `vec_frame_table` i dyspozycja wielokatow na aktywne bitplany AGA |
-| **`audio_player.i`** | Odtwarzacz Paula 4CH DMA | Strumieniowe audio PCM z Fast RAM przez podwojne bufory `2048 B` w Chip RAM (IRQ Level 4) z wylaczonym filtrem LED |
-| **`eon_poly_player.i`** | Sceny rotoskopowe *Eon* (TBL) | Wielotonowy odtwarzacz bezkonturowych wielokątów N-gon w 256 kolorach AGA (`af_play_eon_scene`) |
-| **`c2p_chunky.i`** | Konwerter Zero-Skip C2P | Błyskawiczna konwersja Chunky-to-Planar (`320x256` AGA) z pomijaniem bloków pustego tła (`beq.s`) dla `68020+` |
-| **`fast_clear.i`** | Czyszczenie Fast RAM | Rozwinięte czyszczenie bufora klatki (`move.l` burst) z zerowym narzutem przed rasteryzacją |
-| **`pt_mod_sfx.i`** | Odtwarzacz `.MOD` + SFX | 31-samplowy odtwarzacz ProTracker `.MOD` na Paula DMA z priorytetowym kanałem SFX (`AUD3`) oraz płynnym *fade-in/fade-out* (`pt_master_vol`) |
-| **`narrator_fx.i`** | Kinowy Narrator & Letterbox | Płynny wjazd/wyjazd pasów Letterbox (`0 <-> 24 px`), animowany portret oraz tekst *typewriter* (`5x7` AGA) |
-| **`engine_ipc.i`** | Komunikacja międzysilnikowa | Dwukierunkowy protokół ABI (`EngineIPCBlock` `VECT`, `64 B`) do wymiany danych, scen, audio i decyzji gracza między silnikami |
-| **`math3d.i` / `clipper3d.i`** | Potok 3D czasu rzeczywistego (`v1.3.0`) | Macierze obrotu 3×3 (Yaw/Pitch/Roll), projekcja perspektywiczna i obcinanie *near-plane* |
-| **`depth_sort.i` / `lighting3d.i`** | Sortowanie i cieniowanie 3D (`v1.3.0`) | Sortowanie głębi *Painter's Algorithm* oraz oświetlenie kierunkowe *dot-product* |
-| **`fast_planar.i` / `planar_stars.i`** | Rasteryzer 3D Fast → Chip (`v1.3.0`) | Wypełnianie wielokątów w Fast RAM, transfer `movem.l` (50 FPS) oraz 64 gwiazdy 3D |
-| **`hud_text.i` / `paula_sfx.i`** | HUD odprawy i telemetria (`v1.3.0`) | Czcionka `8×8` z efektem dalekopisu, raster Coppera i impulsy Paula DMA (`[1]`/`[2]`) |
-| **`disk_loader.i`** | Loader AmigaDOS (`v1.3.0`) | Strumieniowy odczyt binarnych modeli `.vec` z dysku bez przerywania animacji |
-| **`whdload_slave.s`** | Loader bez Kickstart ROM | Autorski WHDLoad Slave v17 (`ws_KickSize=0`) alokujacy Chip/Fast RAM i uruchamiajacy demo bez plikow Kickstart |
+| **`main.s`** | Główna pętla 50 Hz PAL & CLI | Synchronizacja VBL (`swap_ready`), obsługa parametru CLI `HIRES` (`320×256` @ 50 FPS vs `640×256` Hi-Res), czyszczenie Z-Bufora i obsługa IPC `"VECT"` |
+| **`vector_engine_unified.i`** | Zunifikowany rdzeń 3D AGA | Cieniowanie Gourauda `16.16` + spekularny błysk Phonga, 16-bitowy Z-Buffer (`zbuf_3d`), obcinanie *Z-near*, obrót 3 osi Euler XYZ, kamera 3D, system 64 cząsteczek 3D, wirujące odłamki pancerza oraz odtwarzacz osi czasu przerywników (`vec_play_cutscene`) |
+| **`hp_meshes.i`** | Wysokopoligonowe bryły 3D | Wielosegmentowe modele 3D z uśrednionymi normalnymi wierzchołków (*Coriolis*, *SD Lucifer*, *Aether Falcon Mk.II*) |
+| **`gfx_engine.i`** | Sprzęt AGA, Copper & Fade | Przejęcie układu (`sys_takeover`), dynamiczny przełącznik `set_aga_hires_mode` (`320×256` / `640×256` Hi-Res, `FMODE = $0003`), podwójne buforowanie w VBL, płynny *Fade-In / Fade-Out* 256-kolorowej palety 24-bit (`vec_set_fade_level`) |
+| **`c2p_chunky.i`** | Superskalarny C2P AGA | Błyskawiczna konwersja Chunky-to-Planar w 256 kolorach (`c2p_160x128_to_aga` dla `320×256` oraz `c2p_640x256_to_aga` dla `640×256` Hi-Res) |
+| **`fast_clear.i`** | Czyszczenie Fast RAM | Rozwinięte czyszczenie bufora klatki (`move.l` burst) przed rasteryzacją |
+| **`engine_ipc.i`** | Komunikacja międzysilnikowa | Dwukierunkowy protokół ABI (`EngineIPCBlock` `"VECT"`, `64 B`) do współdzielenia bufora `chunky_buf`, trybu Hi-Res i ciągłej muzyki `.MOD` z grami (m.in. *Aether Falcon: Vanguard*) |
+| **`disk_loader.i`** | Loader AmigaDOS (32 KB) | Strumieniowy odczyt binarnych modeli `.hp3d` / `.vec` z dysku bez przerywania animacji |
+| **`audio_player.i` / `pt_mod_sfx.i` / `paula_sfx.i`** | Audio Paula 4CH DMA | Odtwarzanie ProTracker `.MOD`, strumieniowe PCM oraz efekty SFX na kanałach Paula DMA |
+| **`whdload_slave.s`** | Loader bez Kickstart ROM | Autorski WHDLoad Slave v17 (`ws_KickSize=0`) uruchamiający silnik bez plików Kickstart |
 
 ---
 
-## Narzędzia Deweloperskie (`tools/`)
+## Zintegrowane Narzędzia CLI (`tools/`)
 
-| <img src="screenshots/vector_studio.png" width="540"> |
-|:---:|
-| **Amiga 1200 Vector Studio (`HI` + `COLOR`)** |
-
-- **`tools/blender_obj2vec.py`** — konwerter modeli `.obj` z Blendera do tablic asemblerowych `.i` oraz plików binarnych `.vec` big-endian (`--bin`).
-- **`tools/proc_3d_gen.py`** — proceduralny generator obiektów 3D (własne napisy 3D, węzły `Torus Knot (p,q)`, kryształy `Super-Crystal`, falujący teren 3D oraz ziarna palet AGA).
-- **`tools/vector_studio.py` & `tools/build_eon_demo.py`** — webowe studio podglądu (`http://127.0.0.1:8765`) i kompilator obsługujący oba silniki (**`hi`** oraz **`color`**), tryb pełnoekranowy i nakładkę narratora, paczki `.lha`/`_FSUAE.zip` oraz eksport `.i`.
-- **`tools/audio_conv.py` & `tools/mod_synth.py`** — uniwersalny router audio dla dowolnego formatu (`.mod`, `.mp3`, `.wav`, `.ogg`, `.flac`, `.iff`, `.raw`) oraz wbudowany generator 4-kanałowych utworów ProTracker `.MOD` i sampli SFX.
-- **`tools/build_fluke_demo.py` & `tools/build_fluke2_demo.py`** — generatory dwuczęściowego dema *Fluke Tribute* oraz *FLUKE II — The Sequel* (`320x256` AGA @ `50 FPS`, Paula Stereo DMA, dynamiczny Copper, budowa paczek `.lha` + `*_FSUAE.zip` dla profili `standard`, `thea1200`, `060`).
-- **`tools/build_median.py`** — dedykowany potok przetwarzajacy material *Median* (`624x496` -> `320x256` AGA + Blitter AA @ `50 FPS`, separacja warstw czerni i czerwieni, upraszczanie wielokatow i budowa paczek `.lha` + `*_FSUAE.zip`).
-- **`tools/build_demo.py`** — uniwersalny konwerter wideo na strumien wektorowy `320x256` AGA + Blitter AA AGA (`--video`, `--fps`, `--threshold`, `--crop-43`, `--thin-lines`) automatycznie kompilujacy binarke `vasmm68k_mot`, WHDLoad Slave oraz archiwa `.lha` i `*_FSUAE.zip`.
-
----
+- **`tools/vec_cli.py`** — główny panel CLI silnika `v2.0.0`:
+  - `python3 tools/vec_cli.py build` — kompiluje binarkę `build/VectorEngine3D` (`vasmm68k_mot`) oraz pakuje archiwa `VectorEngine3D_AGA_v2.0.0_FSUAE.zip` i `VectorEngine3D_AGA_v2.0.0.lha`.
+  - `python3 tools/vec_cli.py obj model.obj wyjscie.i [nazwa]` — konwertuje dowolny model `.obj` z Blendera na wysokopoligonową siatkę Gourauda `.i` (z weryfikacją orientacji ścian i uśrednionymi normalnymi wierzchołków) oraz binarny plik `.hp3d` (do 32 KB) do ładowania z dysku przez `src/disk_loader.i`.
+  - `python3 tools/vec_cli.py gen-meshes` — regeneruje wbudowane wysokopoligonowe bryły 3D w `data/hp_meshes.i` i `src/hp_meshes.i`.
+  - `python3 tools/vec_cli.py sync` — synchronizuje rdzeń `vector_engine_unified.i` i siatki `hp_meshes.i` bezpośrednio z repozytorium gry *Aether Falcon: Vanguard*.
+- **`tools/build_highpoly_scenes.py` & `tools/obj_to_hp_mesh.py`** — generatory wysokopoligonowych siatek 3D z automatyczną korekcją kierunku normalnych (*outward winding*) dla w pełni domkniętych brył.
+- **`tools/build_engine.py`** — samodzielny skrypt kompilacji binarki `VectorEngine3D` oraz auto-bootowalnej paczki `.zip`.
+- **`tools/audio_conv.py` & `tools/mod_synth.py`** — narzędzia konwersji audio oraz syntezy 4-kanałowych utworów ProTracker `.MOD` i efektów SFX.

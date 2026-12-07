@@ -447,6 +447,60 @@ set_aga_hires_mode:
         move.b  #1,vec_hires_mode
         rts
 
+
+; vec_auto_select_res: automatycznie wybiera 640x256 Hi-Res dla 68040/060 lub 320x256 dla 68020/030
+vec_auto_select_res:
+        movem.l d0/a6,-(sp)
+        move.l  4.w,a6
+        move.w  296(a6),d0              ; ExecBase->AttnFlags
+        btst    #3,d0                   ; AFB_68040
+        bne.s   .use_hi
+        btst    #7,d0                   ; AFB_68060
+        bne.s   .use_hi
+        moveq   #0,d0
+        bsr.w   set_aga_hires_mode
+        bra.s   .asr_dn
+.use_hi:moveq   #1,d0
+        bsr.w   set_aga_hires_mode
+.asr_dn:movem.l (sp)+,d0/a6
+        rts
+
+; vec_set_fade_level: skaluje jasnosc 256-kolorowej palety AGA (d0.w = 0..256)
+vec_set_fade_level:
+        movem.l d0-d7/a0-a1,-(sp)
+        move.w  d0,d6
+        lea     aga_pal256,a0
+        lea     aga_palette_24bit,a1
+        move.w  #255,d7
+.fd_lp: move.l  (a0)+,d0
+        ; R
+        move.l  d0,d1
+        swap    d1
+        and.w   #$ff,d1
+        mulu.w  d6,d1
+        lsr.w   #8,d1
+        swap    d1
+        clr.w   d1
+        ; G
+        move.w  d0,d2
+        lsr.w   #8,d2
+        and.w   #$ff,d2
+        mulu.w  d6,d2
+        lsr.w   #8,d2
+        lsl.w   #8,d2
+        ; B
+        move.w  d0,d3
+        and.w   #$ff,d3
+        mulu.w  d6,d3
+        lsr.w   #8,d3
+        or.w    d2,d3
+        move.w  d3,d1
+        move.l  d1,(a1)+
+        dbf     d7,.fd_lp
+        bsr.w   load_aga_palette_256
+        movem.l (sp)+,d0-d7/a0-a1
+        rts
+
 wait_blitter:
         lea     CUSTOM,a5
         btst    #6,$002(a5)

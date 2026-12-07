@@ -18,8 +18,7 @@ start:
         bsr.w   sys_takeover
         tst.l   d0
         beq.w   exit_program
-        moveq   #1,d0
-        bsr.w   set_aga_hires_mode
+        bsr.w   vec_auto_select_res
 
         ; Zaladuj 256-kolorowa palete AGA do rejestrów sprzetowych
         lea     aga_pal256,a0

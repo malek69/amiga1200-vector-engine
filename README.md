@@ -2,11 +2,13 @@
 
 ![Logo](docs/engine_logo_v4.png)
 
-# Amiga 1200 / THEA1200 Vector Stream Demo Engine v1.3.0
+# Amiga 1200 / THEA1200 Unified Vector Engine v2.0.0
 
 **Bare-metalowy silnik wektorowy M68020+ / AGA + Blitter AA 320x256 @ 50.00 FPS PAL** (*malek69 & Gemini AI, 2026*)
 
-## Pobieranie i Podgląd (v1.1.3 — 3 Obozy Wydawnicze)
+## Archiwalne Dema Pokazowe (Zamrożone Wydania v1.1.0 – v1.1.3)
+
+> Poniższe produkcje zostały wydane na wcześniejszych generacjach silnika i pozostają dostępne jako zamknięte wydania do pobrania w oryginalnej formie. Sam silnik ewoluował do architektury **v2.0.0 (Gouraud + Phong + High-Poly 3D + Cząsteczki 3D)**.
 
 | Median A1200 v1.1.1 | Bad Apple!! A1200 v1.1.0 | Intrinsic Gravity (Still) v1.1.2 |
 | :---: | :---: | :---: |
@@ -36,7 +38,14 @@
 - **Sprzęt:** Amiga 1200 (68EC020+ 14 MHz, AGA, **2 MB Chip RAM + 8 MB Fast RAM**), **THEA1200**, FS-UAE lub WinUAE (WHDLoad Slave v17 bez Kickstart ROM).
 - **Wyjście:** `LMB`, **Fire (Joystick Port 2 / THEA1200)** lub `ESC`.
 
-## Możliwości silnika
+## Możliwości zunifikowanego silnika (`v2.0.0` — `src/vector_engine_unified.i`)
+- **Cieniowanie Gourauda 16.16 + Spekularny Błysk Phonga (`VEC_MODE_GOURAUD_3D`):** gładka interpolacja jasności na każdym pikselu w 32-stopniowych rampach palety AGA (256 kolorów) z 16-bitowym Z-buforem (`src/vector_engine_unified.i`).
+- **Wysokopoligonowe Siatki 3D z Normalnymi Wierzchołków (`tools/build_highpoly_scenes.py`):** generator wielosegmentowych brył 3D z uśrednionymi normalnymi wierzchołków (`src/hp_meshes.i`).
+- **System 64 Cząsteczek 3D, Wiązki Plazmowe i Mgławica Paralaksy:** dynamiczne eksplozje cząsteczkowe w przestrzeni 3D, wolumetryczne wiązki energetyczne oraz wielowarstwowe tło kosmiczne.
+- **Zunifikowany Rasteryzer 2D N-gon i Potok Hi-Res Planarny:** obsługa wielokątów N-gon (3..16 wierzchołków, styl *Another World / Eon*), wycinania otworów (*cutouts*) oraz natywnego potoku `640×256` AGA Hi-Res + Blitter AA.
+- **Protokół Między-Silnikowy IPC `"VECT"` (`src/engine_ipc.i`):** bezpośrednia integracja z grami AGA (m.in. *Aether Falcon: Vanguard*) w 50 FPS bez przerywania muzyki `.MOD`.
+
+### Wcześniejsze warstwy potoku (`v1.0 – v1.3`)
 - **Wielopotomowy rasteryzer wektorowy (`50.00 FPS PAL`):** 16-bitowe skanowanie krawędzi z wycinaniem otworów (*cutouts*) przez 512 KB tablicę prefiksów XOR LUT w Fast RAM oraz bezkonturowy renderer wielokątów N-gon w 256 kolorach AGA (`src/eon_poly_player.i`).
 - **Potok Fast-RAM -> Chip-RAM (`Zero-Skip C2P` & `movem.l`):** renderowanie klatek w Fast RAM, rozwinięte czyszczenie bufora (`src/fast_clear.i`), konwersja Chunky-to-Planar z pomijaniem pustych bloków tła (`src/c2p_chunky.i`) oraz transfer blokowy `48 B/iter` — pełne `50 FPS` nawet na bazowym `68020`.
 - **Tryby obrazu AGA i dynamiczny Copper:** obsługa trybów `320x256` AGA + 8-odcieniowy **Blitter AA** (`FMODE = $0003`, 64-bitowe DMA), natywnego `640x256` AGA Hi-Res, `640x512` Interlace oraz przełączanych w przerwaniu VBL wielobarwnych rastrów Coppera (0% narzutu CPU).

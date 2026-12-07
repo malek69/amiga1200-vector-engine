@@ -881,3 +881,119 @@ vec_base_col: ds.b 1
 vec_cur_col:  ds.b 1
         even
         section code,code
+
+; ============================================================================
+; TRYB N-GON 2D (3..16 wierzcholkow, styl Another World / Eon)
+; Wejscie: a0 -> [count.w, x0.w, y0.w, ...], d6.b = kolor AGA
+; ============================================================================
+vec_fill_ngon_2d:
+        movem.l d0-d7/a0-a1,-(sp)
+        move.w  (a0)+,d7
+        subq.w  #3,d7
+        blt.s   .ng_dn
+        move.w  (a0)+,d0
+        move.w  (a0)+,d1
+        move.l  a0,a1
+.ng_lp: move.w  (a1),d2
+        move.w  2(a1),d3
+        move.w  4(a1),d4
+        move.w  6(a1),d5
+        bsr.s   vec_fill_flat_tri_2d
+        addq.l  #4,a1
+        dbf     d7,.ng_lp
+.ng_dn: movem.l (sp)+,d0-d7/a0-a1
+        rts
+
+vec_fill_flat_tri_2d:
+        movem.l d0-d7/a0-a4,-(sp)
+        move.b  d6,vec_cur_col
+        cmp.w   d3,d1
+        ble.s   .f1
+        exg     d0,d2
+        exg     d1,d3
+.f1:    cmp.w   d5,d1
+        ble.s   .f2
+        exg     d0,d4
+        exg     d1,d5
+.f2:    cmp.w   d5,d3
+        ble.s   .f3
+        exg     d2,d4
+        exg     d3,d5
+.f3:    move.w  d0,vec_vx0
+        move.w  d1,vec_vy0
+        move.w  d2,vec_vx1
+        move.w  d3,vec_vy1
+        move.w  d4,vec_vx2
+        move.w  d5,vec_vy2
+        move.w  d1,d6
+        move.w  d5,d7
+        cmp.w   d7,d6
+        beq.w   .ft_dn
+        tst.w   d6
+        bge.s   .fymn
+        moveq   #0,d6
+.fymn:  cmp.w   #255,d7
+        ble.s   .fymx
+        move.w  #255,d7
+.fymx:  cmp.w   d7,d6
+        bgt.w   .ft_dn
+.fylp:  move.w  vec_vy2,d3
+        sub.w   vec_vy0,d3
+        beq.w   .fnx
+        move.w  vec_vx2,d4
+        sub.w   vec_vx0,d4
+        move.w  d6,d2
+        sub.w   vec_vy0,d2
+        muls.w  d2,d4
+        divs.w  d3,d4
+        add.w   vec_vx0,d4
+        move.w  vec_vy1,d3
+        cmp.w   d3,d6
+        bge.s   .fbh
+        sub.w   vec_vy0,d3
+        beq.s   .fxb0
+        move.w  vec_vx1,d5
+        sub.w   vec_vx0,d5
+        muls.w  d2,d5
+        divs.w  d3,d5
+        add.w   vec_vx0,d5
+        bra.s   .fsp
+.fxb0:  move.w  vec_vx0,d5
+        bra.s   .fsp
+.fbh:   move.w  vec_vy2,d3
+        sub.w   vec_vy1,d3
+        beq.s   .fxb1
+        move.w  d6,d2
+        sub.w   vec_vy1,d2
+        move.w  vec_vx2,d5
+        sub.w   vec_vx1,d5
+        muls.w  d2,d5
+        divs.w  d3,d5
+        add.w   vec_vx1,d5
+        bra.s   .fsp
+.fxb1:  move.w  vec_vx1,d5
+.fsp:   cmp.w   d5,d4
+        ble.s   .flr
+        exg     d4,d5
+.flr:   tst.w   d4
+        bge.s   .fxl
+        moveq   #0,d4
+.fxl:   cmp.w   #319,d5
+        ble.s   .fxr
+        move.w  #319,d5
+.fxr:   sub.w   d4,d5
+        blt.s   .fnx
+        moveq   #0,d0
+        move.w  d6,d0
+        mulu.w  #320,d0
+        add.w   d4,d0
+        lea     chunky_buf,a3
+        add.l   d0,a3
+        move.b  vec_cur_col,d1
+.fpx:   move.b  d1,(a3)+
+        dbf     d5,.fpx
+.fnx:   addq.w  #1,d6
+        cmp.w   d7,d6
+        ble.w   .fylp
+.ft_dn: movem.l (sp)+,d0-d7/a0-a4
+        rts

@@ -2,7 +2,7 @@
 
 ![Logo](docs/engine_logo_v4.png)
 
-# Amiga 1200 / THEA1200 Vector Stream Demo Engine v1.3.0
+# Amiga 1200 / THEA1200 Vector Stream Demo Engine v2.0.0
 
 **Bare-metal M68020+ / AGA + Blitter AA 320x256 @ 50.00 FPS PAL Vector Demo Engine** (*malek69 & Gemini AI, 2026*)
 
@@ -36,7 +36,13 @@
 - **Hardware:** Amiga 1200 (68EC020+ 14 MHz, AGA, **2 MB Chip RAM + 8 MB Fast RAM**), **THEA1200**, FS-UAE, or WinUAE (Kickstart-free WHDLoad Slave v17).
 - **Exit:** `LMB`, **Fire (Joystick Port 2 / THEA1200)**, or `ESC`.
 
-## Engine Capabilities
+## Unified Vector Engine Capabilities (`v2.0.0` — `src/vector_engine_unified.i`)
+- **16.16 Smooth Gouraud Shading + Phong Specular Highlights:** per-pixel luminance interpolation across 32-step 256-color AGA ramps with a 16-bit Z-buffer.
+- **High-Poly Subdivided 3D Meshes (`tools/build_highpoly_scenes.py`):** automated vertex-normal generation for multi-segment 3D spacecraft and orbital stations (`src/hp_meshes.i`).
+- **3D Particle Explosions, Volumetric Plasma Beams & Parallax Starfield:** 64-particle 3D thermal bursts and multi-layer space backdrops at locked 50.00 FPS PAL.
+- **Unified 2D N-gon & Hi-Res Planar Modes:** combines N-gon polygons, XOR LUT cutouts, and native `640x256` AGA Hi-Res + Blitter AA.
+
+### Legacy Pipeline Layers (`v1.0 – v1.3`)
 - **Multi-Pipeline Vector Rasterizer (`50.00 FPS PAL`):** 16-bit edge scanning with polygon hole cutouts via a 512 KB XOR LUT prefix table in Fast RAM, paired with a borderless 256-color AGA N-gon polygon renderer (`src/eon_poly_player.i`).
 - **Fast-RAM to Chip-RAM Pipeline (`Zero-Skip C2P` & `movem.l`):** off-screen Fast RAM rendering, unrolled buffer clearing (`src/fast_clear.i`), background-skipping Chunky-to-Planar conversion (`src/c2p_chunky.i`), and `48 B/iter` `movem.l` burst transfers locking `50 FPS` even on stock `68020`.
 - **AGA Display Modes & Dynamic Copper:** supports `320x256` AGA + 8-shade **Blitter AA** (`FMODE = $0003`, 64-bit DMA), native `640x256` AGA Hi-Res, `640x512` Interlace, and VBL-driven Copper raster gradients at zero CPU cost.

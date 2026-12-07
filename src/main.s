@@ -18,6 +18,8 @@ start:
         bsr.w   sys_takeover
         tst.l   d0
         beq.w   exit_program
+        moveq   #1,d0
+        bsr.w   set_aga_hires_mode
 
         ; Zaladuj 256-kolorowa palete AGA do rejestrów sprzetowych
         lea     aga_pal256,a0
@@ -52,6 +54,7 @@ main_loop:
         move.w  #40959,d0
         move.l  #$7fff7fff,d1
 .cl_zb: move.l  d1,(a0)+
+        move.l  d1,(a0)+
         dbf     d0,.cl_zb
 
         move.w  demo_tick(pc),d2
@@ -138,7 +141,7 @@ main_loop:
 
 .present:
         bsr.w   vec_draw_letterbox
-        bsr.w   c2p_160x128_to_aga
+        bsr.w   c2p_640x256_to_aga
         bsr.w   swap_buffers
 
         addq.w  #1,demo_tick
@@ -236,5 +239,5 @@ sin_tab_1024:
 
         section vec_fast,bss_p
         even
-chunky_buf:     ds.b 81920
-zbuf_3d:        ds.b 163840
+chunky_buf:     ds.b 163840
+zbuf_3d:        ds.b 327680

@@ -28,7 +28,7 @@ sys_takeover:
         lea     disp_bpl1(pc),a0
         moveq   #7,d1
 .sa:    move.l  d0,(a0)+
-        add.l   #10240,d0
+        add.l   #20480,d0
         dbf     d1,.sa
 
         move.l  #bpl_buf_b+15,d0
@@ -36,7 +36,7 @@ sys_takeover:
         lea     draw_bpl1(pc),a0
         moveq   #7,d1
 .sb:    move.l  d0,(a0)+
-        add.l   #10240,d0
+        add.l   #20480,d0
         dbf     d1,.sb
 
         bsr.w   load_aga_palette_256
@@ -426,9 +426,26 @@ cop_bpl_ptrs:
 
         section bpl_chip,bss_c
         even
-bpl_buf_a:  ds.b 81920+32
-bpl_buf_b:  ds.b 81920+32
+bpl_buf_a:  ds.b 163840+32
+bpl_buf_b:  ds.b 163840+32
         section code,code
+
+
+; set_aga_hires_mode: d0.b = 0 -> 320x256 (50 FPS), d0.b = 1 -> 640x256 Hi-Res (25/50 FPS)
+set_aga_hires_mode:
+        lea     copper_list,a0
+        tst.b   d0
+        bne.s   .hi640
+        move.w  #$0038,10(a0)           ; DDFSTRT 320
+        move.w  #$00b8,14(a0)           ; DDFSTOP 320
+        move.w  #$0210,62(a0)           ; BPLCON0: 8 bitplanow Lo-Res AGA
+        clr.b   vec_hires_mode
+        rts
+.hi640: move.w  #$003c,10(a0)           ; DDFSTRT 640 Hi-Res (FMODE=3)
+        move.w  #$00c4,14(a0)           ; DDFSTOP 640 Hi-Res
+        move.w  #$8210,62(a0)           ; BPLCON0: HIRES + 8 bitplanow AGA
+        move.b  #1,vec_hires_mode
+        rts
 
 wait_blitter:
         lea     CUSTOM,a5

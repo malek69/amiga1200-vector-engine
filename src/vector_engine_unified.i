@@ -63,8 +63,13 @@ vec_transform_hp_mesh:
 .z_ok:  ext.l   d0
         asl.l   #8,d0
         divs.w  d2,d0
-        add.w   #160,d0
-        move.w  d0,(a1)+
+        tst.b   vec_hires_mode
+        beq.s   .p320
+        add.w   d0,d0
+        add.w   #320,d0
+        bra.s   .px_st
+.p320:  add.w   #160,d0
+.px_st: move.w  d0,(a1)+
 
         ext.l   d1
         asl.l   #8,d1
@@ -323,15 +328,24 @@ vec_fill_gouraud_tri:
         muls.w  d1,d2
         add.w   d2,d0
         moveq   #0,d4
-.gxl:   cmp.w   #319,d5
+.gxl:   move.w  #319,d2
+        tst.b   vec_hires_mode
+        beq.s   .gxr_c
+        move.w  #639,d2
+.gxr_c: cmp.w   d2,d5
         ble.s   .gxr
-        move.w  #319,d5
+        move.w  d2,d5
 .gxr:   sub.w   d4,d5
         blt.s   .gnxt
 
         moveq   #0,d2
         move.w  d6,d2
-        mulu.w  #320,d2
+        tst.b   vec_hires_mode
+        beq.s   .gm320
+        mulu.w  #640,d2
+        bra.s   .gm_ok
+.gm320: mulu.w  #320,d2
+.gm_ok:
         add.w   d4,d2
         lea     chunky_buf,a3
         add.l   d2,a3
@@ -821,6 +835,9 @@ vec_clear_nebula:
         swap    d4
         move.w  d5,d4
         moveq   #79,d5
+        tst.b   vec_hires_mode
+        beq.s   .nb_x
+        move.w  #159,d5
 .nb_x:  move.l  d4,(a0)+
         dbf     d5,.nb_x
         addq.w  #1,d1
@@ -884,6 +901,8 @@ vec_draw_particles:
         rts
 
 vec_draw_letterbox:
+        tst.b   vec_hires_mode
+        bne.s   .lb_hi
         lea     chunky_buf,a0
         move.w  #26*80-1,d0
         moveq   #0,d1
@@ -894,8 +913,20 @@ vec_draw_letterbox:
 .vl2:   move.l  d1,(a0)+
         dbf     d0,.vl2
         rts
+.lb_hi: lea     chunky_buf,a0
+        move.w  #26*160-1,d0
+        moveq   #0,d1
+.vh1:   move.l  d1,(a0)+
+        dbf     d0,.vh1
+        lea     chunky_buf+212*640,a0
+        move.w  #44*160-1,d0
+.vh2:   move.l  d1,(a0)+
+        dbf     d0,.vh2
+        rts
 
 vec_draw_stars:
+        tst.b   vec_hires_mode
+        bne.w   vec_draw_stars_hires
         lea     chunky_buf+28*320,a0
         move.w  vbl_tick+2,d2
         moveq   #119,d3
@@ -927,6 +958,38 @@ vec_draw_stars:
         move.b  #40,2(a0,d1.l)
 .st_s1:
         dbf     d3,.vsl
+        rts
+
+vec_draw_stars_hires:
+        lea     chunky_buf+28*640,a0
+        move.w  vbl_tick+2,d2
+        move.w  #179,d3
+        move.w  #$3a71,d4
+.hvl:   rol.w   #3,d4
+        eor.w   #$5935,d4
+        move.w  d4,d0
+        move.w  d4,d5
+        and.w   #3,d5
+        addq.w  #1,d5
+        move.w  d2,d1
+        mulu.w  d5,d1
+        lsl.w   #1,d1
+        sub.w   d1,d0
+        and.w   #511,d0
+        add.w   #64,d0
+        move.w  d4,d1
+        lsr.w   #5,d1
+        and.w   #127,d1
+        add.w   d5,d1
+        mulu.w  #640,d1
+        add.w   d0,d1
+        move.b  #58,d6
+        cmp.w   #3,d5
+        blo.s   .hsp
+        move.b  #254,d6
+.hsp:   move.b  d6,(a0,d1.l)
+        move.b  #48,1(a0,d1.l)
+        dbf     d3,.hvl
         rts
 
         ifd LANG_PL
@@ -968,7 +1031,8 @@ vec_vs2:      ds.w 1
 vec_sl:       ds.w 1
 vec_sr:       ds.w 1
 vec_base_col: ds.b 1
-vec_cur_col:  ds.b 1
+vec_cur_col:    ds.b 1
+vec_hires_mode: ds.b 1
         even
         section code,code
 

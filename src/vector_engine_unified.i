@@ -71,10 +71,10 @@ vec_transform_hp_mesh:
         add.w   #320,d0
         move.w  d0,(a1)+
 
-        muls.w  #220,d1
+        muls.w  #440,d1
         divs.w  d2,d1
         neg.w   d1
-        add.w   #128,d1
+        add.w   #240,d1
         move.w  d1,(a1)+
         move.w  d2,(a1)+
 
@@ -130,9 +130,9 @@ vec_transform_hp_mesh:
         cmp.w   #2,d1
         bge.s   .s_mn
         moveq   #2,d1
-.s_mn:  cmp.w   #31,d1
+.s_mn:  cmp.w   #27,d1
         ble.s   .s_mx
-        moveq   #31,d1
+        moveq   #27,d1
 .s_mx:  lsl.w   #8,d1
         move.w  d1,(a1)+
         dbf     d7,.thp_lp
@@ -152,7 +152,11 @@ vec_draw_gouraud_mesh:
         move.w  (a0)+,d1
         move.w  (a0)+,d2
         move.w  (a0)+,d3
-        move.b  d3,vec_base_col
+        move.b  #8,vec_base_col
+        cmp.b   #32,d3
+        beq.s   .m_ok
+        move.b  #36,vec_base_col
+.m_ok:
         movem.l d7/a0-a1,-(sp)
 
         lsl.w   #3,d0
@@ -243,9 +247,9 @@ vec_fill_gouraud_tri:
         tst.w   d6
         bge.s   .gymn
         moveq   #0,d6
-.gymn:  cmp.w   #255,d7
+.gymn:  cmp.w   #479,d7
         ble.s   .gymx
-        move.w  #255,d7
+        move.w  #479,d7
 .gymx:  cmp.w   d7,d6
         bgt.w   .gt_end
 
@@ -820,18 +824,21 @@ vec_play_victory:
 
 vec_clear_nebula:
         lea     chunky_buf,a0
-        move.w  #255,d0
+        move.w  #479,d0
         moveq   #0,d1
 .nb_y:  move.w  d1,d2
-        sub.w   #128,d2
+        sub.w   #240,d2
         bpl.s   .nb_p
         neg.w   d2
 .nb_p:  lsr.w   #4,d2
-        moveq   #6,d3
+        moveq   #5,d3
         sub.w   d2,d3
         bpl.s   .nb_c
-        moveq   #1,d3
-.nb_c:  move.b  d3,d4
+        moveq   #0,d3
+.nb_c:  cmp.w   #5,d3
+        ble.s   .nb_ok
+        moveq   #5,d3
+.nb_ok:  move.b  d3,d4
         lsl.w   #8,d4
         move.b  d3,d4
         move.w  d4,d5
@@ -910,7 +917,7 @@ vec_draw_particles:
         asl.l   #8,d1
         divs.w  d2,d1
         neg.w   d1
-        add.w   #118,d1
+        add.w   #240,d1
         cmp.w   #27,d1
         blt.s   .pt_nx
         cmp.w   #210,d1
@@ -931,12 +938,12 @@ vec_draw_particles:
         move.w  d2,(a1,d3.l*2)
 
         lea     chunky_buf,a0
-        move.b  #94,d4
+        move.b  #56,d4
         cmp.w   #20,d7
         bge.s   .pt_c
-        move.b  #255,d4
+        move.b  #7,d4
 .pt_c:  move.b  d4,(a0,d3.l)
-        move.b  #90,1(a0,d3.l)
+        move.b  #50,1(a0,d3.l)
 .pt_nx: dbf     d7,.pt_lp
         movem.l (sp)+,d0-d7/a0-a2
         rts
@@ -1001,18 +1008,18 @@ vec_draw_stars:
         ext.l   d1
         asl.l   #8,d1
         divs.w  d2,d1
-        add.w   #128,d1
+        add.w   #240,d1
         cmp.w   #2,d1
         blt.s   .st_nx
-        cmp.w   #253,d1
+        cmp.w   #477,d1
         bgt.s   .st_nx
 
         mulu.w  #640,d1
         add.l   d0,d1
-        move.b  #60,d3
+        move.b  #6,d3
         cmp.w   #320,d2
         bgt.s   .st_p
-        move.b  #254,d3
+        move.b  #7,d3
         cmp.w   #120,d2
         bgt.s   .st_p
         move.b  #255,d3
@@ -1075,7 +1082,7 @@ vec_draw_3d_debris:
         asl.l   #8,d1
         divs.w  d2,d1
         neg.w   d1
-        add.w   #118,d1                 ; sy srodka odlamka
+        add.w   #240,d1                 ; sy srodka odlamka
 
         ; 3 wirujace wierzcholki odlamka wokol (d4, d1)
         move.w  d4,d0

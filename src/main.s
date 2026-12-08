@@ -19,12 +19,7 @@ start:
         tst.l   d0
         beq.w   exit_program
 
-        lea     aga_pal256,a0
-        lea     aga_palette_24bit,a1
-        move.w  #255,d0
-.cp_p:  move.l  (a0)+,(a1)+
-        dbf     d0,.cp_p
-        bsr.w   load_aga_palette_256
+
 
         clr.w   demo_tick
 
@@ -61,7 +56,7 @@ main_loop:
 
         ; Wyczysc Z-buffer 640x256 (327680 B)
         lea     zbuf_3d,a0
-        move.w  #20479,d0
+        move.w  #38399,d0
         move.l  #$7fff7fff,d1
 .cl_zb: move.l  d1,(a0)+
         move.l  d1,(a0)+
@@ -267,7 +262,21 @@ fs2_in_a3_2:    dc.b "3D BATTLE SHOWCASE",0
 
         section vec_data,data_p
         even
-aga_pal256:     incbin "../assets/pal256.bin"
+        even
+aga_palette_64:
+        ; 0..7: Glebia kosmosu + jasne gwiazdy 3D
+        dc.l    $00020a,$010412,$02061a,$030824,$040b2e,$060e38,$88aadd,$ffffff
+        ; 8..35 (28 odcieni): Stalowo-chromowy blekit z bialym blyskiem Phonga
+        dc.l    $08101c,$0c1626,$101e32,$15263e,$1a2e4a,$203757,$264064,$2d4a72
+        dc.l    $345480,$3c5f8e,$446a9c,$4d76aa,$5682b8,$608ec6,$6a9bd4,$75a8e0
+        dc.l    $80b4ea,$8cc0f2,$98ccf8,$a5d7fc,$b2e1ff,$c0eaff,$cef2ff,$dcf8ff
+        dc.l    $e8fcff,$f2feff,$faffff,$ffffff
+        ; 36..63 (28 odcieni): Zloto / Miedz / Karmazynowo-ognisty zar
+        dc.l    $1a0602,$280a04,$381006,$481608,$581e0a,$6a270d,$7c3110,$8e3c14
+        dc.l    $a04818,$b2551c,$c26320,$d07226,$dc812d,$e69135,$ee9f3f,$f4ad4b
+        dc.l    $f8ba58,$fcc667,$fed178,$ffdc8b,$ffe59f,$ffedb4,$fff4ca,$fff9de
+        dc.l    $fffcef,$fffef7,$ffffff,$ffffff
+
         even
 sin_tab_1024:   incbin "../assets/sin1024.bin"
         even
@@ -280,5 +289,5 @@ sin_tab_1024:   incbin "../assets/sin1024.bin"
 
         section vec_fast,bss_p
         even
-chunky_buf:     ds.b 163840
-zbuf_3d:        ds.b 327680
+chunky_buf:     ds.b 307200
+zbuf_3d:        ds.b 614400

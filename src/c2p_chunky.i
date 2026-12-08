@@ -1313,89 +1313,87 @@ c2p_640x480_to_aga:
     movem.l d0-d7/a0-a6,-(sp)
     lea     c2p_exp(pc),a5
 
-    ; PRZEBIEG 1: bity 0..3 -> BPL1..BPL4 (80 blokow po 8 px = 640 px/wiersz, 480 wierszy)
+    ; PRZEBIEG 1: bity 0..3 -> BPL1..BPL4 (80 blokow po 8 px = 640 px, 480 wierszy)
     lea     chunky_buf,a0
     move.l  draw_bpl1(pc),a1
     move.l  draw_bpl2(pc),a2
     move.l  draw_bpl3(pc),a3
     move.l  draw_bpl4(pc),a4
-    move.w  #255,d7
+    move.w  #479,d7
 .p1_y:
     moveq   #79,d6
 .p1_x:
     moveq   #0,d2
-    move.l  (a0)+,d0                    ; px0, px1, px2, px3 (big-endian: px0 w bitach 31..24)
+    move.l  (a0)+,d0
     rol.l   #8,d0
     move.b  d0,d2
     and.b   #$0f,d2
     move.l  (a5,d2.w*4),d1
-    lsl.l   #7,d1                       ; px0 -> bit 7
+    lsl.l   #7,d1
 
     rol.l   #8,d0
     move.b  d0,d2
     and.b   #$0f,d2
     move.l  (a5,d2.w*4),d3
-    lsl.l   #6,d3                       ; px1 -> bit 6
+    lsl.l   #6,d3
     or.l    d3,d1
 
     rol.l   #8,d0
     move.b  d0,d2
     and.b   #$0f,d2
     move.l  (a5,d2.w*4),d3
-    lsl.l   #5,d3                       ; px2 -> bit 5
+    lsl.l   #5,d3
     or.l    d3,d1
 
     rol.l   #8,d0
     move.b  d0,d2
     and.b   #$0f,d2
     move.l  (a5,d2.w*4),d3
-    lsl.l   #4,d3                       ; px3 -> bit 4
+    lsl.l   #4,d3
     or.l    d3,d1
 
-    move.l  (a0)+,d0                    ; px4, px5, px6, px7
+    move.l  (a0)+,d0
     rol.l   #8,d0
     move.b  d0,d2
     and.b   #$0f,d2
     move.l  (a5,d2.w*4),d3
-    lsl.l   #3,d3                       ; px4 -> bit 3
-    or.l    d3,d1
-
-    rol.l   #8,d0
-    move.b  d0,d2
-    and.b   #$0f,d2
-    move.l  (a5,d2.w*4),d3
-    lsl.l   #2,d3                       ; px5 -> bit 2
+    lsl.l   #3,d3
     or.l    d3,d1
 
     rol.l   #8,d0
     move.b  d0,d2
     and.b   #$0f,d2
     move.l  (a5,d2.w*4),d3
-    add.l   d3,d3                       ; px6 -> bit 1
+    lsl.l   #2,d3
     or.l    d3,d1
 
     rol.l   #8,d0
     move.b  d0,d2
     and.b   #$0f,d2
-    or.l    (a5,d2.w*4),d1              ; px7 -> bit 0
+    move.l  (a5,d2.w*4),d3
+    add.l   d3,d3
+    or.l    d3,d1
 
-    move.b  d1,(a4)+                    ; BPL4 (bit 3)
+    rol.l   #8,d0
+    move.b  d0,d2
+    and.b   #$0f,d2
+    or.l    (a5,d2.w*4),d1
+
+    move.b  d1,(a4)+
     lsr.l   #8,d1
-    move.b  d1,(a3)+                    ; BPL3 (bit 2)
+    move.b  d1,(a3)+
     lsr.l   #8,d1
-    move.b  d1,(a2)+                    ; BPL2 (bit 1)
+    move.b  d1,(a2)+
     lsr.l   #8,d1
-    move.b  d1,(a1)+                    ; BPL1 (bit 0)
+    move.b  d1,(a1)+
     dbf     d6,.p1_x
     dbf     d7,.p1_y
 
-    ; PRZEBIEG 2: bity 4..7 -> BPL5..BPL8
+    ; PRZEBIEG 2: bity 4..5 -> BPL5..BPL6 (tylko 2 bitplany = 2x szybciej!)
     lea     chunky_buf,a0
     move.l  draw_bpl5(pc),a1
     move.l  draw_bpl6(pc),a2
-    move.l  draw_bpl7(pc),a3
-    move.l  draw_bpl8(pc),a4
-    move.w  #255,d7
+    move.w  #479,d7
 .p2_y:
     moveq   #79,d6
 .p2_x:
@@ -1404,12 +1402,14 @@ c2p_640x480_to_aga:
     rol.l   #8,d0
     move.b  d0,d2
     lsr.b   #4,d2
+    and.b   #$03,d2
     move.l  (a5,d2.w*4),d1
     lsl.l   #7,d1
 
     rol.l   #8,d0
     move.b  d0,d2
     lsr.b   #4,d2
+    and.b   #$03,d2
     move.l  (a5,d2.w*4),d3
     lsl.l   #6,d3
     or.l    d3,d1
@@ -1417,6 +1417,7 @@ c2p_640x480_to_aga:
     rol.l   #8,d0
     move.b  d0,d2
     lsr.b   #4,d2
+    and.b   #$03,d2
     move.l  (a5,d2.w*4),d3
     lsl.l   #5,d3
     or.l    d3,d1
@@ -1424,6 +1425,7 @@ c2p_640x480_to_aga:
     rol.l   #8,d0
     move.b  d0,d2
     lsr.b   #4,d2
+    and.b   #$03,d2
     move.l  (a5,d2.w*4),d3
     lsl.l   #4,d3
     or.l    d3,d1
@@ -1432,6 +1434,7 @@ c2p_640x480_to_aga:
     rol.l   #8,d0
     move.b  d0,d2
     lsr.b   #4,d2
+    and.b   #$03,d2
     move.l  (a5,d2.w*4),d3
     lsl.l   #3,d3
     or.l    d3,d1
@@ -1439,6 +1442,7 @@ c2p_640x480_to_aga:
     rol.l   #8,d0
     move.b  d0,d2
     lsr.b   #4,d2
+    and.b   #$03,d2
     move.l  (a5,d2.w*4),d3
     lsl.l   #2,d3
     or.l    d3,d1
@@ -1446,6 +1450,7 @@ c2p_640x480_to_aga:
     rol.l   #8,d0
     move.b  d0,d2
     lsr.b   #4,d2
+    and.b   #$03,d2
     move.l  (a5,d2.w*4),d3
     add.l   d3,d3
     or.l    d3,d1
@@ -1453,11 +1458,10 @@ c2p_640x480_to_aga:
     rol.l   #8,d0
     move.b  d0,d2
     lsr.b   #4,d2
+    and.b   #$03,d2
     or.l    (a5,d2.w*4),d1
 
-    move.b  d1,(a4)+                    ; BPL8 (bit 7)
     lsr.l   #8,d1
-    move.b  d1,(a3)+                    ; BPL7 (bit 6)
     lsr.l   #8,d1
     move.b  d1,(a2)+                    ; BPL6 (bit 5)
     lsr.l   #8,d1

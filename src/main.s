@@ -36,8 +36,6 @@ start:
         bsr.w   sys_takeover
         tst.l   d0
         beq.w   exit_program
-        move.b  req_hires_flag(pc),d0
-        bsr.w   set_aga_hires_mode
 
         ; Zaladuj 256-kolorowa palete AGA do rejestrów sprzetowych
         lea     aga_pal256,a0
@@ -69,9 +67,11 @@ main_loop:
 
         ; Wyczysc Z-buffer 320x256
         lea     zbuf_3d,a0
-        move.w  #40959,d0
+        move.w  #38399,d0
         move.l  #$7fff7fff,d1
 .cl_zb: move.l  d1,(a0)+
+        move.l  d1,(a0)+
+        move.l  d1,(a0)+
         move.l  d1,(a0)+
         dbf     d0,.cl_zb
 
@@ -90,12 +90,15 @@ main_loop:
         ; SCENA 0: Wysokopoligonowa Stacja Orbitalna Coriolis (Gouraud + Phong)
         move.w  d2,d0
         muls.w  #4,d0
-        bsr.w   vec_set_rot_y
+        move.w  d2,d1
+        muls.w  #2,d1
+        move.w  d2,d2
+        bsr.w   vec_set_rot_xyz
         lea     hp_coriolis_verts,a0
         move.w  #hp_coriolis_vcount,d7
         clr.w   d4
         clr.w   d5
-        move.w  #980,d6
+        move.w  #740,d6
         bsr.w   vec_transform_hp_mesh
         lea     hp_coriolis_tris,a0
         move.b  #32,d5
@@ -106,12 +109,15 @@ main_loop:
         ; SCENA 1: Pancernik SD Lucifer (Gouraud + Phong)
         move.w  d2,d0
         muls.w  #4,d0
-        bsr.w   vec_set_rot_y
+        move.w  d2,d1
+        muls.w  #2,d1
+        move.w  d2,d2
+        bsr.w   vec_set_rot_xyz
         lea     hp_lucifer_verts,a0
         move.w  #hp_lucifer_vcount,d7
         clr.w   d4
         move.w  #-15,d5
-        move.w  #1020,d6
+        move.w  #660,d6
         bsr.w   vec_transform_hp_mesh
         lea     hp_lucifer_tris,a0
         move.b  #96,d5
@@ -122,12 +128,15 @@ main_loop:
         ; SCENA 2: Mysliwiec Aether Falcon Mk.II z beczka 3D (Gouraud + Phong)
         move.w  d2,d0
         muls.w  #6,d0
-        bsr.w   vec_set_rot_y
+        move.w  d2,d1
+        muls.w  #2,d1
+        move.w  d2,d2
+        bsr.w   vec_set_rot_xyz
         lea     hp_falcon_verts,a0
         move.w  #hp_falcon_vcount,d7
         clr.w   d4
         move.w  #-15,d5
-        move.w  #780,d6
+        move.w  #480,d6
         bsr.w   vec_transform_hp_mesh
         lea     hp_falcon_tris,a0
         move.b  #32,d5
@@ -138,7 +147,10 @@ main_loop:
         ; SCENA 3: Destrukcja rdzenia + system 64 czasteczek 3D
         move.w  d2,d0
         muls.w  #5,d0
-        bsr.w   vec_set_rot_y
+        move.w  d2,d1
+        muls.w  #2,d1
+        move.w  d2,d2
+        bsr.w   vec_set_rot_xyz
         lea     hp_lucifer_verts,a0
         move.w  #hp_lucifer_vcount,d7
         clr.w   d4
@@ -148,8 +160,8 @@ main_loop:
         lea     hp_lucifer_tris,a0
         move.b  #96,d5
         bsr.w   vec_draw_gouraud_mesh
-        move.w  #160,d0
-        move.w  #118,d1
+        move.w  #320,d0
+        move.w  #240,d1
         move.w  d2,d3
         and.w   #127,d3
         lsr.w   #1,d3
@@ -158,13 +170,7 @@ main_loop:
         bsr.w   vec_draw_particles
 
 .present:
-        bsr.w   vec_draw_letterbox
-        tst.b   vec_hires_mode
-        bne.s   .do_hr
-        bsr.w   c2p_160x128_to_aga
-        bra.s   .c2p_dn
-.do_hr: bsr.w   c2p_640x256_to_aga
-.c2p_dn:
+        bsr.w   c2p_640x480_to_aga
         move.b  #1,swap_ready
 
         addq.w  #1,demo_tick
@@ -263,5 +269,5 @@ sin_tab_1024:
 
         section vec_fast,bss_p
         even
-chunky_buf:     ds.b 163840
-zbuf_3d:        ds.b 327680
+chunky_buf:     ds.b 307200
+zbuf_3d:        ds.b 614400

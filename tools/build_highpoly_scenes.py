@@ -7,7 +7,9 @@ def normalize(v):
 
 def fix_outward_winding(verts, tris):
     fixed = []
-    for i0, i1, i2 in tris:
+    for tri in tris:
+        i0, i1, i2 = tri[0], tri[1], tri[2]
+        mat = tri[3] if len(tri) > 3 else 32
         v0, v1, v2 = verts[i0], verts[i1], verts[i2]
         ux, uy, uz = v1[0]-v0[0], v1[1]-v0[1], v1[2]-v0[2]
         vx, vy, vz = v2[0]-v0[0], v2[1]-v0[1], v2[2]-v0[2]
@@ -21,7 +23,9 @@ def fix_outward_winding(verts, tris):
 
 def compute_vertex_normals(verts, tris):
     vn = [[0.0, 0.0, 0.0] for _ in verts]
-    for i0, i1, i2 in tris:
+    for tri in tris:
+        i0, i1, i2 = tri[0], tri[1], tri[2]
+        mat = tri[3] if len(tri) > 3 else 32
         v0, v1, v2 = verts[i0], verts[i1], verts[i2]
         ux, uy, uz = v1[0]-v0[0], v1[1]-v0[1], v1[2]-v0[2]
         vx, vy, vz = v2[0]-v0[0], v2[1]-v0[1], v2[2]-v0[2]
@@ -167,8 +171,10 @@ def export_hp_mesh(name, verts, tris):
         out.append(f"        dc.w    {vx},{vy},{vz},{int(nx*255)},{int(ny*255)},{int(nz*255)}")
     out.append(f"{name}_tris:")
     out.append(f"        dc.w    {len(tris)}")
-    for i0, i1, i2 in tris:
-        out.append(f"        dc.w    {i0},{i1},{i2}")
+    for tri in tris:
+        i0, i1, i2 = tri[0], tri[1], tri[2]
+        mat = tri[3] if len(tri) > 3 else 32
+        out.append(f"        dc.w    {i0},{i1},{i2},{mat}")
     return "\n".join(out)
 
 if __name__ == "__main__":

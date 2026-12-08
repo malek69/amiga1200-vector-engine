@@ -29,7 +29,6 @@ start:
         clr.w   demo_tick
 
 main_loop:
-        bsr.w   wait_vbl
 
         ; Orbitujace zrodlo swiatla 3D (refleksy Phonga przesuwaja sie po pancerzu!)
         move.w  demo_tick(pc),d0
@@ -188,6 +187,7 @@ main_loop:
 .present:
         bsr.w   c2p_640x480_to_aga
         move.b  #1,swap_ready
+        bsr.w   wait_vbl
 
         addq.w  #1,demo_tick
 

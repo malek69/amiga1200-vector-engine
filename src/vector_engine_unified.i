@@ -977,7 +977,7 @@ vec_draw_stars:
         lea     chunky_buf,a0
         move.w  vbl_tick+2,d7
         lsl.w   #3,d7
-        move.w  #239,d6
+        move.w  #299,d6
         move.w  #$3a71,d5
 .st_lp: rol.w   #5,d5
         eor.w   #$5935,d5
@@ -1022,7 +1022,7 @@ vec_draw_stars:
         move.b  #7,d3
         cmp.w   #120,d2
         bgt.s   .st_p
-        move.b  #255,d3
+        move.b  #7,d3
 .st_p:  move.b  d3,(a0,d1.l)
         cmp.w   #220,d2
         bgt.s   .st_nx

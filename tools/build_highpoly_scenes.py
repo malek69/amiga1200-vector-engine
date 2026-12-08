@@ -65,7 +65,7 @@ def build_coriolis_hp():
             (a0, b0, b1, 64 if i%3==0 else 32), (a0, b1, a1, 64 if i%3==0 else 32),
             (a2, a0, b0, 32), (a2, b0, b2, 32),
             (a1, a3, b3, 64), (a1, b3, b1, 64),
-            (a3, a2, b2, 96), (a3, b2, b3, 96),
+            (a3, b2, a2, 32), (a3, b3, b2, 32),
         ]
         ca0, ca1 = c_base + i*2, c_base + i*2 + 1
         cb0, cb1 = c_base + j*2, c_base + j*2 + 1
@@ -165,7 +165,6 @@ def build_lucifer_hp():
     return verts, tris
 
 def export_hp_mesh(name, verts, tris):
-    tris = fix_outward_winding(verts, tris)
     vnorms = compute_vertex_normals(verts, tris)
     out = [f"{name}_vcount equ {len(verts)}", f"{name}_verts:"]
     for (vx, vy, vz), (nx, ny, nz) in zip(verts, vnorms):

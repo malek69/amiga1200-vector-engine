@@ -51,7 +51,14 @@ main_loop:
         move.l  d0,a2
         jsr     (a2)
 .no_mod:
-        bsr.w   vec_clear_nebula
+        lea     chunky_buf,a0
+        move.w  #19199,d0
+        moveq   #0,d1
+.nb_cl: move.l  d1,(a0)+
+        move.l  d1,(a0)+
+        move.l  d1,(a0)+
+        move.l  d1,(a0)+
+        dbf     d0,.nb_cl
         bsr.w   vec_draw_stars
 
         ; Wyczysc Z-buffer 640x256 (327680 B)
@@ -87,7 +94,7 @@ main_loop:
         move.w  #hp_coriolis_vcount,d7
         clr.w   d4
         clr.w   d5
-        move.w  #720,d6
+        move.w  #620,d6
         bsr.w   vec_transform_hp_mesh
         lea     hp_coriolis_tris,a0
         move.b  #32,d5
@@ -106,7 +113,7 @@ main_loop:
         move.w  #hp_lucifer_vcount,d7
         clr.w   d4
         move.w  #-10,d5
-        move.w  #660,d6
+        move.w  #560,d6
         bsr.w   vec_transform_hp_mesh
         lea     hp_lucifer_tris,a0
         move.b  #96,d5
@@ -125,7 +132,7 @@ main_loop:
         move.w  #hp_falcon_vcount,d7
         clr.w   d4
         move.w  #-10,d5
-        move.w  #500,d6
+        move.w  #440,d6
         bsr.w   vec_transform_hp_mesh
         lea     hp_falcon_tris,a0
         move.b  #32,d5

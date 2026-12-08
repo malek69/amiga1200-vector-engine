@@ -850,17 +850,41 @@ vec_clear_nebula:
 vec_draw_beam:
         movem.l d0-d7/a0,-(sp)
         lea     chunky_buf,a0
-        mulu.w  #320,d1
-        add.w   d0,d1
-        add.l   d1,a0
-        sub.w   d0,d2
-        ble.s   .bm_dn
-.bm_lp: move.b  d6,(a0)
-        move.b  #255,320(a0)
-        move.b  d6,640(a0)
-        addq.l  #1,a0
-        dbf     d2,.bm_lp
-.bm_dn: movem.l (sp)+,d0-d7/a0
+        move.w  d2,d4
+        sub.w   d0,d4                   ; dx
+        move.w  d3,d5
+        sub.w   d1,d5                   ; dy
+        swap    d0
+        clr.w   d0
+        swap    d1
+        clr.w   d1
+        ext.l   d4
+        asl.l   #8,d4
+        ext.l   d5
+        asl.l   #8,d5
+        move.w  #255,d7
+.bm_lp: move.l  d0,d2
+        swap    d2
+        move.l  d1,d3
+        swap    d3
+        cmp.w   #2,d2
+        blt.s   .bm_nx
+        cmp.w   #636,d2
+        bgt.s   .bm_nx
+        cmp.w   #2,d3
+        blt.s   .bm_nx
+        cmp.w   #477,d3
+        bgt.s   .bm_nx
+        mulu.w  #640,d3
+        ext.l   d2
+        add.l   d2,d3
+        move.b  d6,(a0,d3.l)
+        move.b  #255,1(a0,d3.l)
+        move.b  d6,640(a0,d3.l)
+.bm_nx: add.l   d4,d0
+        add.l   d5,d1
+        dbf     d7,.bm_lp
+        movem.l (sp)+,d0-d7/a0
         rts
 
 vec_draw_particles:
@@ -926,7 +950,7 @@ vec_draw_particles:
         beq.s   .pm3
         mulu.w  #640,d3
         bra.s   .pm_o
-.pm3:   mulu.w  #320,d3
+.pm3:   mulu.w  #640,d3
 .pm_o:  add.w   d0,d3
         lea     zbuf_3d,a1
         cmp.w   (a1,d3.l*2),d2
@@ -973,7 +997,7 @@ vec_draw_stars:
         lea     chunky_buf,a0
         move.w  vbl_tick+2,d7
         lsl.w   #3,d7
-        move.w  #299,d6
+        move.w  #349,d6
         move.w  #$3a71,d5
 .st_lp: rol.w   #5,d5
         eor.w   #$5935,d5
@@ -986,7 +1010,7 @@ vec_draw_stars:
         ; X3D (-512..+511) -> sx = (x*256)/z + 320
         move.w  d5,d0
         ext.w   d0
-        asl.w   #2,d0
+        asl.w   #3,d0
         ext.l   d0
         asl.l   #8,d0
         divs.w  d2,d0
@@ -1000,7 +1024,7 @@ vec_draw_stars:
         rol.w   #3,d5
         move.w  d5,d1
         ext.w   d1
-        muls.w  #3,d1
+        muls.w  #6,d1
         ext.l   d1
         asl.l   #8,d1
         divs.w  d2,d1
@@ -1013,8 +1037,8 @@ vec_draw_stars:
         mulu.w  #640,d1
         ext.l   d0
         add.l   d0,d1
-        move.b  #62,d3
-        cmp.w   #300,d2
+        move.b  #254,d3
+        cmp.w   #320,d2
         bgt.s   .st_p
         move.b  #255,d3
         cmp.w   #120,d2

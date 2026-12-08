@@ -128,10 +128,10 @@ def build_falcon_hp():
         tris += [(nose, nk, k, 64), (tail, 5*10 + k, 5*10 + nk, 96)]
     w_base = len(verts)
     verts += [
-        ( 26,  4,  40), ( 155, -4, -75), ( 142, -8, -122), ( 28,  6, -115),
-        ( 26, -4,  40), ( 155, -9, -75), ( 142,-13, -122), ( 28, -4, -115),
-        (-26,  4,  40), (-155, -4, -75), (-142, -8, -122), (-28,  6, -115),
-        (-26, -4,  40), (-155, -9, -75), (-142,-13, -122), (-28, -4, -115),
+        ( 12,  4,  45), ( 155, -4, -75), ( 142, -8, -122), ( 12,  6, -115),
+        ( 12, -4,  45), ( 155, -9, -75), ( 142,-13, -122), ( 12, -4, -115),
+        (-12,  4,  45), (-155, -4, -75), (-142, -8, -122), (-12,  6, -115),
+        (-12, -4,  45), (-155, -9, -75), (-142,-13, -122), (-12, -4, -115),
         ( 22, 18, -40), (  44, 68,-118), (  44, 68, -138), ( 22, 16, -130),
         (-22, 18, -40), ( -44, 68,-118), ( -44, 68, -138), (-22, 16, -130),
     ]
@@ -202,6 +202,35 @@ def export_hp_mesh(name, verts, tris):
         out.append(f"        dc.w    {i0},{i1},{i2},{mat}")
     return "\n".join(out)
 
+
+def build_tunnel_hp():
+    verts, tris = [], []
+    rings = 8
+    sides = 10
+    for r in range(rings):
+        z = -420 + r * 120
+        rad = 210
+        for s in range(sides):
+            a = (2 * math.pi * s) / sides
+            verts.append((int(rad * math.cos(a)), int(rad * math.sin(a)), z))
+    for r in range(rings - 1):
+        for s in range(sides):
+            ns = (s + 1) % sides
+            a0, a1 = r * sides + s, r * sides + ns
+            b0, b1 = (r + 1) * sides + s, (r + 1) * sides + ns
+            mat = 32 if ((r + s) % 2 == 0) else (128 if r % 2 == 0 else 64)
+            # Scianki skierowane do srodka tunelu!
+            tris += [(a0, b1, b0, mat), (a0, a1, b1, mat)]
+    vnorms = [normalize((-x, -y, 0)) for (x, y, z) in verts]
+    out = [f"hp_tunnel_vcount equ {len(verts)}", "hp_tunnel_verts:"]
+    for (vx, vy, vz), (nx, ny, nz) in zip(verts, vnorms):
+        out.append(f"        dc.w    {vx},{vy},{vz},{int(nx*255)},{int(ny*255)},{int(nz*255)}")
+    out.append("hp_tunnel_tris:")
+    out.append(f"        dc.w    {len(tris)}")
+    for i0, i1, i2, mat in tris:
+        out.append(f"        dc.w    {i0},{i1},{i2},{mat}")
+    return "\n".join(out)
+
 if __name__ == "__main__":
     os.makedirs("data", exist_ok=True)
     os.makedirs("src", exist_ok=True)
@@ -212,6 +241,7 @@ if __name__ == "__main__":
         export_hp_mesh("hp_coriolis", *build_coriolis_hp()),
         export_hp_mesh("hp_falcon", *build_falcon_hp()),
         export_hp_mesh("hp_lucifer", *build_lucifer_hp()),
+        build_tunnel_hp(),
         "        section code,code",
     ]
     txt = "\n".join(parts) + "\n"

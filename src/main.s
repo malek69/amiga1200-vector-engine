@@ -73,136 +73,149 @@ main_loop:
         move.l  d1,(a0)+
         dbf     d0,.cl_zb
 
+
         move.w  demo_tick(pc),d2
         move.w  d2,d0
         lsr.w   #7,d0
         and.w   #3,d0
 
-        cmp.w   #0,d0
-        beq.w   .sc_battle
         cmp.w   #1,d0
-        beq.w   .sc_falcon
+        beq.w   .act2_squadron
         cmp.w   #2,d0
-        beq.w   .sc_lucifer
+        beq.w   .act3_lucifer
+        cmp.w   #3,d0
+        beq.w   .act4_explosion
 
-        ; SCENA 0: Stacja Orbitalna Coriolis (stal + zloto + karmazyn, pelny obrot 3D XYZ)
+        ; AKT 1: Lot przez wielokolorowy Tunel Cyber-Przestrzeni 3D + mysliwiec eskorty!
         move.w  d2,d0
-        muls.w  #4,d0
+        muls.w  #2,d0
         move.w  d2,d1
         muls.w  #2,d1
         move.w  d2,d2
+        muls.w  #4,d2
         bsr.w   vec_set_rot_xyz
-        lea     hp_coriolis_verts,a0
-        move.w  #hp_coriolis_vcount,d7
+        lea     hp_tunnel_verts,a0
+        move.w  #hp_tunnel_vcount,d7
         clr.w   d4
         clr.w   d5
         move.w  #620,d6
         bsr.w   vec_transform_hp_mesh
-        lea     hp_coriolis_tris,a0
+        lea     hp_tunnel_tris,a0
+        move.b  #32,d5
+        bsr.w   vec_draw_gouraud_mesh
+
+        move.w  demo_tick(pc),d2
+        move.w  d2,d0
+        muls.w  #3,d0
+        move.w  d2,d1
+        muls.w  #2,d1
+        move.w  d2,d2
+        muls.w  #6,d2
+        bsr.w   vec_set_rot_xyz
+        lea     hp_falcon_verts,a0
+        move.w  #hp_falcon_vcount,d7
+        clr.w   d4
+        move.w  #15,d5
+        move.w  #470,d6
+        bsr.w   vec_transform_hp_mesh
+        lea     hp_falcon_tris,a0
+        move.b  #64,d5
+        bsr.w   vec_draw_gouraud_mesh
+        bra.w   .present
+
+.act2_squadron:
+        ; AKT 2: Przelot eskadry 3 mysliwcow w formacji 3D (Z: 980 -> 420)
+        move.w  d2,d3
+        and.w   #127,d3
+        move.w  #980,d7
+        move.w  d3,d0
+        muls.w  #4,d0
+        sub.w   d0,d7
+
+        move.w  d2,d0
+        muls.w  #3,d0
+        move.w  d2,d1
+        muls.w  #2,d1
+        move.w  #35,d2
+        bsr.w   vec_set_rot_xyz
+
+        lea     hp_falcon_verts,a0
+        move.w  d7,-(sp)
+        move.w  #hp_falcon_vcount,d7
+        clr.w   d4
+        move.w  #-25,d5
+        move.w  (sp),d6
+        bsr.w   vec_transform_hp_mesh
+        lea     hp_falcon_tris,a0
+        move.b  #32,d5
+        bsr.w   vec_draw_gouraud_mesh
+
+        lea     hp_falcon_verts,a0
+        move.w  #hp_falcon_vcount,d7
+        move.w  #-265,d4
+        move.w  #30,d5
+        move.w  (sp),d6
+        add.w   #140,d6
+        bsr.w   vec_transform_hp_mesh
+        lea     hp_falcon_tris,a0
+        move.b  #32,d5
+        bsr.w   vec_draw_gouraud_mesh
+
+        lea     hp_falcon_verts,a0
+        move.w  #hp_falcon_vcount,d7
+        move.w  #265,d4
+        move.w  #30,d5
+        move.w  (sp)+,d6
+        add.w   #140,d6
+        bsr.w   vec_transform_hp_mesh
+        lea     hp_falcon_tris,a0
         move.b  #32,d5
         bsr.w   vec_draw_gouraud_mesh
         bra.w   .present
 
-.sc_lucifer:
-        ; SCENA 1: Pancernik SD Lucifer (karmazyn + zloto + orbitujace swiatlo)
+.act3_lucifer:
+        ; AKT 3: Bliski przelot nad pancernikiem SD Lucifer (odbicia Phonga)
         move.w  d2,d0
         muls.w  #4,d0
         move.w  d2,d1
         muls.w  #2,d1
-        move.w  d2,d2
+        move.w  #30,d2
         bsr.w   vec_set_rot_xyz
         lea     hp_lucifer_verts,a0
         move.w  #hp_lucifer_vcount,d7
         clr.w   d4
         move.w  #-10,d5
-        move.w  #560,d6
+        move.w  #540,d6
         bsr.w   vec_transform_hp_mesh
         lea     hp_lucifer_tris,a0
         move.b  #96,d5
         bsr.w   vec_draw_gouraud_mesh
         bra.w   .present
 
-.sc_falcon:
-        ; SCENA 2: Mysliwiec Aether Falcon Mk.II (stal + zlota kabina + turkusowe skrzydla)
-        move.w  d2,d0
-        muls.w  #5,d0
-        move.w  d2,d1
-        muls.w  #3,d1
-        move.w  d2,d2
-        bsr.w   vec_set_rot_xyz
-        lea     hp_falcon_verts,a0
-        move.w  #hp_falcon_vcount,d7
-        clr.w   d4
-        move.w  #-10,d5
-        move.w  #440,d6
-        bsr.w   vec_transform_hp_mesh
-        lea     hp_falcon_tris,a0
-        move.b  #32,d5
-        bsr.w   vec_draw_gouraud_mesh
-        bra.w   .present
-
-.sc_battle:
-        ; SCENA 3: Wieloobiektowa bitwa 3D (SD Lucifer + mysliwiec Aether Falcon + 3D czasteczki i odlamki!)
+.act4_explosion:
+        ; AKT 4: Eksplozja rdzenia + 64 czasteczki 3D + 16 odlamkow w Z-Buforze
         move.w  d2,d0
         muls.w  #4,d0
         move.w  d2,d1
-        move.w  #40,d2
+        move.w  #45,d2
         bsr.w   vec_set_rot_xyz
         lea     hp_lucifer_verts,a0
         move.w  #hp_lucifer_vcount,d7
-        move.w  #-130,d4
+        clr.w   d4
         move.w  #-10,d5
-        move.w  #760,d6
+        move.w  #620,d6
         bsr.w   vec_transform_hp_mesh
         lea     hp_lucifer_tris,a0
         move.b  #96,d5
         bsr.w   vec_draw_gouraud_mesh
-
-        move.w  demo_tick(pc),d2
-        move.w  d2,d0
-        muls.w  #6,d0
-        move.w  d2,d1
-        muls.w  #3,d1
-        move.w  d2,d2
-        bsr.w   vec_set_rot_xyz
-        lea     hp_falcon_verts,a0
-        move.w  #hp_falcon_vcount,d7
-        move.w  #165,d4
-        move.w  #15,d5
-        move.w  #560,d6
-        bsr.w   vec_transform_hp_mesh
-        lea     hp_falcon_tris,a0
-        move.b  #32,d5
-        bsr.w   vec_draw_gouraud_mesh
-
-        ; Podwojne dzialka laserowe w stylu Wing Commander + 64 iskry eksplozji 3D
-        move.w  demo_tick(pc),d2
-        btst    #2,d2
-        beq.s   .no_ls
-        move.w  #430,d0
-        move.w  #215,d1
-        move.w  #225,d2
-        move.w  #225,d3
-        move.b  #158,d6
-        bsr.w   vec_draw_beam
-        move.w  #455,d0
-        move.w  #275,d1
-        move.w  #235,d2
-        move.w  #245,d3
-        move.b  #94,d6
-        bsr.w   vec_draw_beam
-.no_ls: move.w  #230,d0
-        move.w  #235,d1
-        move.w  demo_tick(pc),d2
-        and.w   #63,d2
-        add.w   #12,d2
-        bsr.w   vec_draw_particles
 
         move.w  demo_tick(pc),d2
         move.w  d2,d0
         and.w   #15,d0
         asr.w   #1,d0
         move.w  d0,vec_light_boost
+        move.w  #320,d0
+        move.w  #240,d1
         and.w   #127,d2
         lsr.w   #1,d2
         add.w   #14,d2
@@ -246,6 +259,7 @@ main_loop:
 .commit:
         move.w  demo_tick(pc),d2
         bsr.w   vec_ipc_commit_out
+        move.w  #$000f,$dff096
         move.w  #$000f,$dff096
         bsr.w   sys_restore
 exit_program:
@@ -316,3 +330,4 @@ pt_silence_word: dc.l 0
         even
 chunky_buf:     ds.b 307200
 zbuf_3d:        ds.b 614400
+morph_verts_buf: ds.b 4096

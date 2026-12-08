@@ -73,7 +73,24 @@ def build_coriolis_hp():
             (ca0, cb0, cb1, 128), (ca0, cb1, ca1, 128),
             (z_neg, cb0, ca0, 64), (z_pos, ca1, cb1, 64)
         ]
-    return verts, tris
+    # Zweryfikuj orientacje kazdego trojkata wzgledem lokalnego srodka przekroju (torusa dla pierscienia, (0,0,0) dla rdzenia)
+    fixed_tris = []
+    for i0, i1, i2, mat in tris:
+        v0, v1, v2 = verts[i0], verts[i1], verts[i2]
+        ux, uy, uz = v1[0]-v0[0], v1[1]-v0[1], v1[2]-v0[2]
+        vx, vy, vz = v2[0]-v0[0], v2[1]-v0[1], v2[2]-v0[2]
+        nx, ny, nz = uy*vz - uz*vy, uz*vx - ux*vz, ux*vy - uy*vx
+        cx, cy, cz = (v0[0]+v1[0]+v2[0])/3.0, (v0[1]+v1[1]+v2[1])/3.0, (v0[2]+v1[2]+v2[2])/3.0
+        if i0 < c_base:
+            r_xy = math.sqrt(cx*cx + cy*cy) or 1.0
+            ref_x, ref_y, ref_z = 147.0 * cx / r_xy, 147.0 * cy / r_xy, 0.0
+        else:
+            ref_x, ref_y, ref_z = 0.0, 0.0, 0.0
+        if nx*(cx-ref_x) + ny*(cy-ref_y) + nz*(cz-ref_z) < 0:
+            fixed_tris.append((i0, i2, i1, mat))
+        else:
+            fixed_tris.append((i0, i1, i2, mat))
+    return verts, fixed_tris
 
 def build_falcon_hp():
     # Wielosegmentowy oplywowy mysliwiec z owiewka kabiny, skrzydlami delta i dyszami

@@ -1024,12 +1024,15 @@ vec_draw_stars:
         bgt.s   .st_p
         move.b  #7,d3
 .st_p:  move.b  d3,(a0,d1.l)
-        cmp.w   #220,d2
-        bgt.s   .st_nx
         move.b  d3,1(a0,d1.l)
-        move.b  d3,2(a0,d1.l)
+        cmp.w   #280,d2
+        bgt.s   .st_nx
         move.b  d3,640(a0,d1.l)
         move.b  d3,641(a0,d1.l)
+        cmp.w   #140,d2
+        bgt.s   .st_nx
+        move.b  d3,2(a0,d1.l)
+        move.b  d3,642(a0,d1.l)
 .st_nx: dbf     d6,.st_lp
         movem.l (sp)+,d0-d7/a0
         rts

@@ -1015,6 +1015,7 @@ vec_draw_stars:
         bgt.s   .st_nx
 
         mulu.w  #640,d1
+        ext.l   d0
         add.l   d0,d1
         move.b  #6,d3
         cmp.w   #320,d2

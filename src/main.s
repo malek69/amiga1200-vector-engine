@@ -1,43 +1,24 @@
 ; ============================================================================
-; AMIGA 1200 VECTOR ENGINE (AGA 3.0 — Unified 21st-Century 3D Pipeline)
-; Standalone Showcase & Inter-Engine IPC ("VECT") Host
+; AMIGA 1200 / THEA1200 UNIFIED 3D VECTOR ENGINE v2.0.0
+; 640x256 PAL AGA Hi-Res (256 Colors) | Gouraud + Phong | 3D Star Tunnel
 ; ============================================================================
         machine 68040
         section code,code
 
 start:
         movem.l d0-a6,-(sp)
-        clr.b   req_hires_flag
         cmp.l   #IPC_MAGIC_ID,IPC_MAGIC(a0)
         bne.s   .standalone
         bsr.w   vec_ipc_validate
-        btst    #2,IPC_FLAGS+1(a0)      ; bit 2 IPC_FLAGS = wymus 640x256 Hi-Res
-        beq.s   .init_hw
-        move.b  #1,req_hires_flag
         bra.s   .init_hw
 .standalone:
         clr.l   vec_ipc_active_ptr
-        ; Sprawdz argument CLI (a0 = cmdline, d0 = len): szukaj 'H' lub '6' (HIRES / 640)
-        tst.l   d0
-        ble.s   .init_hw
-        subq.w  #1,d0
-.arg_lp:move.b  (a0)+,d1
-        cmp.b   #'H',d1
-        beq.s   .set_hr
-        cmp.b   #'h',d1
-        beq.s   .set_hr
-        cmp.b   #'6',d1
-        beq.s   .set_hr
-        dbf     d0,.arg_lp
-        bra.s   .init_hw
-.set_hr:move.b  #1,req_hires_flag
 
 .init_hw:
         bsr.w   sys_takeover
         tst.l   d0
         beq.w   exit_program
 
-        ; Zaladuj 256-kolorowa palete AGA do rejestrów sprzetowych
         lea     aga_pal256,a0
         lea     aga_palette_24bit,a1
         move.w  #255,d0
@@ -46,12 +27,26 @@ start:
         bsr.w   load_aga_palette_256
 
         clr.w   demo_tick
-        clr.w   scene_idx
 
 main_loop:
         bsr.w   wait_vbl
 
-        ; Tyknij zewnetrzna muzyke .MOD jesli wywolano przez IPC
+        ; Orbitujace zrodlo swiatla 3D (refleksy Phonga przesuwaja sie po pancerzu!)
+        move.w  demo_tick(pc),d0
+        muls.w  #6,d0
+        and.w   #$3ff,d0
+        lea     sin_tab_1024,a0
+        move.w  (a0,d0.w*2),d1
+        asr.w   #1,d1
+        move.w  d1,vec_light_x
+        add.w   #256,d0
+        and.w   #$3ff,d0
+        move.w  (a0,d0.w*2),d1
+        asr.w   #1,d1
+        neg.w   d1
+        move.w  d1,vec_light_z
+
+        ; Audio .MOD (zewnetrzny IPC lub wbudowany)
         move.l  vec_ipc_active_ptr(pc),d0
         beq.s   .no_mod
         move.l  d0,a0
@@ -65,9 +60,9 @@ main_loop:
         bsr.w   vec_clear_nebula
         bsr.w   vec_draw_stars
 
-        ; Wyczysc Z-buffer 320x256
+        ; Wyczysc Z-buffer 640x256 (327680 B)
         lea     zbuf_3d,a0
-        move.w  #38399,d0
+        move.w  #20479,d0
         move.l  #$7fff7fff,d1
 .cl_zb: move.l  d1,(a0)+
         move.l  d1,(a0)+
@@ -85,9 +80,9 @@ main_loop:
         cmp.w   #2,d0
         beq.w   .sc_falcon
         cmp.w   #3,d0
-        beq.w   .sc_explosion
+        beq.w   .sc_battle
 
-        ; SCENA 0: Wysokopoligonowa Stacja Orbitalna Coriolis (Gouraud + Phong)
+        ; SCENA 0: Stacja Orbitalna Coriolis (stal + zloto + karmazyn, pelny obrot 3D XYZ)
         move.w  d2,d0
         muls.w  #4,d0
         move.w  d2,d1
@@ -98,7 +93,7 @@ main_loop:
         move.w  #hp_coriolis_vcount,d7
         clr.w   d4
         clr.w   d5
-        move.w  #740,d6
+        move.w  #720,d6
         bsr.w   vec_transform_hp_mesh
         lea     hp_coriolis_tris,a0
         move.b  #32,d5
@@ -106,7 +101,7 @@ main_loop:
         bra.w   .present
 
 .sc_lucifer:
-        ; SCENA 1: Pancernik SD Lucifer (Gouraud + Phong)
+        ; SCENA 1: Pancernik SD Lucifer (karmazyn + zloto + orbitujace swiatlo)
         move.w  d2,d0
         muls.w  #4,d0
         move.w  d2,d1
@@ -116,7 +111,7 @@ main_loop:
         lea     hp_lucifer_verts,a0
         move.w  #hp_lucifer_vcount,d7
         clr.w   d4
-        move.w  #-15,d5
+        move.w  #-10,d5
         move.w  #660,d6
         bsr.w   vec_transform_hp_mesh
         lea     hp_lucifer_tris,a0
@@ -125,49 +120,70 @@ main_loop:
         bra.w   .present
 
 .sc_falcon:
-        ; SCENA 2: Mysliwiec Aether Falcon Mk.II z beczka 3D (Gouraud + Phong)
+        ; SCENA 2: Mysliwiec Aether Falcon Mk.II (stal + zlota kabina + turkusowe skrzydla)
         move.w  d2,d0
-        muls.w  #6,d0
+        muls.w  #5,d0
         move.w  d2,d1
-        muls.w  #2,d1
+        muls.w  #3,d1
         move.w  d2,d2
         bsr.w   vec_set_rot_xyz
         lea     hp_falcon_verts,a0
         move.w  #hp_falcon_vcount,d7
         clr.w   d4
-        move.w  #-15,d5
-        move.w  #480,d6
+        move.w  #-10,d5
+        move.w  #500,d6
         bsr.w   vec_transform_hp_mesh
         lea     hp_falcon_tris,a0
         move.b  #32,d5
         bsr.w   vec_draw_gouraud_mesh
         bra.w   .present
 
-.sc_explosion:
-        ; SCENA 3: Destrukcja rdzenia + system 64 czasteczek 3D
+.sc_battle:
+        ; SCENA 3: Wieloobiektowa bitwa 3D (SD Lucifer + mysliwiec Aether Falcon + 3D czasteczki i odlamki!)
         move.w  d2,d0
-        muls.w  #5,d0
+        muls.w  #4,d0
         move.w  d2,d1
-        muls.w  #2,d1
-        move.w  d2,d2
+        move.w  #40,d2
         bsr.w   vec_set_rot_xyz
         lea     hp_lucifer_verts,a0
         move.w  #hp_lucifer_vcount,d7
-        clr.w   d4
-        move.w  #-15,d5
-        move.w  #1050,d6
+        move.w  #-130,d4
+        move.w  #-10,d5
+        move.w  #760,d6
         bsr.w   vec_transform_hp_mesh
         lea     hp_lucifer_tris,a0
         move.b  #96,d5
         bsr.w   vec_draw_gouraud_mesh
-        move.w  #320,d0
-        move.w  #240,d1
-        move.w  d2,d3
-        and.w   #127,d3
-        lsr.w   #1,d3
-        add.w   #10,d3
-        move.w  d3,d2
+
+        move.w  demo_tick(pc),d2
+        move.w  d2,d0
+        muls.w  #6,d0
+        move.w  d2,d1
+        muls.w  #3,d1
+        move.w  d2,d2
+        bsr.w   vec_set_rot_xyz
+        lea     hp_falcon_verts,a0
+        move.w  #hp_falcon_vcount,d7
+        move.w  #165,d4
+        move.w  #15,d5
+        move.w  #560,d6
+        bsr.w   vec_transform_hp_mesh
+        lea     hp_falcon_tris,a0
+        move.b  #32,d5
+        bsr.w   vec_draw_gouraud_mesh
+
+        move.w  demo_tick(pc),d2
+        move.w  d2,d0
+        and.w   #15,d0
+        asr.w   #1,d0
+        move.w  d0,vec_light_boost
+        and.w   #127,d2
+        lsr.w   #1,d2
+        add.w   #14,d2
         bsr.w   vec_draw_particles
+        move.b  #96,d5
+        bsr.w   vec_draw_3d_debris
+        clr.w   vec_light_boost
 
 .present:
         bsr.w   c2p_640x480_to_aga
@@ -175,7 +191,6 @@ main_loop:
 
         addq.w  #1,demo_tick
 
-        ; Sprawdz limit klatek IPC jesli uruchomiono z gry
         move.l  vec_ipc_active_ptr(pc),d0
         beq.s   .chk_exit
         move.l  d0,a0
@@ -188,9 +203,9 @@ main_loop:
         move.b  $bfec01,d0
         not.b   d0
         ror.b   #1,d0
-        cmp.b   #$45,d0                 ; ESC
+        cmp.b   #$45,d0
         beq.s   .user_skip
-        btst    #6,CIAAPRA              ; LMB / Fire
+        btst    #6,CIAAPRA
         beq.s   .user_skip
         bra.w   main_loop
 
@@ -211,9 +226,7 @@ exit_program:
         rts
 
         even
-demo_tick:      dc.w 0
-req_hires_flag: dc.b 0,0
-scene_idx:  dc.w 0
+demo_tick:  dc.w 0
 rot_m00:    dc.w 256,0,0,0,256,0,0,0,256
 
 disp_bpl1:  dc.l 0
@@ -233,7 +246,6 @@ draw_bpl6:  dc.l 0
 draw_bpl7:  dc.l 0
 draw_bpl8:  dc.l 0
 
-; Adapter wywolan z vector_engine_unified.i (fs2_draw_mini_text -> stub w standalone)
 fs2_draw_mini_text:
 input_update_controls:
 thea1200_read_peripherals:
@@ -244,21 +256,20 @@ fs2_wait_release:
 
 fs2_pr_timer:   dc.w 0
 kbd_held_raw:   dc.b $ff,0
-fs2_in_a1_0:    dc.b "VECTOR ENGINE AGA 3.0",0
-fs2_in_a1_1:    dc.b "GOURAUD + PHONG + 3D PARTICLES",0
-fs2_in_a1_2:    dc.b "HIGH-POLY SUBDIVIDED MESHES",0
-fs2_in_a2_1:    dc.b "BATTLESHIP SD LUCIFER",0
-fs2_in_a2_2:    dc.b "50 FPS FULL-SCREEN AGA PIPELINE",0
-fs2_in_a3_1:    dc.b "INTERCEPTOR AETHER FALCON MK.II",0
-fs2_in_a3_2:    dc.b "INTER-ENGINE IPC VECT READY",0
+fs2_in_a1_0:    dc.b "VECTOR ENGINE 3D",0
+fs2_in_a1_1:    dc.b "GOURAUD + PHONG",0
+fs2_in_a1_2:    dc.b "640x256 AGA HIRES",0
+fs2_in_a2_1:    dc.b "SD LUCIFER",0
+fs2_in_a2_2:    dc.b "MULTI-MATERIAL 3D",0
+fs2_in_a3_1:    dc.b "AETHER FALCON MK.II",0
+fs2_in_a3_2:    dc.b "3D BATTLE SHOWCASE",0
         even
 
         section vec_data,data_p
         even
 aga_pal256:     incbin "../assets/pal256.bin"
         even
-sin_tab_1024:
-        incbin "../assets/sin1024.bin"
+sin_tab_1024:   incbin "../assets/sin1024.bin"
         even
 
         section code,code
@@ -269,5 +280,5 @@ sin_tab_1024:
 
         section vec_fast,bss_p
         even
-chunky_buf:     ds.b 307200
-zbuf_3d:        ds.b 614400
+chunky_buf:     ds.b 163840
+zbuf_3d:        ds.b 327680

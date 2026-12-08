@@ -62,16 +62,16 @@ def build_coriolis_hp():
         a0, a1, a2, a3 = i*4, i*4+1, i*4+2, i*4+3
         b0, b1, b2, b3 = j*4, j*4+1, j*4+2, j*4+3
         tris += [
-            (a0, b0, b1), (a0, b1, a1), # zewnetrzna opaska
-            (a2, a0, b0), (a2, b0, b2), # tylny skos
-            (a1, a3, b3), (a1, b3, b1), # przedni skos
-            (a3, a2, b2), (a3, b2, b3), # wewnetrzny tunel
+            (a0, b0, b1, 64 if i%3==0 else 32), (a0, b1, a1, 64 if i%3==0 else 32),
+            (a2, a0, b0, 32), (a2, b0, b2, 32),
+            (a1, a3, b3, 64), (a1, b3, b1, 64),
+            (a3, a2, b2, 96), (a3, b2, b3, 96),
         ]
         ca0, ca1 = c_base + i*2, c_base + i*2 + 1
         cb0, cb1 = c_base + j*2, c_base + j*2 + 1
         tris += [
-            (ca0, cb0, cb1), (ca0, cb1, ca1),
-            (z_neg, cb0, ca0), (z_pos, ca1, cb1)
+            (ca0, cb0, cb1, 128), (ca0, cb1, ca1, 128),
+            (z_neg, cb0, ca0, 64), (z_pos, ca1, cb1, 64)
         ]
     return verts, tris
 
@@ -97,13 +97,14 @@ def build_falcon_hp():
             nk = (k + 1) % 8
             a0, a1 = r*8 + k, r*8 + nk
             b0, b1 = (r+1)*8 + k, (r+1)*8 + nk
-            tris += [(a0, b0, b1), (a0, b1, a1)]
+            mat = 64 if (r in (1,2) and k in (1,2,3)) else 32
+            tris += [(a0, b0, b1, mat), (a0, b1, a1, mat)]
     # Zamkniecie dziobu i rufy
     verts += [(0, 0, 202), (0, 2, -145)]
     nose, tail = len(verts) - 2, len(verts) - 1
     for k in range(8):
         nk = (k + 1) % 8
-        tris += [(nose, nk, k), (tail, 5*8 + k, 5*8 + nk)]
+        tris += [(nose, nk, k, 64), (tail, 5*8 + k, 5*8 + nk, 96)]
     # Skrzydla delta (lewe i prawe) + stateczniki pionowe
     w_base = len(verts)
     verts += [
@@ -141,12 +142,13 @@ def build_lucifer_hp():
             nk = (k + 1) % 8
             a0, a1 = r*8 + k, r*8 + nk
             b0, b1 = (r+1)*8 + k, (r+1)*8 + nk
-            tris += [(a0, b0, b1), (a0, b1, a1)]
+            mat = 64 if (r in (1,2) and k in (1,2,3)) else 32
+            tris += [(a0, b0, b1, mat), (a0, b1, a1, mat)]
     verts += [(0, 0, 255), (0, 0, -238)]
     nose, tail = len(verts) - 2, len(verts) - 1
     for k in range(8):
         nk = (k + 1) % 8
-        tris += [(nose, nk, k), (tail, 5*8 + k, 5*8 + nk)]
+        tris += [(nose, nk, k, 64), (tail, 5*8 + k, 5*8 + nk, 96)]
     # Nadbudowka mostka i boczne ostrza pancerne
     b = len(verts)
     verts += [

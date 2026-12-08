@@ -1013,8 +1013,8 @@ vec_draw_stars:
         mulu.w  #640,d1
         ext.l   d0
         add.l   d0,d1
-        move.b  #56,d3
-        cmp.w   #320,d2
+        move.b  #62,d3
+        cmp.w   #300,d2
         bgt.s   .st_p
         move.b  #255,d3
         cmp.w   #120,d2
@@ -1283,3 +1283,25 @@ vec_hires_mode: ds.b 1
         even
         section code,code
 
+
+; ============================================================================
+; vec_morph_hp_mesh - Plynny 3D Vertex Morphing miedzy dwiema brylami 3D
+; ============================================================================
+vec_morph_hp_mesh:
+        movem.l d0-d7/a0-a2,-(sp)
+        subq.w  #1,d7
+        blt.s   .mr_dn
+        move.w  #256,d5
+        sub.w   d6,d5
+.mr_lp: moveq   #5,d4
+.mr_c:  move.w  (a0)+,d0
+        muls.w  d5,d0
+        move.w  (a1)+,d1
+        muls.w  d6,d1
+        add.l   d1,d0
+        asr.l   #8,d0
+        move.w  d0,(a2)+
+        dbf     d4,.mr_c
+        dbf     d7,.mr_lp
+.mr_dn: movem.l (sp)+,d0-d7/a0-a2
+        rts

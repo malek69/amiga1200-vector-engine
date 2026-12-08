@@ -18,6 +18,7 @@ start:
         bsr.w   sys_takeover
         tst.l   d0
         beq.w   exit_program
+        bsr.w   pt_init
 
 
 
@@ -51,6 +52,7 @@ main_loop:
         move.l  d0,a2
         jsr     (a2)
 .no_mod:
+        bsr.w   pt_music
         lea     chunky_buf,a0
         move.w  #19199,d0
         moveq   #0,d1
@@ -173,6 +175,29 @@ main_loop:
         move.b  #32,d5
         bsr.w   vec_draw_gouraud_mesh
 
+        ; Podwojne dzialka laserowe w stylu Wing Commander + 64 iskry eksplozji 3D
+        move.w  demo_tick(pc),d2
+        btst    #2,d2
+        beq.s   .no_ls
+        move.w  #430,d0
+        move.w  #215,d1
+        move.w  #225,d2
+        move.w  #225,d3
+        move.b  #158,d6
+        bsr.w   vec_draw_beam
+        move.w  #455,d0
+        move.w  #275,d1
+        move.w  #235,d2
+        move.w  #245,d3
+        move.b  #94,d6
+        bsr.w   vec_draw_beam
+.no_ls: move.w  #230,d0
+        move.w  #235,d1
+        move.w  demo_tick(pc),d2
+        and.w   #63,d2
+        add.w   #12,d2
+        bsr.w   vec_draw_particles
+
         move.w  demo_tick(pc),d2
         move.w  d2,d0
         and.w   #15,d0
@@ -221,6 +246,7 @@ main_loop:
 .commit:
         move.w  demo_tick(pc),d2
         bsr.w   vec_ipc_commit_out
+        move.w  #$000f,$dff096
         bsr.w   sys_restore
 exit_program:
         movem.l (sp)+,d0-a6

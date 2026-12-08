@@ -1313,7 +1313,6 @@ c2p_640x480_to_aga:
     movem.l d0-d7/a0-a6,-(sp)
     lea     c2p_exp(pc),a5
 
-    ; PRZEBIEG 1: bity 0..3 -> BPL1..BPL4 (80 blokow po 8 px = 640 px, 480 wierszy)
     lea     chunky_buf,a0
     move.l  draw_bpl1(pc),a1
     move.l  draw_bpl2(pc),a2
@@ -1389,10 +1388,11 @@ c2p_640x480_to_aga:
     dbf     d6,.p1_x
     dbf     d7,.p1_y
 
-    ; PRZEBIEG 2: bity 4..5 -> BPL5..BPL6 (tylko 2 bitplany = 2x szybciej!)
     lea     chunky_buf,a0
     move.l  draw_bpl5(pc),a1
     move.l  draw_bpl6(pc),a2
+    move.l  draw_bpl7(pc),a3
+    move.l  draw_bpl8(pc),a4
     move.w  #479,d7
 .p2_y:
     moveq   #79,d6
@@ -1402,14 +1402,12 @@ c2p_640x480_to_aga:
     rol.l   #8,d0
     move.b  d0,d2
     lsr.b   #4,d2
-    and.b   #$03,d2
     move.l  (a5,d2.w*4),d1
     lsl.l   #7,d1
 
     rol.l   #8,d0
     move.b  d0,d2
     lsr.b   #4,d2
-    and.b   #$03,d2
     move.l  (a5,d2.w*4),d3
     lsl.l   #6,d3
     or.l    d3,d1
@@ -1417,7 +1415,6 @@ c2p_640x480_to_aga:
     rol.l   #8,d0
     move.b  d0,d2
     lsr.b   #4,d2
-    and.b   #$03,d2
     move.l  (a5,d2.w*4),d3
     lsl.l   #5,d3
     or.l    d3,d1
@@ -1425,7 +1422,6 @@ c2p_640x480_to_aga:
     rol.l   #8,d0
     move.b  d0,d2
     lsr.b   #4,d2
-    and.b   #$03,d2
     move.l  (a5,d2.w*4),d3
     lsl.l   #4,d3
     or.l    d3,d1
@@ -1434,7 +1430,6 @@ c2p_640x480_to_aga:
     rol.l   #8,d0
     move.b  d0,d2
     lsr.b   #4,d2
-    and.b   #$03,d2
     move.l  (a5,d2.w*4),d3
     lsl.l   #3,d3
     or.l    d3,d1
@@ -1442,7 +1437,6 @@ c2p_640x480_to_aga:
     rol.l   #8,d0
     move.b  d0,d2
     lsr.b   #4,d2
-    and.b   #$03,d2
     move.l  (a5,d2.w*4),d3
     lsl.l   #2,d3
     or.l    d3,d1
@@ -1450,7 +1444,6 @@ c2p_640x480_to_aga:
     rol.l   #8,d0
     move.b  d0,d2
     lsr.b   #4,d2
-    and.b   #$03,d2
     move.l  (a5,d2.w*4),d3
     add.l   d3,d3
     or.l    d3,d1
@@ -1458,14 +1451,15 @@ c2p_640x480_to_aga:
     rol.l   #8,d0
     move.b  d0,d2
     lsr.b   #4,d2
-    and.b   #$03,d2
     or.l    (a5,d2.w*4),d1
 
+    move.b  d1,(a4)+
     lsr.l   #8,d1
+    move.b  d1,(a3)+
     lsr.l   #8,d1
-    move.b  d1,(a2)+                    ; BPL6 (bit 5)
+    move.b  d1,(a2)+
     lsr.l   #8,d1
-    move.b  d1,(a1)+                    ; BPL5 (bit 4)
+    move.b  d1,(a1)+
     dbf     d6,.p2_x
     dbf     d7,.p2_y
 

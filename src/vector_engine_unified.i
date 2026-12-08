@@ -130,9 +130,9 @@ vec_transform_hp_mesh:
         cmp.w   #2,d1
         bge.s   .s_mn
         moveq   #2,d1
-.s_mn:  cmp.w   #27,d1
+.s_mn:  cmp.w   #31,d1
         ble.s   .s_mx
-        moveq   #27,d1
+        moveq   #31,d1
 .s_mx:  lsl.w   #8,d1
         move.w  d1,(a1)+
         dbf     d7,.thp_lp
@@ -152,11 +152,7 @@ vec_draw_gouraud_mesh:
         move.w  (a0)+,d1
         move.w  (a0)+,d2
         move.w  (a0)+,d3
-        move.b  #8,vec_base_col
-        cmp.b   #32,d3
-        beq.s   .m_ok
-        move.b  #36,vec_base_col
-.m_ok:
+        move.b  d3,vec_base_col
         movem.l d7/a0-a1,-(sp)
 
         lsl.w   #3,d0
@@ -1017,10 +1013,10 @@ vec_draw_stars:
         mulu.w  #640,d1
         ext.l   d0
         add.l   d0,d1
-        move.b  #6,d3
+        move.b  #56,d3
         cmp.w   #320,d2
         bgt.s   .st_p
-        move.b  #7,d3
+        move.b  #255,d3
         cmp.w   #120,d2
         bgt.s   .st_p
         move.b  #7,d3

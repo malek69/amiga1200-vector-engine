@@ -76,12 +76,12 @@ main_loop:
         lsr.w   #7,d0
         and.w   #3,d0
 
-        cmp.w   #1,d0
-        beq.w   .sc_lucifer
-        cmp.w   #2,d0
-        beq.w   .sc_falcon
-        cmp.w   #3,d0
+        cmp.w   #0,d0
         beq.w   .sc_battle
+        cmp.w   #1,d0
+        beq.w   .sc_falcon
+        cmp.w   #2,d0
+        beq.w   .sc_lucifer
 
         ; SCENA 0: Stacja Orbitalna Coriolis (stal + zloto + karmazyn, pelny obrot 3D XYZ)
         move.w  d2,d0
@@ -251,7 +251,6 @@ draw_bpl8:  dc.l 0
 fs2_draw_mini_text:
 input_update_controls:
 thea1200_read_peripherals:
-pt_music:
 fs2_audio_tick:
 fs2_wait_release:
         rts
@@ -270,26 +269,19 @@ fs2_in_a3_2:    dc.b "3D BATTLE SHOWCASE",0
         section vec_data,data_p
         even
         even
-aga_palette_64:
-        ; 0..7: Glebia kosmosu + jasne gwiazdy 3D
-        dc.l    $00020a,$010412,$02061a,$030824,$040b2e,$060e38,$88aadd,$ffffff
-        ; 8..35 (28 odcieni): Stalowo-chromowy blekit z bialym blyskiem Phonga
-        dc.l    $08101c,$0c1626,$101e32,$15263e,$1a2e4a,$203757,$264064,$2d4a72
-        dc.l    $345480,$3c5f8e,$446a9c,$4d76aa,$5682b8,$608ec6,$6a9bd4,$75a8e0
-        dc.l    $80b4ea,$8cc0f2,$98ccf8,$a5d7fc,$b2e1ff,$c0eaff,$cef2ff,$dcf8ff
-        dc.l    $e8fcff,$f2feff,$faffff,$ffffff
-        ; 36..63 (28 odcieni): Zloto / Miedz / Karmazynowo-ognisty zar
-        dc.l    $1a0602,$280a04,$381006,$481608,$581e0a,$6a270d,$7c3110,$8e3c14
-        dc.l    $a04818,$b2551c,$c26320,$d07226,$dc812d,$e69135,$ee9f3f,$f4ad4b
-        dc.l    $f8ba58,$fcc667,$fed178,$ffdc8b,$ffe59f,$ffedb4,$fff4ca,$fff9de
-        dc.l    $fffcef,$fffef7,$ffffff,$ffffff
-
+        include "../data/rgb32_256.i"
         even
 sin_tab_1024:   incbin "../assets/sin1024.bin"
+        even
+        section mod_chip,data_c
+mod_data:       incbin "../assets/demo_track.mod"
+        even
+pt_silence_word: dc.l 0
         even
 
         section code,code
         include "engine_ipc.i"
+        include "pt_mod_sfx.i"
         include "gfx_engine.i"
         include "c2p_chunky.i"
         include "vector_engine_unified.i"

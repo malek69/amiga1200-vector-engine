@@ -67,7 +67,7 @@ sys_takeover:
         ; Zaladuj 64-kolorowa palete 24-bit AGA przez LoadRGB32()
         move.l  scr_ptr(pc),a0
         lea     44(a0),a0               ; sc_ViewPort
-        lea     rgb32_table(pc),a1
+        lea     rgb32_256_table,a1
         move.l  gfx_base(pc),a6
         jsr     -882(a6)                ; LoadRGB32(vp, rgb32_table)
         move.w  #$0020,$dff096          ; wylacz DMA sprajtow (ukrywa kursor myszy!)
@@ -126,7 +126,7 @@ scr_tags:
         dc.l    $80000024,480           ; SA_Height = 480
         dc.l    $80000025
 scr_depth_val:
-        dc.l    6                       ; SA_Depth = 6 (64 kolory AGA)
+        dc.l    8                       ; SA_Depth = 8 (256 kolorow AGA!)
         dc.l    $8000002d,$000f         ; SA_Type = CUSTOMSCREEN
         dc.l    $80000032
 scr_disp_id:

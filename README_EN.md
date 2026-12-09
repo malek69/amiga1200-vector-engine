@@ -1,15 +1,21 @@
 [**Polski**](README.md) | [English](README_EN.md) | [Historia Zmian (PL)](CHANGELOG.md) | [Changelog (EN)](CHANGELOG_EN.md)
 
-![Logo](docs/engine_logo_v4.png)
+![Logo](obrazy/logo_silnika.png)
 
 # Amiga 1200 / THEA1200 Unified Vector Engine v2.0.0
 
 **Bare-metalowy, jednopotokowy silnik wektorowy 3D AGA (Gouraud + Phong + 16-bit Z-Buffer + 3D Particles, `320×256` @ 50 FPS & `640×256` Hi-Res)** (*malek69 & Gemini AI, 2026*)
 
-## Pobieranie Silnika `v2.0.0` (Standalone Showcase & IPC `"VECT"`)
+## v2.0.0 Tech Demo Showcase & Download
 
-- **Auto-boot `.ZIP` (`FS-UAE` / `THEA1200` / `Amiberry`):** `build/VectorEngine3D_AGA_v2.0.0_FSUAE.zip` (domyślnie `320×256` @ 50 FPS; argument CLI `VectorEngine3D HIRES` lub flaga IPC bit 2 aktywuje natywne `640×256` AGA Hi-Res)
-- **Archiwum `.LHA` (`RetroArch PUAE` / Real A1200):** `build/VectorEngine3D_AGA_v2.0.0.lha`
+**Native AGA `640×480` Non-Interlaced (8 bitplanes = 256 colors)** • **Hardware Double-Buffering (`AllocScreenBuffer` / `ChangeScreenBuffer`)** • **16-bit Z-Buffer** • **4-Channel Paula `.MOD` (`50 Hz VBL`)**
+
+* **THEA1200 / Amiga 1200 (`.LHA`):** [`VectorEngine3D_AGA_v2.0.0.lha`](https://github.com)
+* **FS-UAE / WinUAE Auto-Boot (`.ZIP`):** [`VectorEngine3D_AGA_v2.0.0_FSUAE.zip`](https://github.com)
+
+| 1. 3D Cyber-Space Tunnel | 2. 3-Ship *Aether Falcon* Squadron | 3. *SD Lucifer* Battleship (Gouraud + Phong) | 4. 3D Debris in 16-bit Z-Buffer |
+| :---: | :---: | :---: | :---: |
+| <img src="obrazy/zrzuty%20ekranu/01_tunel_3d.png" width="210"> | <img src="obrazy/zrzuty%20ekranu/02_eskadra_3d.png" width="210"> | <img src="obrazy/zrzuty%20ekranu/03_pancernik_lucifer.png" width="210"> | <img src="obrazy/zrzuty%20ekranu/04_eksplozja_zbuffer.png" width="210"> |
 
 ## Archiwalne Dema Pokazowe (Zamrożone Wydania v1.1.0 – v1.1.3)
 

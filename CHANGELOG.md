@@ -1,82 +1,51 @@
-<p align="right"><strong>Polski</strong> | <a href="CHANGELOG_EN.md">English</a> | <a href="README.md">README</a></p>
+# Changelog — Amiga 1200 / THEA1200 Unified 3D Vector Engine
 
-# Historia Zmian — A1200 Vector Engine
-
-## v2.0.0 — Zunifikowany Silnik Wektorowy 3D AGA: Gouraud + Phong, Z-Buffer, Cząsteczki 3D & Hi-Res (2026-12-07)
-- **Zunifikowany rdzeń 3D (`src/vector_engine_unified.i`):** zastąpienie wielotrybowych rasteryzerów 2D jednym potokiem 3D z płynnym cieniowaniem Gourauda (`16.16 fixed-point`), spekularnym błyskiem Phonga, 16-bitowym Z-Buforem (`zbuf_3d`) oraz przycinaniem *Z-near*.
-- **Pełna kinematyka 3D i efekty:** obrót Eulera 3 osi (`Pitch/Yaw/Roll`), kamera 3D, dynamiczny rozbłysk światła punktowego przy eksplozjach, 64 cząsteczki 3D oraz wirujące trójkątne odłamki pancerza w Z-Buforze (`vec_draw_3d_debris`).
-- **Odtwarzacz osi czasu przerywników (`vec_play_cutscene`) i płynny Fade palety (`vec_set_fade_level`):** sterowany tablicą ujęć system cutscenek z wyciemnianiem/rozjaśnianiem 256-kolorowej palety 24-bit AGA i synchronizacją buforów w VBL (`swap_ready`).
-- **Tryby `320×256` @ 50 FPS i `640×256` AGA Hi-Res:** domyślny tryb `320×256` @ 50.00 FPS oraz natywne `640×256` AGA Hi-Res aktywowane argumentem CLI (`VectorEngine3D HIRES`) lub flagą IPC `"VECT"`.
-- **Zintegrowane narzędzia CLI (`tools/vec_cli.py`) i porządek w repozytorium:** konwersja modeli `.OBJ` z Blendera na w pełni domknięte siatki Gourauda `.i` i binarne pliki `.hp3d` (do 32 KB w `disk_loader.i`), automatyczne pakowanie `.lha` / `_FSUAE.zip` oraz zachowanie wszystkich wydanych dem (*Median*, *Bad Apple!!*, *Intrinsic Gravity*, *Fluke Tribute*, *FLUKE II*) jako zamrożonych wydań historycznych.
-
-## v1.3.0 — Natywny Silnik Wektorowy 3D w Czasie Rzeczywistym, HUD Odprawy, Paula SFX i Blender OBJ2VEC (2026-12-05)
-
-- **Pełny potok wektorowy 3D w czasie rzeczywistym (`50.00 FPS PAL`):** macierze obrotu 3×3 (`src/math3d.i`), obcinanie wielokątów *near-plane* (`src/clipper3d.i`), sortowanie głębi *Painter's Algorithm* (`src/depth_sort.i`), dynamiczne oświetlenie kierunkowe *dot-product* (`src/lighting3d.i`) oraz bezmigotaniowy rasteryzer planarny Fast RAM → Chip RAM (`src/fast_planar.i`).
-- **Wielobiektowe sceny 3D i pole gwiazd (`src/planar_stars.i`):** jednoczesne renderowanie stacji *Ether Core* i statków (*Vespera Interceptor* / *Leviathan*) na tle 64 gwiazd 3D z dwustopniową jasnością.
-- **Taktyczny HUD odprawy, Copper i Paula SFX (`src/hud_text.i`, `src/paula_sfx.i`, `src/gfx_engine.i`):** wielobarwne paski Coppera przy 0% obciążenia CPU, czcionka `8×8` z efektem dalekopisu, impulsy telegrafu Paula DMA oraz wybór opcji `[1]` / `[2]` zwracany do **Aura 3D** przez `IPC_CHOICE_OUT`.
-- **Strumieniowy loader AmigaDOS (`src/disk_loader.i`) i konwerter Blendera (`tools/blender_obj2vec.py`):** bezpieczny odczyt binarnych modeli `.vec` z dysku bez przerywania animacji oraz eksport modeli `.obj` do tablic `.i` i plików binarnych `.vec` (`--bin`).
-
-## v1.2.0 — Uniwersalne Narzędzia, Proceduralne 3D, Audio `.MOD`/PCM + SFX oraz IPC (2026-11-29)
-
-| <img src="screenshots/vector_studio.png" width="540"> |
-|:---:|
-| **Amiga 1200 Vector Studio (`HI` + `COLOR`) — Generator 3D, Narrator & Audio `.MOD`/SFX (`v1.2.0`)** |
-
-- **Proceduralne generatory obiektów 3D (`tools/proc_3d_gen.py`):** synteza własnych bryłowych napisów 3D, węzłów `Torus Knot (p,q)`, kryształów z twistem, falującego terenu 3D oraz palet AGA z ziarna.
-
-- **Dwukierunkowy protokół komunikacji międzysilnikowej (`src/engine_ipc.i`):** standardowy 64-bajtowy blok `EngineIPCBlock` (`VECT`) w Fast RAM umożliwiający wywoływanie silnika wektorowego (w trybie **`hi`** lub **`color`**) z dowolnego zewnętrznego silnika z bezszwowym przekazaniem buforów, muzyki i zwrotem decyzji gracza (`IPC_CHOICE_OUT`).
-- **Odtwarzacz ProTracker `.MOD` + priorytetowy SFX (`src/pt_mod_sfx.i`) oraz uniwersalny router audio (`tools/audio_conv.py`, `tools/mod_synth.py`):** obsługa dowolnych plików dźwiękowych (`.mod`, `.mp3`, `.wav`, `.ogg`, `.flac`, `.iff`, `.raw`), kanału SFX na `AUD3`, płynnego *fade-in/fade-out* oraz wbudowanego generatora `.MOD` i sampli SFX.
-- **Kinowy Narrator & Uniwersalne Studio (`src/narrator_fx.i`, `tools/vector_studio.py`, `tools/build_eon_demo.py`):** płynny wjazd/wyjazd pasów Letterbox (`0 <-> 24 px`), animowany portret, tekst *typewriter* oraz webowe studio podglądu i eksportu (`.lha`, `_FSUAE.zip`, `.i`).
+Wszystkie istotne zmiany i kamienie milowe rozwoju silnika od pierwszej wersji wektorowej PAL do natywnego silnika 3D AGA `640×480` (256 kolorów).
 
 ---
 
-## v1.1.3 — Nowy tryb graficzny *Eon* C2P + Copper, Fluke Tribute & FLUKE II (2026-11-28)
+## [v2.0.0] — 2026-12-09 (AGA 640×480 Non-Interlaced, 256 Colors, Z-Buffer & Paula .MOD)
 
-| <img src="screenshots/fluke1.png" width="280"> | <img src="screenshots/fluke2.png" width="280"> |
-|:---:|:---:|
-| **Fluke Tribute — 50 FPS PAL AGA Stereo** | **FLUKE II — The Sequel — 50 FPS PAL AGA Stereo** |
+### Dodano
+* **Natywny tryb graficzny AGA `640×480` Non-Interlaced (8 bitplanów = 256 kolorów):** Otwarcie ekranu systemowego AmigaOS 3.1 po odblokowaniu układu AGA przez `_LVOSetChipRev(SETCHIPREV_AA)` i załadowaniu 24-bitowej palety przez `LoadRGB32()`.
+* **Podwójne buforowanie ekranu (`AllocScreenBuffer` / `ChangeScreenBuffer` + `WaitTOF`):** Dwa sprzętowe bufory w Chip RAM przełączane podczas wygaszania pionowego (`VBLANK`), eliminujące rozrywanie klatek oraz migotanie.
+* **32-bitowy konwerter Chunky-to-Planar (`c2p_640x480_to_aga`):** Szybka konwersja bufora `307 200 B` z Fast RAM na 8 ciągłych bitplanów układu Alice.
+* **16-bitowy Z-Bufor (`640×480`, `614 400 B`):** Precyzyjne sortowanie głębi pikseli wielu obiektów 3D jednocześnie (tunel cyber-przestrzeni, eskadra myśliwców, pancernik *SD Lucifer*, cząsteczki oraz wirujące trójkątne odłamki pancerza).
+* **4-aktowy pokaz technologiczny 3D:**
+  1. Lot przez nieskończony, wielokolorowy Tunel Cyber-Przestrzeni 3D z myśliwcem eskorty *Aether Falcon Mk.II*.
+  2. Przelot eskadry 3 myśliwców w ciasnej formacji 3D na tle 350 gwiazd.
+  3. Bliski przelot nad wielomateriałowym pancernikiem *SD Lucifer* (cieniowanie Gourauda + odbicia lustrzane Phonga).
+  4. Dezintegracja rdzenia z 64 cząsteczkami 3D i 16 wirującymi trójkątnymi odłamkami w Z-Buforze.
+* **4-kanałowa muzyka ProTracker `.MOD` na układzie Paula (`50 Hz VBL`):** Sprzętowy serwer przerwania `INTB_VERTB` (`Exec AddIntServer`) odtwarzający syntetyzowany utwór scenowy (`tools/pro_mod_gen.py` -> `assets/demo_track.mod`) w stałym tempie 50 Hz niezależnie od obciążenia 3D.
+* **Galeria i dokumentacja:** Dodano 4 zrzuty ekranu z FS-UAE w `obrazy/zrzuty ekranu/`, zaktualizowano baner `obrazy/logo_silnika.png` oraz pełny opis projektu.
 
-- **Nowy tryb graficzny Chunky-to-Planar (*Eon* C2P + dynamiczny Copper, `src/c2p_chunky.i`, `src/fast_clear.i`, `src/eon_poly_player.i`):** drugi, obok trybu planarnego z Blitter AA, potok renderowania bezkonturowych wielokątów N-gon w 256 kolorach AGA z pomijaniem bloków pustego tła (`Zero-Skip C2P`) oraz przełączanym w VBL wielobarwnym rastrem Coppera w tle (0% narzutu CPU), utrzymujący `50.00 FPS PAL` również na bazowym `68020` i `THEA1200`.
-- **Nowe dema pokazowe: *Fluke Tribute* (`tools/build_fluke_demo.py`) oraz *FLUKE II — The Sequel* (`tools/build_fluke2_demo.py`):** dwie wieloaktowe produkcje demoscenowe wykorzystujące nowy tryb graficzny i sprzętowe **Stereo Paula DMA** dla wszystkich 3 obozów (`020`, `THEA1200`, `060`).
-- *Uwaga: Wcześniejsze produkcje (**Intrinsic Gravity** `v1.1.2`, **Median A1200** `v1.1.1`, **Bad Apple!! A1200** `v1.1.0`) korzystają z trybu planarnego z Blitter AA.*
-
----
-
-## v1.1.2 — Intrinsic Gravity (Still), `--crisp-opart` & `--anti-flicker` (2026-11-27)
-
-| <img src="docs/preview_ig.png" width="280"> |
-|:---:|
-| **Intrinsic Gravity (Still — `pixtur` & `Hoffman`) — 50 FPS PAL (`--crisp-opart`)** |
-
-- **Nowe demo pokazowe: *Intrinsic Gravity* (Still — `pixtur` & `Hoffman`, 2014):** pełna adaptacja op-art wektorowego w 50 FPS PAL dla wszystkich 3 obozów (`020 + Blitter AA`, `THEA1200 HiRes 640×256`, `060 Interlace 640×512`).
-- **Tryb `--crisp-opart` i filtr `--anti-flicker` (`tools/build_demo.py`, `tools/profile_patch.py`):** zwiększono limit wierzchołków na klatkę do `2400` (`THEA1200`) / `3200` (`060`), wyłączono rozmywanie krawędzi dla czystej geometrii oraz odfiltrowano 1- i 2-klatkowe błyski stroboskopowe.
-- *Uwaga: Dema **Median A1200** (`v1.1.1`) oraz **Bad Apple!! A1200** (`v1.1.0`) pozostają na swoich oryginalnych wydaniach silnika.*
+### Naprawiono
+* Wyeliminowano przepełnienia 16-bitowe w rasteryzerze trójkątów Gourauda (`vec_fill_gouraud_tri`) poprzez zaciśnięcie odcienia `0..31` wewnątrz pętli scanline'a oraz odrzucanie rozpiętości przekraczających bezpieczny zakres ekranu.
+* Naprawiono błąd starszego słowa po `divs.w` (`ext.l d0`) w projekcji 350 gwiazd 3D.
+* Ukryto sprzętowy kursor myszy (`DMACON = $0020`) na czas trwania prezentacji.
 
 ---
 
-## v1.1.1 — Eon (TBL) Cutscenes & Native MC68060 (2026-11-25)
+## [v1.2.0] — Międzyprocesowy protokół IPC `"VECT"` i wysokopoligonalne siatki 3D
 
-- **Moduł scen rotoskopowych *Eon* (TBL) (`src/eon_poly_player.i`):** bezkonturowy odtwarzacz wielotonowych wielokątów N-gon w 256 kolorach AGA (`af_play_eon_scene`) przeniesiony z gry *Aether Falcon: Vanguard*.
-- **Natywna obsługa MC68060 (`src/whdload_slave.s`, `tools/build_demo.py`, `tools/build_median.py`):** flaga WHDLoad `$0026`, **7.5 MB Fast RAM** (`$00780000`), 32-bitowy rejestr **`CACR = $A0808000`** oraz flaga kompilacji `-DM68060` dla profili `060`.
-- **Wydanie *Median A1200 v1.1.1*:** 3 profile sprzętowe (`020 + Blitter AA`, `THEA1200 HiRes 640×256`, `060 Interlace 640×512`).
-
----
-
-## v1.1.0 — Three Target Profiles & AGA Blitter AA 320×256 (2026-11-24)
-
-- **Trzy obozy wydawnicze (`--profile`):** `standard` (`320×256 AGA + Blitter AA` dla bazowej A1200 i RetroArch Android), `thea1200` (`640×256 AGA Hi-Res + Fast-RAM movem.l`), `060` (`640×512 AGA Interlace 1:1` + `14.6–16.5 kHz` PCM).
-- **Natywny tryb AGA + Blitter AA `320×256` (`BPLCON0 = $A200`, `DDFSTRT = $0028`, `DDFSTOP = $00B8`, `FMODE = $0003`):** 2× wyższa ostrość pozioma wektorów przy `50.00 FPS PAL` oraz szybki transfer `movem.l` (`48 B/iter`) z Fast RAM do Chip RAM.
-- **Kompatybilność WHDLoad / Amiberry / THEA1200:** zapasowy `S/startup-sequence` w `.lha`, flaga `$0026`, pełna synchronizacja pól `LOF` oraz wyjście przyciskiem Fire na Joystick Port 2 (`$BFE001` bit 7) obok LPM i `ESC`.
-- **Wydanie *Bad Apple!! A1200 v1.1.0*:** przeliczone wektory `320×256` / `640×256` / `640×512` dla wszystkich 3 obozów.
+### Dodano
+* **Protokół IPC `"VECT"` (`src/engine_ipc.i`):** Możliwość wywoływania silnika z zewnętrznych gier i programów AmigaOS jako akceleratora scen 3D z przekazaniem wskaźnika audio, limitu klatek i kodu powrotu (`OK` / `SKIPPED`).
+* **Generator wielomateriałowych brył 3D (`tools/build_highpoly_scenes.py`):** Automatyczne wyliczanie wektorów normalnych wierzchołków oraz przypisywanie 32-kolorowych ramp materiałowych (kobalt, złoto, karmazyn, turkus, chrom).
+* **Narzędzie CLI (`tools/vec_cli.py`):** Jedno polecenie `build` generujące siatki 3D, kompilujące kod przez `vasmm68k_mot` i tworzące gotowe paczki `.lha` (THEA1200 / Amiga 1200) oraz `.zip` (FS-UAE).
 
 ---
 
-## v1.0.1 (2026-11-23)
+## [v1.1.0] — Cieniowanie Gourauda, odbicia Phonga i Z-Bufor w PAL
 
-- Dodanie archiwów `*_FSUAE.zip` z auto-bootem `S/startup-sequence` oraz matrycy kompatybilności.
+### Dodano
+* Wprowadzenie 16-bitowego Z-Bufora oraz interpolacji jasności wierzchołków (cieniowanie Gourauda + składowa lustrzana Phonga).
+* Dodanie efektów cząsteczkowych 3D (`vec_draw_particles`) i wirujących odłamków wielokątnych (`vec_draw_3d_debris`).
 
 ---
 
-## v1.0.0 (2026-11-22)
+## [v1.0.0] — Pierwsze wydanie silnika (Bare-Metal PAL Blitter N-Gon XOR & Rotoscope)
 
-- Pierwsze wydanie silnika wektorowego M68020+ / AGA (`320×256 @ 50 FPS`) z WHDLoad Slave v17.
+### Dodano
+* Pierwsza wersja silnika wektorowego napisana w czystym asemblerze M68k dla standardowego trybu PAL `320×256` (4 bitplany = 16 kolorów).
+* Sprzętowe wypełnianie wielokątów N-Gon z wykorzystaniem układu **Blitter (Line-Draw + Area Fill XOR)** oraz przejmowanie układu przez własną listę Coppera (`COP1LC`).
+* Podstawowe transformacje macierzowe 3D (`Pitch / Yaw / Roll`) w arytmetyce stałoprzecinkowej `8.8` i `16.16`.

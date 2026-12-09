@@ -1,109 +1,79 @@
-<p align="center">
-  <img src="obrazy/logo_silnika.png" alt="Amiga 1200 Vector Engine 3D Logo" width="640">
-</p>
+[**Polski**](README.md) | [English](README_EN.md) | [Historia Zmian (PL)](CHANGELOG.md) | [Changelog (EN)](CHANGELOG_EN.md)
 
-# Amiga 1200 / THEA1200 Unified 3D Vector Engine (`v2.0.0`)
+![Logo](docs/engine_logo_v4.png)
 
-**Natywny, wieloobiektowy silnik wektorowy 3D czasu rzeczywistego napisany w czystym asemblerze Motorola 68020/68040 dla układu graficznego AGA (`640×480` Non-Interlaced, 8 bitplanów = 256 kolorów, 16-bitowy Z-Bufor) z 4-kanałową muzyką ProTracker `.MOD` na układzie Paula (`50 Hz VBL`).**
+# Amiga 1200 / THEA1200 Unified Vector Engine v2.0.0
 
----
+**Bare-metalowy, jednopotokowy silnik wektorowy 3D AGA (Gouraud + Phong + 16-bit Z-Buffer + 3D Particles, `320×256` @ 50 FPS & `640×256` Hi-Res)** (*malek69 & Gemini AI, 2026*)
 
-## Zrzuty ekranu (`obrazy/zrzuty ekranu/`)
+## Pobieranie Silnika `v2.0.0` (Standalone Showcase & IPC `"VECT"`)
 
-| 1. Przelot przez Tunel Cyber-Przestrzeni 3D | 2. Eskadra 3 myśliwców *Aether Falcon Mk.II* |
+- **Auto-boot `.ZIP` (`FS-UAE` / `THEA1200` / `Amiberry`):** `build/VectorEngine3D_AGA_v2.0.0_FSUAE.zip` (domyślnie `320×256` @ 50 FPS; argument CLI `VectorEngine3D HIRES` lub flaga IPC bit 2 aktywuje natywne `640×256` AGA Hi-Res)
+- **Archiwum `.LHA` (`RetroArch PUAE` / Real A1200):** `build/VectorEngine3D_AGA_v2.0.0.lha`
+
+## Archiwalne Dema Pokazowe (Zamrożone Wydania v1.1.0 – v1.1.3)
+
+> Poniższe produkcje zostały wydane na wcześniejszych generacjach silnika i pozostają dostępne jako zamknięte wydania do pobrania w oryginalnej formie. Sam silnik ewoluował do architektury **v2.0.0 (Gouraud + Phong + High-Poly 3D + Cząsteczki 3D)**.
+
+| Median A1200 v1.1.1 | Bad Apple!! A1200 v1.1.0 | Intrinsic Gravity (Still) v1.1.2 |
+| :---: | :---: | :---: |
+| ![Median](docs/preview_median.png) | ![Bad Apple](docs/preview.png) | ![Intrinsic Gravity](docs/preview_ig.png) |
+| **1. Standard `020` (`320x256` + Blitter AA):**<br>[.LHA](https://github.com/malek69/amiga1200-vector-engine/releases/download/v1.1.2/MedianA1200_AGA_THEA1200.lha) · [.ZIP](https://github.com/malek69/amiga1200-vector-engine/releases/download/v1.1.2/MedianA1200_AGA_THEA1200_FSUAE.zip)<br>**2. THEA1200 (`640x256` AGA Hi-Res):**<br>[.LHA](https://github.com/malek69/amiga1200-vector-engine/releases/download/v1.1.2/MedianA1200_AGA_HiRes640.lha) · [.ZIP](https://github.com/malek69/amiga1200-vector-engine/releases/download/v1.1.2/MedianA1200_AGA_HiRes640_FSUAE.zip)<br>**3. Turbo `MC68060` (`640x512` Interlace):**<br>[.LHA](https://github.com/malek69/amiga1200-vector-engine/releases/download/v1.1.2/MedianA1200_AGA_060_HiRes512.lha) · [.ZIP](https://github.com/malek69/amiga1200-vector-engine/releases/download/v1.1.2/MedianA1200_AGA_060_HiRes512_FSUAE.zip) | **1. Standard `020` (`320x256` + Blitter AA):**<br>[.LHA](https://github.com/malek69/amiga1200-vector-engine/releases/download/v1.1.2/BadappleA1200_AGA_THEA1200.lha) · [.ZIP](https://github.com/malek69/amiga1200-vector-engine/releases/download/v1.1.2/BadappleA1200_AGA_THEA1200_FSUAE.zip)<br>**2. THEA1200 (`640x256` AGA Hi-Res):**<br>[.LHA](https://github.com/malek69/amiga1200-vector-engine/releases/download/v1.1.2/BadappleA1200_AGA_HiRes640.lha) · [.ZIP](https://github.com/malek69/amiga1200-vector-engine/releases/download/v1.1.2/BadappleA1200_AGA_HiRes640_FSUAE.zip)<br>**3. Turbo `MC68060` (`640x512` Interlace):**<br>[.LHA](https://github.com/malek69/amiga1200-vector-engine/releases/download/v1.1.2/BadappleA1200_AGA_060_HiRes512.lha) · [.ZIP](https://github.com/malek69/amiga1200-vector-engine/releases/download/v1.1.2/BadappleA1200_AGA_060_HiRes512_FSUAE.zip) | **3. Intrinsic Gravity (Still — `pixtur` & `Hoffman`)**:<br>• **020 + Blitter AA (`320×256`)**: [.LHA](https://github.com_THEA1200.lha) · [.ZIP](https://github.com_THEA1200_FSUAE.zip)<br>• **THEA1200 HiRes (`640×256`)**: [.LHA](https://github.com_HiRes640.lha) · [.ZIP](https://github.com_HiRes640_FSUAE.zip)<br>• **060 Interlace (`640×512`)**: [.LHA](https://github.com_060_HiRes512.lha) · [.ZIP](https://github.com_060_HiRes512_FSUAE.zip) |
+
+
+| Fluke Tribute v1.1.3 | FLUKE II — The Sequel v1.1.3 |
 | :---: | :---: |
-| ![Tunel 3D](obrazy/zrzuty%20ekranu/01_tunel_3d.png) | ![Eskadra 3D](obrazy/zrzuty%20ekranu/02_eskadra_3d.png) |
-| **3. Pancernik *SD Lucifer* (Gouraud + Phong)** | **4. Eksplozja 3D i odłamki w 16-bitowym Z-Buforze** |
-| ![Pancernik SD Lucifer](obrazy/zrzuty%20ekranu/03_pancernik_lucifer.png) | ![Eksplozja 3D](obrazy/zrzuty%20ekranu/04_eksplozja_zbuffer.png) |
+| ![Fluke Tribute](screenshots/fluke1.png) | ![FLUKE II](screenshots/fluke2.png) |
+| **1. Standard `020` (`320x256` AGA Stereo):**<br>[.LHA](https://github.com/malek69/amiga1200-vector-engine/releases/download/v1.1.3/FlukeA1200_AGA_020.lha) · [.ZIP](https://github.com/malek69/amiga1200-vector-engine/releases/download/v1.1.3/FlukeA1200_AGA_020_FSUAE.zip)<br>**2. THEA1200 (`320x256` AGA Stereo):**<br>[.LHA](https://github.com/malek69/amiga1200-vector-engine/releases/download/v1.1.3/FlukeA1200_AGA_THEA1200.lha) · [.ZIP](https://github.com/malek69/amiga1200-vector-engine/releases/download/v1.1.3/FlukeA1200_AGA_THEA1200_FSUAE.zip)<br>**3. Turbo `MC68060` (`320x256` AGA Stereo):**<br>[.LHA](https://github.com/malek69/amiga1200-vector-engine/releases/download/v1.1.3/FlukeA1200_AGA_060.lha) · [.ZIP](https://github.com/malek69/amiga1200-vector-engine/releases/download/v1.1.3/FlukeA1200_AGA_060_FSUAE.zip) | **1. Standard `020` (`320x256` AGA Stereo):**<br>[.LHA](https://github.com/malek69/amiga1200-vector-engine/releases/download/v1.1.3/Fluke2_AGA_020.lha) · [.ZIP](https://github.com/malek69/amiga1200-vector-engine/releases/download/v1.1.3/Fluke2_AGA_020_FSUAE.zip)<br>**2. THEA1200 (`320x256` AGA Stereo):**<br>[.LHA](https://github.com/malek69/amiga1200-vector-engine/releases/download/v1.1.3/Fluke2_AGA_THEA1200.lha) · [.ZIP](https://github.com/malek69/amiga1200-vector-engine/releases/download/v1.1.3/Fluke2_AGA_THEA1200_FSUAE.zip)<br>**3. Turbo `MC68060` (`320x256` AGA Stereo):**<br>[.LHA](https://github.com/malek69/amiga1200-vector-engine/releases/download/v1.1.3/Fluke2_AGA_060.lha) · [.ZIP](https://github.com/malek69/amiga1200-vector-engine/releases/download/v1.1.3/Fluke2_AGA_060_FSUAE.zip) |
 
----
-
-## Dema i produkcje napędzane silnikiem (do pobrania)
-
-Silnik **`amiga1200-vector-engine`** powstał z myślą o produkcjach demoscenowych i grach 3D na **Amigę 1200 (AGA)** oraz **THEA1200** — napędza m.in. poniższe projekty i dema wektorowo-rotoskopowe:
-
-| Produkcja / Demo | Opis i wykorzystanie silnika | Pobieranie i repozytorium |
-| :--- | :--- | :--- |
-| **Vector Engine 3D Showcase (`v2.0.0`)** *(obecne)* | Pokaz technologiczny `640×480` Non-Interlaced AGA (256 kolorów), 16-bitowy Z-Bufor, Tunel 3D, Eskadra 3D i muzyka Paula `.MOD` (`50 Hz VBL`) | [Pobierz `.LHA` (THEA1200 / A1200)](https://github.com) · [Pobierz `.ZIP` (FS-UAE)](https://github.com) |
-| **Bad Apple!! AGA** | Rotoskopowa animacja wektorowa N-Gon w 50 FPS PAL na układzie Blitter + wielokanałowa muzyka `.MOD` (zbudowana na potoku wektorowo-rotoskopowym `v1.0–v1.1`) | [Archiwum wydania `v1.1.0` (`releases/v1.1.0/`)](https://github.com) · [Wszystkie wydania](https://github.com) |
-| **Median** | Demoscenowa produkcja wektorowa 3D (wielokąty N-Gon XOR/Blitter, synchronizacja z muzyką Paula `.MOD`) | [Archiwum wydania `v1.1.0` (`releases/v1.1.0/`)](https://github.com) · [Wszystkie wydania](https://github.com) |
-| **Gravity** | Demo fizyczno-wektorowe 3D (transformacje macierzowe M68k, odbicia i dynamika brył w czasie rzeczywistym) | [Archiwum wydania `v1.1.0` (`releases/v1.1.0/`)](https://github.com) · [Wszystkie wydania](https://github.com) |
-| **Aether Falcon: Vanguard (`v0.4.1`)** | Kosmiczny symulator akcji 3D w asemblerze MC68040 (wykorzystuje silnik wektorowy poprzez protokół IPC `"VECT"` do 3-aktowych przerywników filmowych 3D) | [Repozytorium GitHub](https://github.com/malek69/aether-falcon-vanguard) · [Releases](https://github.com) |
-| **Astral Frontier AGA (`v1.0.0`)** | Kosmiczny symulator bojowy 3D na Amigę 1200 AGA / THEA1200 z wykorzystaniem potoku 3D M68k | [Repozytorium GitHub](https://github.com/malek69/astral-frontier-aga) · [Releases](https://github.com) |
-| **AURA-3D AGA Engine (`v1.16.1`)** | Bliźniaczy silnik terenu wokselowego 3D, map wysokości i cieniowanych siatek Gourauda z mostem IPC do `amiga1200-vector-engine` | [Repozytorium GitHub](https://github.com/malek69/aura3d-aga-engine) · [Releases](https://github.com) |
-
-### Archiwum starszych wersji silnika (`v1.0.0` – `v1.2.0`)
-* **Wydanie `v1.1.0` (PAL 320×256 Blitter N-Gon XOR & Rotoscope Engine):** gotowe paczki `.LHA` i `_FSUAE.zip` zachowane w katalogu [`releases/v1.1.0/`](releases/v1.1.0) oraz w zakładce [GitHub Releases](https://github.com).
-* **Wydanie `v1.2.0` (IPC `"VECT"` + High-Poly Gouraud):** pełna historia zmian w [`CHANGELOG.md`](CHANGELOG.md).
-
----
-
-## Ewolucja projektu (`v1.0.0` → `v2.0.0`)
-
-Silnik rozwinął się z klasycznego rasteryzera PAL opartego na układzie Blitter w pełnoprawny potok 3D wysokiej rozdzielczości dla chipsetu AGA (szczegóły w pliku [`CHANGELOG.md`](CHANGELOG.md)):
-
-| Wersja | Tryb graficzny i kolory | Technologia renderowania 3D | Dźwięk i system |
+## Trzy Obozy Wydawnicze (3 Target Profiles)
+| Profil (`--profile`) | Platforma docelowa | Rozdzielczosc i potok | Audio i detale |
 | :--- | :--- | :--- | :--- |
-| **`v1.0.0`** | PAL `320×256`, 4 bitplany (16 kolorów) | Wypełnianie wielokątów N-Gon przez **Blitter (Line + Area XOR)**, własny Copper | Bare-metal takeover, 16-bitowe macierze rotacji |
-| **`v1.1.0`** | PAL `320×256` / `640×256` AGA | **16-bitowy Z-Bufor**, cieniowanie **Gourauda + Phong**, cząsteczki i odłamki 3D | Obsługa wielu materiałów (32-stopniowe rampy) |
-| **`v1.2.0`** | AGA Hi-Res + narzędzia CLI | Wielomateriałowe siatki 3D (`build_highpoly_scenes.py`) + **protokół IPC `"VECT"`** | Eksport paczek `.lha` (THEA1200) i `.zip` (FS-UAE) |
-| **`v2.0.0`** *(obecna)* | **`640×480` Non-Interlaced AGA, 8 bitplanów (256 kolorów)** | **Podwójne buforowanie (`AllocScreenBuffer` / `ChangeScreenBuffer`)**, szybki **32-bitowy C2P**, 4-aktowy pokaz 3D z tunelem i eskadrą | **4-kanałowy odtwarzacz Paula `.MOD` w przerwaniu `50 Hz VBL` (`INTB_VERTB`)** |
+| **`standard`** | Bazowa **Amiga 1200 (`68020`)**, **RetroArch (Android)** | `320x256` AGA + 8-odcieniowy **Blitter AA** @ `50 FPS` | `8–16.5 kHz` PCM, do `550` wierzcholkow |
+| **`thea1200`** | Konsola **THEA1200**, **Amiberry (PC)**, **FS-UAE** | Natywne **`640x256` AGA Hi-Res** + Fast-RAM `movem.l` @ `50 FPS` | `12.1–16.5 kHz` PCM, do `650` wierzcholkow |
+| **`060`** | Karty turbo **`MC68060` (50+ MHz, Z3 Fast RAM)** | **`640x512` AGA Hi-Res Interlace** (`1:1`, 0 schodkow) | `16.5 kHz` PCM, do `1200` wierzcholkow |
+
+## Warianty Paczek i Kompatybilność
+- **`.lha` (`*_AGA_THEA1200.lha` — RetroArch PUAE / THEA1200 / Real A1200):** spakowane z naglowkami Amiga LHA Level 1 oraz 78-bajtowymi ikonami WHDLoad `WBPROJECT`. Przetestowane przez **Load Content** w **RetroArch (`PUAE`)** oraz **THEA1200 (`Amiberry`)**.
+- **`.zip` (`*_AGA_THEA1200_FSUAE.zip` — FS-UAE Launcher / WinUAE):** archiwum WHDLoad ZIP obslugiwane natywnie bez zewnetrznych wtyczek `python-lhafile`. Auto-boot jednym kliknieciem przez `S/startup-sequence` — zamontuj `.zip` jako dysk twardy (`DH0`) na profilu A1200 (8 MB Fast RAM) i kliknij **Start**.
 
 ---
 
-## Najważniejsze cechy obecnej wersji (`v2.0.0`)
+## Wymagania i Sterowanie
+- **Sprzęt:** Amiga 1200 (68EC020+ 14 MHz, AGA, **2 MB Chip RAM + 8 MB Fast RAM**), **THEA1200**, FS-UAE lub WinUAE (WHDLoad Slave v17 bez Kickstart ROM).
+- **Wyjście:** `LMB`, **Fire (Joystick Port 2 / THEA1200)** lub `ESC`.
 
-### 1. Tryb graficzny AGA (`640×480` Non-Interlaced, 256 kolorów)
-* **Rozdzielczość i głębia barw:** Natywny ekran AmigaOS 3.1 **`640×480` bez przeplotu (`Non-Interlaced`)** w pełnym trybie **8 bitplanów (`256` kolorów z 24-bitowej palety AGA `16,7 mln` barw)** ładowanej przez `LoadRGB32()` po odblokowaniu układu AGA (`_LVOSetChipRev(SETCHIPREV_AA)`).
-* **Podwójne buforowanie ekranu (`AllocScreenBuffer` / `ChangeScreenBuffer` + `WaitTOF`):** Dwa sprzętowe bufory obrazu w pamięci Chip RAM przełączane podczas wygaszania pionowego (`VBLANK`), gwarantujące 100% stabilny obraz bez rozrywania klatek i migotania.
-* **32-bitowy konwerter Chunky-to-Planar (`C2P`):** Rozdzielenie bufora bajtowego (`307 200 B` w Fast RAM) na 8 ciągłych bitplanów układu Alice.
+## Możliwości zunifikowanego silnika (`v2.0.0` — `src/vector_engine_unified.i`)
+- **Cieniowanie Gourauda 16.16 + Spekularny Błysk Phonga (`VEC_MODE_GOURAUD_3D`):** gładka interpolacja jasności na każdym pikselu w 32-stopniowych rampach palety AGA (256 kolorów) z 16-bitowym Z-buforem (`src/vector_engine_unified.i`).
+- **Wysokopoligonowe Siatki 3D z Normalnymi Wierzchołków (`tools/build_highpoly_scenes.py`):** generator wielosegmentowych brył 3D z uśrednionymi normalnymi wierzchołków (`src/hp_meshes.i`).
+- **System 64 Cząsteczek 3D, Wiązki Plazmowe i Mgławica Paralaksy:** dynamiczne eksplozje cząsteczkowe w przestrzeni 3D, wolumetryczne wiązki energetyczne oraz wielowarstwowe tło kosmiczne.
+- **Zunifikowany Rasteryzer 2D N-gon i Potok Hi-Res Planarny:** obsługa wielokątów N-gon (3..16 wierzchołków, styl *Another World / Eon*), wycinania otworów (*cutouts*) oraz natywnego potoku `640×256` AGA Hi-Res + Blitter AA.
+- **Protokół Między-Silnikowy IPC `"VECT"` (`src/engine_ipc.i`):** bezpośrednia integracja z grami AGA (m.in. *Aether Falcon: Vanguard*) w 50 FPS bez przerywania muzyki `.MOD`.
 
-### 2. Silnik wektorowy 3D (`MC68020 / MC68040`)
-* **16-bitowy Z-Bufor (`640×480`, `614 400 B` w Fast RAM):** Precyzyjne sortowanie głębi pikseli wielu obiektów 3D jednocześnie (tunel cyber-przestrzeni, eskadra 3 statków, pancernik, 64 cząsteczki oraz 16 wirujących trójkątnych odłamków pancerza).
-* **Cieniowanie Gourauda + odbicia lustrzane Phonga (`Gouraud + Phong`):** Interpolacja jasności wierzchołków w obrębie 32-stopniowych ramp barwnych dla wielomateriałowych kadłubów (kobalt, złoto, karmazyn, turkus, chrom).
-* **4-aktowa choreografia pokazu technologicznego:**
-  1. **Akt 1 — Tunel Cyber-Przestrzeni 3D:** Nieprzerwany lot przez nieskończony, wielokolorowy tunel 3D razem z myśliwcem eskorty *Aether Falcon Mk.II*.
-  2. **Akt 2 — Formacja bojowa 3D:** Przelot klucza 3 myśliwców *Aether Falcon Mk.II* w ciasnej formacji na tle 350 gwiazd 3D.
-  3. **Akt 3 — Pancernik *SD Lucifer*:** Bliski przelot kamery nad wielomateriałowym krążownikiem z dynamicznym cieniowaniem Gourauda.
-  4. **Akt 4 — Eksplozja w Z-Buforze:** 64 cząsteczki 3D oraz 16 wirujących trójkątnych odłamków pancerza sortowanych sprzętowo z kadłubem.
+## Architektura i Moduły Silnika `v2.0.0` (`src/`)
 
-### 3. Dźwięk i muzyka `.MOD` (Paula DMA, `50 Hz VBL`)
-* **Sprzętowy serwer przerwania `INTB_VERTB` (`50,00 Hz`):** Odtwarzacz ProTracker `.MOD` (`src/pt_mod_sfx.i`) pracuje w przerwaniu pionowym `Exec AddIntServer`, zachowując idealnie równe tempo niezależnie od obciążenia sceny 3D i trybu turbo CPU/JIT.
-* **4-kanałowa ścieżka dźwiękowa (`assets/demo_track.mod`):** Głęboki bas syntezatorowy, ciepły pad akordowy, melodia prowadząca oraz perkusja (stopa 808 + filtrowany werbel) na 4 kanałach układu Paula.
-
-### 4. Obsługa sprzętu Amiga 1200, THEA1200 i FS-UAE
-* **Kompatybilność:** Prawdziwa **Amiga 1200 (AGA + Fast RAM / karta turbo 68020–68060)**, **THEA1200 / THEA500 Mini (HDMI 720p/1080p, Kickstart 3.1 rev 40.68, CPU Turbo JIT, Z3 Fast RAM)** oraz emulator **FS-UAE**.
-* **Sterowanie:** Naciśnięcie **`ESC`** lub **lewego przycisku myszy / przycisku Fire na joysticku** czysto zamyka ekran, zwalnia bufory i przywraca system AmigaOS.
-
----
-
-## Struktura projektu
-
-* `src/main.s` — pętla główna dema 3D, reżyseria 4 aktów, konfiguracja palety i podpięcie modułów.
-* `src/gfx_engine.i` — otwieranie ekranu AGA `640×480` (256 kolorów), podwójne buforowanie `ScreenBuffer` oraz serwer przerwania audio `50 Hz VBL`.
-* `src/c2p_chunky.i` — 32-bitowy konwerter `Chunky-to-Planar` dla 8 bitplanów AGA.
-* `src/vector_engine_unified.i` — transformacje macierzowe 3D, rzutowanie perspektywiczne, cieniowanie Gourauda + Phong, 16-bitowy Z-Bufor, gwiazdy 3D i cząsteczki.
-* `src/pt_mod_sfx.i` — odtwarzacz modułów 4-kanałowych ProTracker `.MOD` na układzie Paula.
-* `src/engine_ipc.i` — międzyprocesowy protokół komunikacyjny `"VECT"` dla zewnętrznych produkcji.
-* `tools/build_highpoly_scenes.py` — generator wielomateriałowych siatek 3D (tunel, *Aether Falcon Mk.II*, *SD Lucifer*, *Coriolis*).
-* `tools/pro_mod_gen.py` — syntezator 4-kanałowej ścieżki dźwiękowej `assets/demo_track.mod`.
-* `tools/vec_cli.py` — skrypt budujący plik wykonywalny (`vasmm68k_mot`) oraz archiwa `.lha` i `.zip`.
-* `docs/ARCHITECTURE.md` i `CHANGELOG.md` — szczegółowa dokumentacja techniczna oraz pełna historia zmian od `v1.0.0`.
+| Moduł | Rola w silniku | Mechanizmy sprzętowe i algorytmy |
+| :--- | :--- | :--- |
+| **`main.s`** | Główna pętla 50 Hz PAL & CLI | Synchronizacja VBL (`swap_ready`), obsługa parametru CLI `HIRES` (`320×256` @ 50 FPS vs `640×256` Hi-Res), czyszczenie Z-Bufora i obsługa IPC `"VECT"` |
+| **`vector_engine_unified.i`** | Zunifikowany rdzeń 3D AGA | Cieniowanie Gourauda `16.16` + spekularny błysk Phonga, 16-bitowy Z-Buffer (`zbuf_3d`), obcinanie *Z-near*, obrót 3 osi Euler XYZ, kamera 3D, system 64 cząsteczek 3D, wirujące odłamki pancerza oraz odtwarzacz osi czasu przerywników (`vec_play_cutscene`) |
+| **`hp_meshes.i`** | Wysokopoligonowe bryły 3D | Wielosegmentowe modele 3D z uśrednionymi normalnymi wierzchołków (*Coriolis*, *SD Lucifer*, *Aether Falcon Mk.II*) |
+| **`gfx_engine.i`** | Sprzęt AGA, Copper & Fade | Przejęcie układu (`sys_takeover`), dynamiczny przełącznik `set_aga_hires_mode` (`320×256` / `640×256` Hi-Res, `FMODE = $0003`), podwójne buforowanie w VBL, płynny *Fade-In / Fade-Out* 256-kolorowej palety 24-bit (`vec_set_fade_level`) |
+| **`c2p_chunky.i`** | Superskalarny C2P AGA | Błyskawiczna konwersja Chunky-to-Planar w 256 kolorach (`c2p_160x128_to_aga` dla `320×256` oraz `c2p_640x256_to_aga` dla `640×256` Hi-Res) |
+| **`fast_clear.i`** | Czyszczenie Fast RAM | Rozwinięte czyszczenie bufora klatki (`move.l` burst) przed rasteryzacją |
+| **`engine_ipc.i`** | Komunikacja międzysilnikowa | Dwukierunkowy protokół ABI (`EngineIPCBlock` `"VECT"`, `64 B`) do współdzielenia bufora `chunky_buf`, trybu Hi-Res i ciągłej muzyki `.MOD` z grami (m.in. *Aether Falcon: Vanguard*) |
+| **`disk_loader.i`** | Loader AmigaDOS (32 KB) | Strumieniowy odczyt binarnych modeli `.hp3d` / `.vec` z dysku bez przerywania animacji |
+| **`audio_player.i` / `pt_mod_sfx.i` / `paula_sfx.i`** | Audio Paula 4CH DMA | Odtwarzanie ProTracker `.MOD`, strumieniowe PCM oraz efekty SFX na kanałach Paula DMA |
+| **`whdload_slave.s`** | Loader bez Kickstart ROM | Autorski WHDLoad Slave v17 (`ws_KickSize=0`) uruchamiający silnik bez plików Kickstart |
 
 ---
 
-## Uruchomienie i kompilacja
+## Zintegrowane Narzędzia CLI (`tools/`)
 
-### Na THEA1200 / Amiga 1200 (z pendrive'a USB lub dysku twardego)
-1. Pobierz gotowe archiwum **`VectorEngine3D_AGA_v2.0.0.lha`** (lub **`VectorEngine3D_AGA_v2.0.0_FSUAE.zip`**) z zakładki **Releases**.
-2. Na **THEA1200** wybierz plik `.lha` z menu USB (model **A1200 AGA**, **Kickstart 3.1**, **CPU Turbo**, **8 MB Fast RAM**) — demo uruchomi się automatycznie przez `S/startup-sequence`.
-
-### W emulatorze FS-UAE (Linux / Windows / macOS)
-```bash
-fs-uae --amiga_model=A1200/020 --cpu=68040 --jit_compiler=1 --floppy_drive_volume=0 --fast_memory=8192 --hard_drive_0=build/VectorEngine3D_AGA_v2.0.0_FSUAE.zip
-```
-
-### Kompilacja ze źródeł (`vasmm68k_mot` + Python 3)
-```bash
-python3 tools/vec_cli.py build
-```
+- **`tools/vec_cli.py`** — główny panel CLI silnika `v2.0.0`:
+  - `python3 tools/vec_cli.py build` — kompiluje binarkę `build/VectorEngine3D` (`vasmm68k_mot`) oraz pakuje archiwa `VectorEngine3D_AGA_v2.0.0_FSUAE.zip` i `VectorEngine3D_AGA_v2.0.0.lha`.
+  - `python3 tools/vec_cli.py obj model.obj wyjscie.i [nazwa]` — konwertuje dowolny model `.obj` z Blendera na wysokopoligonową siatkę Gourauda `.i` (z weryfikacją orientacji ścian i uśrednionymi normalnymi wierzchołków) oraz binarny plik `.hp3d` (do 32 KB) do ładowania z dysku przez `src/disk_loader.i`.
+  - `python3 tools/vec_cli.py gen-meshes` — regeneruje wbudowane wysokopoligonowe bryły 3D w `data/hp_meshes.i` i `src/hp_meshes.i`.
+  - `python3 tools/vec_cli.py sync` — synchronizuje rdzeń `vector_engine_unified.i` i siatki `hp_meshes.i` bezpośrednio z repozytorium gry *Aether Falcon: Vanguard*.
+- **`tools/build_highpoly_scenes.py` & `tools/obj_to_hp_mesh.py`** — generatory wysokopoligonowych siatek 3D z automatyczną korekcją kierunku normalnych (*outward winding*) dla w pełni domkniętych brył.
+- **`tools/build_engine.py`** — samodzielny skrypt kompilacji binarki `VectorEngine3D` oraz auto-bootowalnej paczki `.zip`.
+- **`tools/audio_conv.py` & `tools/mod_synth.py`** — narzędzia konwersji audio oraz syntezy 4-kanałowych utworów ProTracker `.MOD` i efektów SFX.

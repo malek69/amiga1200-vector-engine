@@ -317,9 +317,11 @@ vec_fill_gouraud_tri:
         exg     d0,d1
 .glr:   move.w  d5,d3
         sub.w   d4,d3
-        ble.w   .gnxt
-
-        sub.w   d0,d1
+        blt.w   .gnxt
+        bne.s   .gdiv
+        moveq   #1,d3
+.gdiv:  cmp.w   #1200,d3
+        bgt.w   .gnxt  sub.w   d0,d1
         ext.l   d1
         divs.w  d3,d1
 
@@ -355,8 +357,13 @@ vec_fill_gouraud_tri:
         bge.s   .gsk
         move.w  d2,(a4)
         move.w  d0,d3
-        lsr.w   #8,d3
-        add.b   d4,d3
+        bpl.s   .g_pos
+        moveq   #0,d3
+.g_pos: lsr.w   #8,d3
+        cmp.w   #31,d3
+        ble.s   .g_max
+        moveq   #31,d3
+.g_max: add.b   d4,d3
         move.b  d3,(a3)
 .gsk:   add.w   d1,d0
         addq.l  #2,a4
@@ -1008,9 +1015,10 @@ vec_draw_stars:
         add.w   #32,d2
 
         ; X3D (-512..+511) -> sx = (x*256)/z + 320
+        rol.w   #7,d5
         move.w  d5,d0
         ext.w   d0
-        asl.w   #3,d0
+        asl.w   #2,d0
         ext.l   d0
         asl.l   #8,d0
         divs.w  d2,d0

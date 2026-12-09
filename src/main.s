@@ -19,6 +19,8 @@ start:
         tst.l   d0
         beq.w   exit_program
         bsr.w   pt_init
+        move.w  #$820f,$dff096
+        bsr.w   pt_init
 
 
 
@@ -39,7 +41,7 @@ main_loop:
         move.w  (a0,d0.w*2),d1
         asr.w   #1,d1
         neg.w   d1
-        move.w  d1,vec_light_z
+        move.w  #-200,vec_light_z
 
         ; Audio .MOD (zewnetrzny IPC lub wbudowany)
         move.l  vec_ipc_active_ptr(pc),d0
@@ -52,7 +54,6 @@ main_loop:
         move.l  d0,a2
         jsr     (a2)
 .no_mod:
-        bsr.w   pt_music
         lea     chunky_buf,a0
         move.w  #19199,d0
         moveq   #0,d1
@@ -87,30 +88,33 @@ main_loop:
         beq.w   .act4_explosion
 
         ; AKT 1: Lot przez wielokolorowy Tunel Cyber-Przestrzeni 3D + mysliwiec eskorty!
-        move.w  d2,d0
-        muls.w  #2,d0
-        move.w  d2,d1
-        muls.w  #2,d1
-        move.w  d2,d2
+        clr.w   d0
+        clr.w   d1
         muls.w  #4,d2
         bsr.w   vec_set_rot_xyz
         lea     hp_tunnel_verts,a0
         move.w  #hp_tunnel_vcount,d7
         clr.w   d4
         clr.w   d5
-        move.w  #620,d6
+        move.w  demo_tick(pc),d6
+        muls.w  #12,d6
+        ext.l   d6
+        divs.w  #400,d6
+        swap    d6
+        neg.w   d6
         bsr.w   vec_transform_hp_mesh
         lea     hp_tunnel_tris,a0
         move.b  #32,d5
         bsr.w   vec_draw_gouraud_mesh
 
-        move.w  demo_tick(pc),d2
-        move.w  d2,d0
-        muls.w  #3,d0
-        move.w  d2,d1
-        muls.w  #2,d1
-        move.w  d2,d2
-        muls.w  #6,d2
+        move.w  demo_tick(pc),d0
+        nop
+        and.w   #$3ff,d0
+        lea     sin_tab_1024,a1
+        move.w  (a1,d0.w*2),d2
+        asr.w   #1,d2
+        move.w  #28,d0
+        clr.w   d1
         bsr.w   vec_set_rot_xyz
         lea     hp_falcon_verts,a0
         move.w  #hp_falcon_vcount,d7
@@ -152,7 +156,7 @@ main_loop:
 
         lea     hp_falcon_verts,a0
         move.w  #hp_falcon_vcount,d7
-        move.w  #-265,d4
+        move.w  #-340,d4
         move.w  #30,d5
         move.w  (sp),d6
         add.w   #140,d6
@@ -163,7 +167,7 @@ main_loop:
 
         lea     hp_falcon_verts,a0
         move.w  #hp_falcon_vcount,d7
-        move.w  #265,d4
+        move.w  #340,d4
         move.w  #30,d5
         move.w  (sp)+,d6
         add.w   #140,d6
@@ -225,6 +229,11 @@ main_loop:
         clr.w   vec_light_boost
 
 .present:
+.wt_vb: move.l  $dff004,d0
+        lsr.l   #8,d0
+        and.w   #$1ff,d0
+        cmp.w   #260,d0
+        blt.s   .wt_vb
         bsr.w   c2p_640x480_to_aga
         move.b  #1,swap_ready
         bsr.w   wait_vbl
@@ -269,6 +278,7 @@ exit_program:
 
         even
 demo_tick:  dc.w 0
+last_vpos_line: dc.w 0
 rot_m00:    dc.w 256,0,0,0,256,0,0,0,256
 
 disp_bpl1:  dc.l 0

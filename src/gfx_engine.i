@@ -50,19 +50,28 @@ sys_takeover:
         jsr     -390(a6)                ; _LVORethinkDisplay()
 .scr_ok:
 
-        ; Pobierz 6 bitplanow z Screen->RastPort.BitMap->Planes[0..5]
+        ; Alokuj 2 bufory ekranu (AllocScreenBuffer) dla 100% braku migotania!
+        move.l  int_base(pc),a6
         move.l  scr_ptr(pc),a0
-        lea     84(a0),a1               ; sc_RastPort
-        move.l  4(a1),a2                ; rp_BitMap
-        lea     8(a2),a2                ; bm_Planes[0..5]
-        lea     disp_bpl1(pc),a3
+        sub.l   a1,a1
+        moveq   #1,d0                   ; SB_SCREEN_BITMAP
+        jsr     -768(a6)                ; _LVOAllocScreenBuffer
+        move.l  d0,sb_buf0
+
+        move.l  scr_ptr(pc),a0
+        sub.l   a1,a1
+        moveq   #0,d0
+        jsr     -768(a6)                ; _LVOAllocScreenBuffer (ukryty drugi bufor)
+        move.l  d0,sb_buf1
+
+        move.l  d0,a0
+        move.l  (a0),a2                 ; sb_BitMap
+        lea     8(a2),a2                ; bm_Planes[0..7]
         lea     draw_bpl1(pc),a4
-        move.l  scr_depth_val(pc),d1
-        subq.l  #1,d1
-.gp_lp: move.l  (a2)+,d0
-        move.l  d0,(a3)+
-        move.l  d0,(a4)+
+        moveq   #7,d1
+.gp_lp: move.l  (a2)+,(a4)+
         dbf     d1,.gp_lp
+        move.w  #1,cur_sb_idx
 
         ; Zaladuj 64-kolorowa palete 24-bit AGA przez LoadRGB32()
         move.l  scr_ptr(pc),a0
@@ -71,6 +80,13 @@ sys_takeover:
         move.l  gfx_base(pc),a6
         jsr     -882(a6)                ; LoadRGB32(vp, rgb32_table)
         move.w  #$0020,$dff096          ; wylacz DMA sprajtow (ukrywa kursor myszy!)
+
+        ; Zainstaluj sprzetowy serwer przerwania 50 Hz VBL (AddIntServer INTB_VERTB) dla muzyki .MOD
+        move.l  4.w,a6
+        moveq   #5,d0                   ; INTB_VERTB (50 Hz PAL)
+        lea     vbl_int_node(pc),a1
+        jsr     -168(a6)                ; _LVOAddIntServer
+        move.b  #1,vbl_srv_on
 
         movem.l (sp)+,d1-d7/a0-a6
         moveq   #1,d0
@@ -81,8 +97,27 @@ sys_takeover:
 
 sys_restore:
         movem.l d0-d7/a0-a6,-(sp)
+        tst.b   vbl_srv_on
+        beq.s   .no_vs
+        move.l  4.w,a6
+        moveq   #5,d0
+        lea     vbl_int_node(pc),a1
+        jsr     -174(a6)                ; _LVORemIntServer
+        clr.b   vbl_srv_on
+.no_vs:
         move.w  #$8020,$dff096          ; przywroc DMA sprajtow
-        move.l  scr_ptr(pc),d0
+        move.l  int_base(pc),a6
+        move.l  sb_buf1(pc),d0
+        beq.s   .f_sb0
+        move.l  scr_ptr(pc),a0
+        move.l  d0,a1
+        jsr     -774(a6)                ; _LVOFreeScreenBuffer
+.f_sb0: move.l  sb_buf0(pc),d0
+        beq.s   .f_sc
+        move.l  scr_ptr(pc),a0
+        move.l  d0,a1
+        jsr     -774(a6)
+.f_sc:  move.l  scr_ptr(pc),d0
         beq.s   .no_sc
         move.l  d0,a0
         move.l  int_base(pc),a6
@@ -104,7 +139,32 @@ sys_restore:
         rts
 
 wait_vbl:
+        movem.l d0-d1/a0-a2/a6,-(sp)
+        tst.b   swap_ready
+        beq.s   .wv_t
+        clr.b   swap_ready
+        move.l  sb_buf0(pc),a1
+        tst.w   cur_sb_idx
+        beq.s   .sb_ok
+        move.l  sb_buf1(pc),a1
+.sb_ok: move.l  scr_ptr(pc),a0
+        move.l  int_base(pc),a6
+        jsr     -780(a6)                ; _LVOChangeScreenBuffer(scr, sb)
+        eor.w   #1,cur_sb_idx
+        move.l  sb_buf0(pc),a0
+        tst.w   cur_sb_idx
+        beq.s   .dr_ok
+        move.l  sb_buf1(pc),a0
+.dr_ok: move.l  (a0),a2
+        lea     8(a2),a2
+        lea     draw_bpl1(pc),a4
+        moveq   #7,d1
+.sw_p:  move.l  (a2)+,(a4)+
+        dbf     d1,.sw_p
+.wv_t:  move.l  gfx_base(pc),a6
+        jsr     -270(a6)                ; _LVOWaitTOF()
         addq.l  #1,vbl_tick
+        movem.l (sp)+,d0-d1/a0-a2/a6
         rts
 
 swap_buffers:
@@ -117,6 +177,9 @@ swap_ready: dc.b 0,0
 int_base:   dc.l 0
 gfx_base:   dc.l 0
 scr_ptr:    dc.l 0
+sb_buf0:    dc.l 0
+sb_buf1:    dc.l 0
+cur_sb_idx: dc.w 0
 int_name:   dc.b "intuition.library",0
 gfx_name:   dc.b "graphics.library",0
         even
@@ -212,3 +275,23 @@ wait_blitter:
 .wb:    btst    #6,$002(a5)
         bne.s   .wb
         rts
+
+vbl_music_server:
+        movem.l d0-d7/a0-a6,-(sp)
+        bsr.w   pt_music
+        movem.l (sp)+,d0-d7/a0-a6
+        moveq   #0,d0
+        rts
+
+        even
+vbl_int_node:
+        dc.l    0,0
+        dc.b    2,0                     ; NT_INTERRUPT, pri 0
+        dc.l    vbl_srv_name
+        dc.l    0
+        dc.l    vbl_music_server
+vbl_srv_name:
+        dc.b    "Vec3D_MOD_50Hz",0
+vbl_srv_on:
+        dc.b    0,0
+        even

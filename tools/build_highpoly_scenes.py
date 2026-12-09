@@ -128,10 +128,10 @@ def build_falcon_hp():
         tris += [(nose, nk, k, 64), (tail, 5*10 + k, 5*10 + nk, 96)]
     w_base = len(verts)
     verts += [
-        ( 12,  4,  45), ( 155, -4, -75), ( 142, -8, -122), ( 12,  6, -115),
-        ( 12, -4,  45), ( 155, -9, -75), ( 142,-13, -122), ( 12, -4, -115),
-        (-12,  4,  45), (-155, -4, -75), (-142, -8, -122), (-12,  6, -115),
-        (-12, -4,  45), (-155, -9, -75), (-142,-13, -122), (-12, -4, -115),
+        ( 12,  4,  45), ( 125, -4, -75), ( 114, -8, -122), ( 12,  6, -115),
+        ( 12, -4,  45), ( 125, -9, -75), ( 114,-13, -122), ( 12, -4, -115),
+        (-12,  4,  45), (-125, -4, -75), (-114, -8, -122), (-12,  6, -115),
+        (-12, -4,  45), (-125, -9, -75), (-114,-13, -122), (-12, -4, -115),
         ( 22, 18, -40), (  44, 68,-118), (  44, 68, -138), ( 22, 16, -130),
         (-22, 18, -40), ( -44, 68,-118), ( -44, 68, -138), (-22, 16, -130),
     ]
@@ -144,7 +144,7 @@ def build_falcon_hp():
 def build_lucifer_hp():
     rings = [
         ( 240,  12,  12, 14, 12),
-        ( 155,  38,  30, 46, 28),
+        ( 125,  38,  30, 46, 28),
         (  55,  56,  44, 72, 38),
         ( -65,  62,  48, 80, 42),
         (-170,  46,  38, 65, 34),
@@ -205,11 +205,11 @@ def export_hp_mesh(name, verts, tris):
 
 def build_tunnel_hp():
     verts, tris = [], []
-    rings = 8
+    rings = 10
     sides = 10
     for r in range(rings):
-        z = -420 + r * 120
-        rad = 210
+        z = 260 + r * 200
+        rad = 320
         for s in range(sides):
             a = (2 * math.pi * s) / sides
             verts.append((int(rad * math.cos(a)), int(rad * math.sin(a)), z))
@@ -220,7 +220,7 @@ def build_tunnel_hp():
             b0, b1 = (r + 1) * sides + s, (r + 1) * sides + ns
             mat = 32 if ((r + s) % 2 == 0) else (128 if r % 2 == 0 else 64)
             # Scianki skierowane do srodka tunelu!
-            tris += [(a0, b1, b0, mat), (a0, a1, b1, mat)]
+            tris += [(a0, b0, b1, mat), (a0, b1, a1, mat)]
     vnorms = [normalize((-x, -y, 0)) for (x, y, z) in verts]
     out = [f"hp_tunnel_vcount equ {len(verts)}", "hp_tunnel_verts:"]
     for (vx, vy, vz), (nx, ny, nz) in zip(verts, vnorms):

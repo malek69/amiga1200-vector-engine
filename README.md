@@ -1,6 +1,6 @@
 [**Polski**](README.md) | [English](README_EN.md) | [Historia Zmian (PL)](CHANGELOG.md) | [Changelog (EN)](CHANGELOG_EN.md)
 
-![Logo](docs/engine_logo_v4.png)
+![Logo](docs/engine_logo_v5.png)
 
 # Amiga 1200 / THEA1200 Unified Vector Engine v2.0.0
 

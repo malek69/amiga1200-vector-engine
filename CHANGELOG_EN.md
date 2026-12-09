@@ -1,4 +1,4 @@
-![Logo](docs/engine_logo_v4.png)
+![Logo](docs/engine_logo_v5.png)
 
 <p align="right"><strong>Polski</strong> | <a href="CHANGELOG_EN.md">English</a> | <a href="README.md">README</a></p>
 

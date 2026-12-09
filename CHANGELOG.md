@@ -12,6 +12,14 @@
 | :---: | :---: | :---: | :---: |
 | <img src="obrazy/zrzuty%20ekranu/01_tunel_3d.png" width="180"> | <img src="obrazy/zrzuty%20ekranu/02_eskadra_3d.png" width="180"> | <img src="obrazy/zrzuty%20ekranu/03_pancernik_lucifer.png" width="180"> | <img src="obrazy/zrzuty%20ekranu/04_eksplozja_zbuffer.png" width="180"> |
 
+| Tunel 3D | Eskadra 3D | SD Lucifer | Eksplozja Z-Buffer |
+| :---: | :---: | :---: | :---: |
+| ![](obrazy/zrzuty%20ekranu/01_tunel_3d.png) | ![](obrazy/zrzuty%20ekranu/02_eskadra_3d.png) | ![](obrazy/zrzuty%20ekranu/03_pancernik_lucifer.png) | ![](obrazy/zrzuty%20ekranu/04_eksplozja_zbuffer.png) |
+
+| Bad Apple!! | Median | Intrinsic Gravity | Fluke 1 & 2 |
+| :---: | :---: | :---: | :---: |
+| ![](docs/preview.png) | ![](docs/preview_median.png) | ![](docs/preview_ig.png) | ![](screenshots/fluke1.png) ![](screenshots/fluke2.png) |
+
 ## v1.3.0 — Natywny Silnik Wektorowy 3D w Czasie Rzeczywistym, HUD Odprawy, Paula SFX i Blender OBJ2VEC (2026-12-05)
 
 - **Pełny potok wektorowy 3D w czasie rzeczywistym (`50.00 FPS PAL`):** macierze obrotu 3×3 (`src/math3d.i`), obcinanie wielokątów *near-plane* (`src/clipper3d.i`), sortowanie głębi *Painter's Algorithm* (`src/depth_sort.i`), dynamiczne oświetlenie kierunkowe *dot-product* (`src/lighting3d.i`) oraz bezmigotaniowy rasteryzer planarny Fast RAM → Chip RAM (`src/fast_planar.i`).

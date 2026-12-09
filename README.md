@@ -18,6 +18,26 @@
 
 ---
 
+## Dema i produkcje napędzane silnikiem (do pobrania)
+
+Silnik **`amiga1200-vector-engine`** powstał z myślą o produkcjach demoscenowych i grach 3D na **Amigę 1200 (AGA)** oraz **THEA1200** — napędza m.in. poniższe projekty i dema wektorowo-rotoskopowe:
+
+| Produkcja / Demo | Opis i wykorzystanie silnika | Pobieranie i repozytorium |
+| :--- | :--- | :--- |
+| **Vector Engine 3D Showcase (`v2.0.0`)** *(obecne)* | Pokaz technologiczny `640×480` Non-Interlaced AGA (256 kolorów), 16-bitowy Z-Bufor, Tunel 3D, Eskadra 3D i muzyka Paula `.MOD` (`50 Hz VBL`) | [Pobierz `.LHA` (THEA1200 / A1200)](https://github.com) · [Pobierz `.ZIP` (FS-UAE)](https://github.com) |
+| **Bad Apple!! AGA** | Rotoskopowa animacja wektorowa N-Gon w 50 FPS PAL na układzie Blitter + wielokanałowa muzyka `.MOD` (zbudowana na potoku wektorowo-rotoskopowym `v1.0–v1.1`) | [Archiwum wydania `v1.1.0` (`releases/v1.1.0/`)](https://github.com) · [Wszystkie wydania](https://github.com) |
+| **Median** | Demoscenowa produkcja wektorowa 3D (wielokąty N-Gon XOR/Blitter, synchronizacja z muzyką Paula `.MOD`) | [Archiwum wydania `v1.1.0` (`releases/v1.1.0/`)](https://github.com) · [Wszystkie wydania](https://github.com) |
+| **Gravity** | Demo fizyczno-wektorowe 3D (transformacje macierzowe M68k, odbicia i dynamika brył w czasie rzeczywistym) | [Archiwum wydania `v1.1.0` (`releases/v1.1.0/`)](https://github.com) · [Wszystkie wydania](https://github.com) |
+| **Aether Falcon: Vanguard (`v0.4.1`)** | Kosmiczny symulator akcji 3D w asemblerze MC68040 (wykorzystuje silnik wektorowy poprzez protokół IPC `"VECT"` do 3-aktowych przerywników filmowych 3D) | [Repozytorium GitHub](https://github.com/malek69/aether-falcon-vanguard) · [Releases](https://github.com) |
+| **Astral Frontier AGA (`v1.0.0`)** | Kosmiczny symulator bojowy 3D na Amigę 1200 AGA / THEA1200 z wykorzystaniem potoku 3D M68k | [Repozytorium GitHub](https://github.com/malek69/astral-frontier-aga) · [Releases](https://github.com) |
+| **AURA-3D AGA Engine (`v1.16.1`)** | Bliźniaczy silnik terenu wokselowego 3D, map wysokości i cieniowanych siatek Gourauda z mostem IPC do `amiga1200-vector-engine` | [Repozytorium GitHub](https://github.com/malek69/aura3d-aga-engine) · [Releases](https://github.com) |
+
+### Archiwum starszych wersji silnika (`v1.0.0` – `v1.2.0`)
+* **Wydanie `v1.1.0` (PAL 320×256 Blitter N-Gon XOR & Rotoscope Engine):** gotowe paczki `.LHA` i `_FSUAE.zip` zachowane w katalogu [`releases/v1.1.0/`](releases/v1.1.0) oraz w zakładce [GitHub Releases](https://github.com).
+* **Wydanie `v1.2.0` (IPC `"VECT"` + High-Poly Gouraud):** pełna historia zmian w [`CHANGELOG.md`](CHANGELOG.md).
+
+---
+
 ## Ewolucja projektu (`v1.0.0` → `v2.0.0`)
 
 Silnik rozwinął się z klasycznego rasteryzera PAL opartego na układzie Blitter w pełnoprawny potok 3D wysokiej rozdzielczości dla chipsetu AGA (szczegóły w pliku [`CHANGELOG.md`](CHANGELOG.md)):

@@ -8,7 +8,7 @@
 
 ## Pokaz Technologiczny i Pobieranie Silnika v2.0.0
 
-**Natywny tryb AGA `640×480` Non-Interlaced (8 bitplanów = 256 kolorów)** • **Podwójne buforowanie (`AllocScreenBuffer` / `ChangeScreenBuffer`)** • **16-bitowy Z-Bufor** • **4-kanałowa muzyka Paula `.MOD` (`50 Hz VBL`)**
+**Natywny tryb AGA `640×480` Non-Interlaced (8 bitplanów = 256 kolorów)** • **Podwójne buforowanie (`AllocScreenBuffer` / `ChangeScreenBuffer`)** • **16-bitowy Z-Bufor** • **Uniwersalne audio Paula DMA: MP3 / OGG / WAV / FLAC → 8-bit PCM (`tools/audio_conv.py`), strumieniowe PCM + SFX oraz 31-samplowe `.MOD` (`50 Hz VBL`)**
 
 * **THEA1200 / Amiga 1200 (`.LHA`):** [`VectorEngine3D_AGA_v2.0.0.lha`](https://github.com)
 * **FS-UAE / WinUAE Auto-Boot (`.ZIP`):** [`VectorEngine3D_AGA_v2.0.0_FSUAE.zip`](https://github.com)

@@ -8,7 +8,7 @@
 
 ## v2.0.0 Tech Demo Showcase & Download
 
-**Native AGA `640×480` Non-Interlaced (8 bitplanes = 256 colors)** • **Hardware Double-Buffering (`AllocScreenBuffer` / `ChangeScreenBuffer`)** • **16-bit Z-Buffer** • **4-Channel Paula `.MOD` (`50 Hz VBL`)**
+**Native AGA `640×480` Non-Interlaced (8 bitplanes = 256 colors)** • **Hardware Double-Buffering (`AllocScreenBuffer` / `ChangeScreenBuffer`)** • **16-bit Z-Buffer** • **Universal Paula DMA Audio: MP3 / OGG / WAV / FLAC → 8-bit PCM (`tools/audio_conv.py`), streaming PCM + SFX & 31-sample `.MOD` (`50 Hz VBL`)**
 
 * **THEA1200 / Amiga 1200 (`.LHA`):** [`VectorEngine3D_AGA_v2.0.0.lha`](https://github.com)
 * **FS-UAE / WinUAE Auto-Boot (`.ZIP`):** [`VectorEngine3D_AGA_v2.0.0_FSUAE.zip`](https://github.com)

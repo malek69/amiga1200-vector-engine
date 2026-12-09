@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="obrazy/logo_silnika.png" alt="Amiga 1200 Vector Engine 3D Logo" width="520">
+</p>
+
 # Amiga 1200 / THEA1200 Unified 3D Vector Engine (`v2.0.0`)
 
 **Natywny, wieloobiektowy silnik wektorowy 3D czasu rzeczywistego napisany w czystym asemblerze Motorola 68020/68040 dla układu graficznego AGA (`640×480` non-interlaced, 8 bitplanów = 256 kolorów, 16-bitowy Z-Bufor) z 4-kanałową muzyką ProTracker `.MOD` na układzie Paula (`50 Hz VBL`).**

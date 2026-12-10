@@ -12,11 +12,11 @@
 
 | 1. Tunel Cyber-Przestrzeni 3D | 2. Eskadra 3 myśliwców | 3. Pancernik *SD Lucifer* | 4. Eksplozja 3D (Z-Bufor) |
 | :---: | :---: | :---: | :---: |
-| <img src="obrazy/zrzuty%20ekranu/01_tunel_3d.png" width="180"> | <img src="obrazy/zrzuty%20ekranu/02_eskadra_3d.png" width="180"> | <img src="obrazy/zrzuty%20ekranu/03_pancernik_lucifer.png" width="180"> | <img src="obrazy/zrzuty%20ekranu/04_eksplozja_zbuffer.png" width="180"> |
+| <img src="docs/v2_01.png" width="180"> | <img src="docs/v2_02.png" width="180"> | <img src="docs/v2_03.png" width="180"> | <img src="docs/v2_04.png" width="180"> |
 
 | Tunel 3D | Eskadra 3D | SD Lucifer | Eksplozja Z-Buffer |
 | :---: | :---: | :---: | :---: |
-| ![](obrazy/zrzuty%20ekranu/01_tunel_3d.png) | ![](obrazy/zrzuty%20ekranu/02_eskadra_3d.png) | ![](obrazy/zrzuty%20ekranu/03_pancernik_lucifer.png) | ![](obrazy/zrzuty%20ekranu/04_eksplozja_zbuffer.png) |
+| ![](docs/v2_01.png) | ![](docs/v2_02.png) | ![](docs/v2_03.png) | ![](docs/v2_04.png) |
 
 | Bad Apple!! | Median | Intrinsic Gravity | Fluke 1 & 2 |
 | :---: | :---: | :---: | :---: |

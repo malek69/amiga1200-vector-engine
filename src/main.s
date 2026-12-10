@@ -7,9 +7,13 @@
 
 start:
         movem.l d0-a6,-(sp)
-        cmp.l   #IPC_MAGIC_ID,IPC_MAGIC(a0)
+        tst.l   d0
         bne.s   .standalone
+        move.l  a0,d1
+        beq.s   .standalone
         bsr.w   vec_ipc_validate
+        tst.l   d0
+        bmi.w   exit_program
         bra.s   .init_hw
 .standalone:
         clr.l   vec_ipc_active_ptr
@@ -18,6 +22,11 @@ start:
         bsr.w   sys_takeover
         tst.l   d0
         beq.w   exit_program
+        move.l  scr_ptr(pc),a0
+        lea     44(a0),a0
+        lea     rgb32_256_table,a1
+        move.l  gfx_base(pc),a6
+        jsr     -882(a6)
         bsr.w   pt_init
         move.w  #$820f,$dff096
         bsr.w   pt_init
@@ -41,6 +50,7 @@ main_loop:
         move.w  (a0,d0.w*2),d1
         asr.w   #1,d1
         neg.w   d1
+        move.w  d1,vec_light_y
         move.w  #-200,vec_light_z
 
         ; Audio .MOD (zewnetrzny IPC lub wbudowany)
@@ -229,11 +239,6 @@ main_loop:
         clr.w   vec_light_boost
 
 .present:
-.wt_vb: move.l  $dff004,d0
-        lsr.l   #8,d0
-        and.w   #$1ff,d0
-        cmp.w   #260,d0
-        blt.s   .wt_vb
         bsr.w   c2p_640x480_to_aga
         move.b  #1,swap_ready
         bsr.w   wait_vbl

@@ -57,13 +57,29 @@ def cmd_build():
         print(f"[LHA OK] {lha_path} ({os.path.getsize(lha_path)} B)")
 
 def cmd_sync():
-    game_dir = "/home/malek69/aether-falcon-vanguard"
-    if os.path.isdir(game_dir):
-        shutil.copyfile(os.path.join(SRC, "vector_engine_unified.i"), os.path.join(game_dir, "engine", "vector_engine_unified.i"))
-        shutil.copyfile(os.path.join(SRC, "hp_meshes.i"), os.path.join(game_dir, "engine", "hp_meshes.i"))
-        print("[SYNC OK] Zsynchronizowano vector_engine_unified.i oraz hp_meshes.i z aether-falcon-vanguard")
-    else:
-        print("[WARN] Nie znaleziono katalogu aether-falcon-vanguard")
+    shared_modules = [
+        "engine_ipc.i",
+        "gfx_engine.i",
+        "c2p_chunky.i",
+        "disk_loader.i",
+        "fast_clear.i",
+        "vector_engine_unified.i",
+        "hp_meshes.i",
+    ]
+    targets = [
+        os.path.expanduser("~/aether-falcon-vanguard/engine"),
+        os.path.expanduser("~/aura3d-aga-engine/engine"),
+    ]
+    for target_dir in targets:
+        if os.path.isdir(target_dir):
+            for mod in shared_modules:
+                src_f = os.path.join(SRC, mod)
+                if os.path.exists(src_f):
+                    shutil.copyfile(src_f, os.path.join(target_dir, mod))
+            print(f"[SYNC OK] Zsynchronizowano {len(shared_modules)} modulow -> {target_dir}")
+        else:
+            print(f"[WARN] Pominieto brakujacy katalog: {target_dir}")
+
 
 if __name__ == "__main__":
     if len(sys.argv) < 2:

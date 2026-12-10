@@ -321,7 +321,8 @@ vec_fill_gouraud_tri:
         bne.s   .gdiv
         moveq   #1,d3
 .gdiv:  cmp.w   #1200,d3
-        bgt.w   .gnxt  sub.w   d0,d1
+        bgt.w   .gnxt
+        sub.w   d0,d1
         ext.l   d1
         divs.w  d3,d1
 
@@ -635,7 +636,7 @@ vec_play_intro:
         lea     chunky_buf+236*320+24,a3
         jsr     fs2_draw_mini_text
 
-        jsr     c2p_160x128_to_aga
+        jsr     c2p_640x480_to_aga
         subq.w  #1,fs2_pr_timer
         ble.s   .vci_end
         cmp.w   #340,fs2_pr_timer
@@ -690,7 +691,7 @@ vec_play_jump:
         lea     vec_jg_txt(pc),a2
         lea     chunky_buf+226*320+40,a3
         jsr     fs2_draw_mini_text
-        jsr     c2p_160x128_to_aga
+        jsr     c2p_640x480_to_aga
         subq.w  #1,fs2_pr_timer
         bgt.w   .vcj_lp
         movem.l (sp)+,d0-d7/a0-a5
@@ -804,7 +805,7 @@ vec_play_victory:
         move.l  a5,a2
         lea     chunky_buf+236*320+24,a3
         jsr     fs2_draw_mini_text
-        jsr     c2p_160x128_to_aga
+        jsr     c2p_640x480_to_aga
         subq.w  #1,fs2_pr_timer
         ble.s   .vcv_end
         cmp.w   #340,fs2_pr_timer
@@ -976,8 +977,7 @@ vec_draw_particles:
         rts
 
 vec_draw_letterbox:
-        tst.b   vec_hires_mode
-        bne.s   .lb_hi
+        bra.s   .lb_hi
         lea     chunky_buf,a0
         move.w  #26*80-1,d0
         moveq   #0,d1
@@ -1095,13 +1095,8 @@ vec_draw_3d_debris:
         ext.l   d0
         asl.l   #8,d0
         divs.w  d2,d0
-        tst.b   vec_hires_mode
-        beq.s   .dx3
         add.w   d0,d0
-        add.w   #320,d0
-        bra.s   .dx_o
-.dx3:   add.w   #160,d0
-.dx_o:  move.w  d0,d4                   ; sx srodka odlamka
+        add.w   #320,d0  move.w  d0,d4                   ; sx srodka odlamka
 
         rol.w   #3,d6
         move.w  d6,d1
@@ -1234,7 +1229,7 @@ vec_play_cutscene:
         lea     chunky_buf+236*320+24,a3
         jsr     fs2_draw_mini_text
 
-        jsr     c2p_160x128_to_aga
+        jsr     c2p_640x480_to_aga
         addq.w  #1,vec_shot_tick
         subq.w  #1,fs2_pr_timer
         ble.s   .nxt_sh

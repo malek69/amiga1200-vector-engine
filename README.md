@@ -64,7 +64,7 @@
 | **`vector_engine_unified.i`** | Zunifikowany rdzeń 3D AGA | Cieniowanie Gourauda `16.16` + spekularny błysk Phonga, 16-bitowy Z-Buffer (`zbuf_3d`), obcinanie *Z-near*, obrót 3 osi Euler XYZ, kamera 3D, system 64 cząsteczek 3D, wirujące odłamki pancerza oraz odtwarzacz osi czasu przerywników (`vec_play_cutscene`) |
 | **`hp_meshes.i`** | Wysokopoligonowe bryły 3D | Wielosegmentowe modele 3D z uśrednionymi normalnymi wierzchołków (*Coriolis*, *SD Lucifer*, *Aether Falcon Mk.II*) |
 | **`gfx_engine.i`** | Sprzęt AGA, Copper & Fade | Przejęcie układu (`sys_takeover`), dynamiczny przełącznik `set_aga_hires_mode` (`320×256` / `640×256` Hi-Res, `FMODE = $0003`), podwójne buforowanie w VBL, płynny *Fade-In / Fade-Out* 256-kolorowej palety 24-bit (`vec_set_fade_level`) |
-| **`c2p_chunky.i`** | Superskalarny C2P AGA | Błyskawiczna konwersja Chunky-to-Planar w 256 kolorach (`c2p_640x480_to_aga` dla `320×256` oraz `c2p_640x256_to_aga` dla `640×256` Hi-Res) |
+| **`c2p_chunky.i`** | Superskalarny C2P AGA | Błyskawiczna konwersja Chunky-to-Planar w 256 kolorach (`c2p_640x480_to_aga` — 307 200 B Chunky → 8 bitplanów AGA) |
 | **`fast_clear.i`** | Czyszczenie Fast RAM | Rozwinięte czyszczenie bufora klatki (`move.l` burst) przed rasteryzacją |
 | **`engine_ipc.i`** | Komunikacja międzysilnikowa | Dwukierunkowy protokół ABI (`EngineIPCBlock` `"VECT"`, `64 B`) do współdzielenia bufora `chunky_buf`, trybu Hi-Res i ciągłej muzyki `.MOD` z grami (m.in. *Aether Falcon: Vanguard*) |
 | **`disk_loader.i`** | Loader AmigaDOS (32 KB) | Strumieniowy odczyt binarnych modeli `.hp3d` / `.vec` z dysku bez przerywania animacji |

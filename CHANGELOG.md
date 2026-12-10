@@ -14,10 +14,6 @@
 | :---: | :---: | :---: | :---: |
 | <img src="docs/v2_01.png" width="180"> | <img src="docs/v2_02.png" width="180"> | <img src="docs/v2_03.png" width="180"> | <img src="docs/v2_04.png" width="180"> |
 
-| Tunel 3D | Eskadra 3D | SD Lucifer | Eksplozja Z-Buffer |
-| :---: | :---: | :---: | :---: |
-| ![](docs/v2_01.png) | ![](docs/v2_02.png) | ![](docs/v2_03.png) | ![](docs/v2_04.png) |
-
 | Bad Apple!! | Median | Intrinsic Gravity | Fluke 1 & 2 |
 | :---: | :---: | :---: | :---: |
 | ![](docs/preview.png) | ![](docs/preview_median.png) | ![](docs/preview_ig.png) | ![](screenshots/fluke1.png) ![](screenshots/fluke2.png) |

@@ -2,7 +2,7 @@
 
 <p align="right"><strong>Polski</strong> | <a href="CHANGELOG_EN.md">English</a> | <a href="README.md">README</a></p>
 
-# Historia Zmian — A1200 Vector Engine
+# Changelog — A1200 Vector Engine
 
 ## v2.0.0 — Native 3D AGA Vector Engine: 640×480 Non-Interlaced (256 Colors), 16-bit Z-Buffer & Paula Audio (2026-12-09)
 
@@ -13,10 +13,6 @@
 | 1. 3D Cyber-Space Tunnel | 2. 3-Ship Squadron | 3. *SD Lucifer* Battleship | 4. 3D Explosion (Z-Buffer) |
 | :---: | :---: | :---: | :---: |
 | <img src="docs/v2_01.png" width="180"> | <img src="docs/v2_02.png" width="180"> | <img src="docs/v2_03.png" width="180"> | <img src="docs/v2_04.png" width="180"> |
-
-| Tunel 3D | Eskadra 3D | SD Lucifer | Eksplozja Z-Buffer |
-| :---: | :---: | :---: | :---: |
-| ![](docs/v2_01.png) | ![](docs/v2_02.png) | ![](docs/v2_03.png) | ![](docs/v2_04.png) |
 
 | Bad Apple!! | Median | Intrinsic Gravity | Fluke 1 & 2 |
 | :---: | :---: | :---: | :---: |

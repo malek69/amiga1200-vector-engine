@@ -10,12 +10,12 @@
 
 **Natywny tryb AGA `640×480` Non-Interlaced (8 bitplanów = 256 kolorów)** • **Podwójne buforowanie (`AllocScreenBuffer` / `ChangeScreenBuffer`)** • **16-bitowy Z-Bufor** • **Uniwersalne audio Paula DMA: MP3 / OGG / WAV / FLAC → 8-bit PCM (`tools/audio_conv.py`), strumieniowe PCM + SFX oraz 31-samplowe `.MOD` (`50 Hz VBL`)**
 
-* **THEA1200 / Amiga 1200 (`.LHA`):** [`VectorEngine3D_AGA_v2.0.0.lha`](https://github.com)
-* **FS-UAE / WinUAE Auto-Boot (`.ZIP`):** [`VectorEngine3D_AGA_v2.0.0_FSUAE.zip`](https://github.com)
+* **THEA1200 / Amiga 1200 (`.LHA`):** [`VectorEngine3D_AGA_v2.0.0.lha`](https://https://github.comVectorEngine3D_AGA_v2.0.0.lha)
+* **FS-UAE / WinUAE Auto-Boot (`.ZIP`):** [`VectorEngine3D_AGA_v2.0.0_FSUAE.zip`](https://https://github.comVectorEngine3D_AGA_v2.0.0_FSUAE.zip)
 
 | 1. Tunel Cyber-Przestrzeni 3D | 2. Eskadra 3 myśliwców *Aether Falcon* | 3. Pancernik *SD Lucifer* (Gouraud + Phong) | 4. Eksplozja 3D w 16-bitowym Z-Buforze |
 | :---: | :---: | :---: | :---: |
-| <img src="obrazy/zrzuty%20ekranu/01_tunel_3d.png" width="210"> | <img src="obrazy/zrzuty%20ekranu/02_eskadra_3d.png" width="210"> | <img src="obrazy/zrzuty%20ekranu/03_pancernik_lucifer.png" width="210"> | <img src="obrazy/zrzuty%20ekranu/04_eksplozja_zbuffer.png" width="210"> |
+| <img src="docs/v2_01.png" width="210"> | <img src="docs/v2_02.png" width="210"> | <img src="docs/v2_03.png" width="210"> | <img src="docs/v2_04.png" width="210"> |
 
 ## Archiwalne Dema Pokazowe (Zamrożone Wydania v1.1.0 – v1.1.3)
 

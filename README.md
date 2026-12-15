@@ -88,3 +88,12 @@
 - **Warstwa Sprzętowa AGA (`640×480 Non-Interlaced`):** `gfx_engine.i`, `c2p_chunky.i`, `fast_clear.i`, `thea1200_hw.i`.
 - **Komunikacja Międzysilnikowa & I/O:** `engine_ipc.i` (`ABI v2.0`) oraz `disk_loader.i`.
 - **Bezprzerwaniowy System Audio Paula DMA (`28 kHz`):** `paula_hal.i`, `paula_mixer.i`, `paula14_dsp.i`.
+
+---
+
+## v2.0.3 — Czysty Rdzeń Wektorowy (0 Symboli Gier) & Bezprzerwaniowe Audio Paula DMA 28 kHz (2026-12-15)
+
+- **Pełna izolacja rdzenia wektorowego (`src/vector_engine_unified.i`):** Wydzielono wszystkie siatki i przerywniki specyficzne dla gier do warstwy aplikacji — silnik wektorowy jest w 100% niezależnym modułem (`0` symboli gier).
+- **Nowy bezprzerwaniowy system audio Paula DMA (`src/paula_hal.i` + `src/paula_mixer.i`):** Podwójne buforowanie DMA `28 kHz` w Chip RAM z synchronizacją sprzętową `INTREQR` (`8192 B` na półbufor) bez konfliktów Level 4 IRQ, z osobnymi kanałami muzyki (`AUD0/1`) oraz SFX/głosu (`AUD2/3`).
+- **Pełna zgodność HAL & IPC (`ABI v2.0`) z `aura3d-aga-engine`:** Współdzielenie ekranu `640×480 Non-Interlaced AGA`, Z-Buffera i ciągłości muzyki podczas przerywników osadzonych w 3D.
+

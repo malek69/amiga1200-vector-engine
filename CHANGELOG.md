@@ -4,6 +4,12 @@
 
 # Historia Zmian — A1200 Vector Engine
 
+## v2.0.3 — Czysty Rdzeń Wektorowy (0 Symboli Gier), Współdzielony HAL/IPC & Bezprzerwaniowe Audio Paula DMA (2026-12-15)
+
+- **100% izolacja rdzenia wektorowego (`src/vector_engine_unified.i`):** Wydzielono wszystkie siatki i przerywniki specyficzne dla konkretnych gier do warstwy aplikacji (`0` symboli `fs2_*` w rdzeniu silnika).
+- **Współdzielony HAL/IPC z `aura3d-aga-engine` (`ABI v2.0`):** Pełna kompatybilność warstwy sprzętowej `640×480 Non-Interlaced AGA` (`gfx_engine.i`, `c2p_chunky.i`, `fast_clear.i`, `thea1200_hw.i`, `engine_ipc.i`, `disk_loader.i`).
+- **Bezprzerwaniowy podsystem audio Paula DMA (`src/paula_hal.i` + `src/paula_mixer.i`):** Podwójne buforowanie DMA `28 kHz` z synchronizacją sprzętową `INTREQR` (`8192 B` na półbufor) bez konfliktów Level 4 IRQ.
+
 ## v2.0.0 — Natywny Silnik Wektorowy 3D AGA: 640×480 Non-Interlaced (256 Kolorów), 16-bit Z-Buffer & Paula Audio (2026-12-09)
 
 * **Natywny tryb AGA `640×480` Non-Interlaced (8 bitplanów = 256 kolorów):** podwójne buforowanie ekranu (`AllocScreenBuffer` / `ChangeScreenBuffer` + `WaitTOF`), 24-bitowa paleta `LoadRGB32()` oraz 32-bitowy konwerter `c2p_640x480_to_aga`.
@@ -96,7 +102,3 @@
 | Bad Apple!! AGA (`v1.1.0`) | Median A1200 (`v1.1.1`) | Intrinsic Gravity (`v1.1.0`) | Fluke 1 & 2 (`v1.1.3`) |
 | :---: | :---: | :---: | :---: |
 | <img src="docs/preview.png" width="180"> | <img src="docs/preview_median.png" width="180"> | <img src="docs/preview_ig.png" width="180"> | <img src="screenshots/fluke1.png" width="180"><br><img src="screenshots/fluke2.png" width="180"> |
-
-## [2026-12-15] v2.0.3 — Czysty Rdzeń Wektorowy & Bezprzerwaniowe Audio Paula DMA
-- Usunięto wszystkie zależności od gier z `src/vector_engine_unified.i`.
-- Zintegrowano bezprzerwaniowy podsystem audio `paula_hal.i` + `paula_mixer.i` (`28 kHz` DMA z synchronizacją `INTREQR`).

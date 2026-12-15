@@ -2,7 +2,7 @@
 
 ![Logo](docs/engine_logo_v5.png)
 
-# Amiga 1200 / THEA1200 Unified Vector Engine v2.0.0
+# Amiga 1200 / THEA1200 Unified Vector Engine v2.0.3
 
 **Bare-metalowy, jednopotokowy silnik wektorowy 3D AGA (Gouraud + Phong + 16-bit Z-Buffer + 3D Particles, `640×480` Non-Interlaced AGA @ 50 FPS (MC68040))** (*malek69 & Gemini AI, 2026*)
 
@@ -84,8 +84,7 @@
 - **`tools/build_engine.py`** — samodzielny skrypt kompilacji binarki `VectorEngine3D` oraz auto-bootowalnej paczki `.zip`.
 - **`tools/audio_conv.py` & `tools/mod_synth.py`** — narzędzia konwersji audio oraz syntezy 4-kanałowych utworów ProTracker `.MOD` i efektów SFX.
 
----
-
-## Nowości w Silniku `v2.0.3` — Izolacja Rdzenia Wektorowego & Nowy System Dźwiękowy Paula DMA
-- **100% czysty rdzeń wektorowy (`src/vector_engine_unified.i`):** usunięto wszystkie zależności i siatki konkretnych gier (`0` symboli `fs2_*`), wydzielając je do warstwy aplikacji.
-- **Nowy bezprzerwaniowy system audio Paula (`src/paula_hal.i` + `src/paula_mixer.i`):** podwójne buforowanie DMA `28 kHz` z synchronizacją sprzętową `INTREQR` (`8192 B` na półbufor) bez konfliktów Level 4 IRQ.
+## Wspólne Moduły z `aura3d-aga-engine` (`v2.0.3` — Współdzielony HAL, Audio & IPC)
+- **Warstwa Sprzętowa AGA (`640×480 Non-Interlaced`):** `gfx_engine.i`, `c2p_chunky.i`, `fast_clear.i`, `thea1200_hw.i`.
+- **Komunikacja Międzysilnikowa & I/O:** `engine_ipc.i` (`ABI v2.0`) oraz `disk_loader.i`.
+- **Bezprzerwaniowy System Audio Paula DMA (`28 kHz`):** `paula_hal.i`, `paula_mixer.i`, `paula14_dsp.i`.

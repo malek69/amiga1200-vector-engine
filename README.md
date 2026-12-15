@@ -83,3 +83,9 @@
 - **`tools/build_highpoly_scenes.py` & `tools/obj_to_hp_mesh.py`** — generatory wysokopoligonowych siatek 3D z automatyczną korekcją kierunku normalnych (*outward winding*) dla w pełni domkniętych brył.
 - **`tools/build_engine.py`** — samodzielny skrypt kompilacji binarki `VectorEngine3D` oraz auto-bootowalnej paczki `.zip`.
 - **`tools/audio_conv.py` & `tools/mod_synth.py`** — narzędzia konwersji audio oraz syntezy 4-kanałowych utworów ProTracker `.MOD` i efektów SFX.
+
+---
+
+## Nowości w Silniku `v2.0.3` — Izolacja Rdzenia Wektorowego & Nowy System Dźwiękowy Paula DMA
+- **100% czysty rdzeń wektorowy (`src/vector_engine_unified.i`):** usunięto wszystkie zależności i siatki konkretnych gier (`0` symboli `fs2_*`), wydzielając je do warstwy aplikacji.
+- **Nowy bezprzerwaniowy system audio Paula (`src/paula_hal.i` + `src/paula_mixer.i`):** podwójne buforowanie DMA `28 kHz` z synchronizacją sprzętową `INTREQR` (`8192 B` na półbufor) bez konfliktów Level 4 IRQ.

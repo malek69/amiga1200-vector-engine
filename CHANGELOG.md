@@ -96,3 +96,7 @@
 | Bad Apple!! AGA (`v1.1.0`) | Median A1200 (`v1.1.1`) | Intrinsic Gravity (`v1.1.0`) | Fluke 1 & 2 (`v1.1.3`) |
 | :---: | :---: | :---: | :---: |
 | <img src="docs/preview.png" width="180"> | <img src="docs/preview_median.png" width="180"> | <img src="docs/preview_ig.png" width="180"> | <img src="screenshots/fluke1.png" width="180"><br><img src="screenshots/fluke2.png" width="180"> |
+
+## [2026-12-15] v2.0.3 — Czysty Rdzeń Wektorowy & Bezprzerwaniowe Audio Paula DMA
+- Usunięto wszystkie zależności od gier z `src/vector_engine_unified.i`.
+- Zintegrowano bezprzerwaniowy podsystem audio `paula_hal.i` + `paula_mixer.i` (`28 kHz` DMA z synchronizacją `INTREQR`).

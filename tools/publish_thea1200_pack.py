@@ -4,7 +4,7 @@ import hashlib, os, shutil, subprocess, tempfile, zipfile
 usb = "/run/media/malek69/EBF6-F1CB"
 moje = os.path.join(usb, "moje dema")
 repo = os.path.expanduser("~/amiga1200-vector-engine")
-out_dir = os.path.join(repo, "releases", "thea1200-pack-v1.0.0")
+out_dir = os.path.join(repo, "releases", "thea1200-stock-v1.0.0-pack")
 os.makedirs(out_dir, exist_ok=True)
 
 demos = [
@@ -23,9 +23,9 @@ with tempfile.TemporaryDirectory() as td:
 
     xml_entries = ['<!-- THEA1200 DEMOS PACK v1.0.0 (malek69) -->\n']
     readme_lines = [
-        "# THEA1200 Demos Pack v1.0.0 (AGA)",
+        "# THEA1200 Demos Pack (for Stock Factory Firmware v1.0.0)",
         "",
-        "Zestaw 5 dem scenowych AGA przygotowanych i przetestowanych dla **THEA1200** oraz **Amiberry** (`CPU=68040`, `JIT=TRUE`, `FAST_RAM=8`, `CHIPSET=AGA`).",
+        "Zestaw 5 dem scenowych AGA przygotowanych i przetestowanych specjalnie dla **fabrycznego THEA1200 prosto z pudełka (firmware v1.0.0, bez aktualizacji systemu)** oraz **Amiberry** (`CPU=68040`, `JIT=TRUE`, `FAST_RAM=8`, `CHIPSET=AGA`).",
         "",
         "## Zawartość paczki",
         "",
@@ -61,7 +61,7 @@ with tempfile.TemporaryDirectory() as td:
     open(os.path.join(cfg_dir, "whdload_db_append.xml"), "w", encoding="utf-8").write("".join(xml_entries))
     open(os.path.join(td, "README_THEA1200.md"), "w", encoding="utf-8").write("\n".join(readme_lines) + "\n")
 
-    zip_path = os.path.join(out_dir, "THEA1200_Demos_Pack_v1.0.0.zip")
+    zip_path = os.path.join(out_dir, "THEA1200_Stock_v1.0.0_Demos_Pack.zip")
     if os.path.exists(zip_path): os.remove(zip_path)
     with zipfile.ZipFile(zip_path, "w", zipfile.ZIP_DEFLATED) as zf:
         for r, dirs, files in os.walk(td):
@@ -76,11 +76,11 @@ subprocess.run(["git", "add", "tools/publish_thea1200_pack.py", "tools/run_orig_
 subprocess.run(["git", "commit", "-m", "Add THEA1200 Demos Pack v1.0.0 builder and release scripts"], cwd=repo, check=False)
 subprocess.run(["git", "push"], cwd=repo, check=False)
 
-tag = "thea1200-pack-v1.0.0"
+tag = "thea1200-stock-v1.0.0-pack"
 subprocess.run(["gh", "release", "delete", tag, "--yes"], cwd=repo, check=False)
 subprocess.run([
     "gh", "release", "create", tag,
-    os.path.join(out_dir, "THEA1200_Demos_Pack_v1.0.0.zip"),
-    "--title", "THEA1200 Demos Pack v1.0.0 (AGA)",
-    "--notes", "Kompletna paczka 5 dem AGA dla THEA1200 i Amiberry (Bad Apple!!, Median, Intrinsic Gravity, Fluke, Fluke 2) wraz z gotową konfiguracją whdload_db.xml i instrukcją instalacji."
+    os.path.join(out_dir, "THEA1200_Stock_v1.0.0_Demos_Pack.zip"),
+    "--title", "THEA1200 Demos Pack (for Stock Factory Firmware v1.0.0)",
+    "--notes", "Kompletna paczka 5 dem AGA dla fabrycznego THEA1200 prosto z pudełka (firmware v1.0.0 bez upgrade'u) oraz Amiberry (Bad Apple!!, Median, Intrinsic Gravity, Fluke, Fluke 2) wraz z gotową konfiguracją whdload_db.xml i instrukcją instalacji."
 ], cwd=repo, check=True)

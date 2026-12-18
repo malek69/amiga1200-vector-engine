@@ -1,5 +1,5 @@
 ; ============================================================================
-; AMIGA 1200 / THEA1200 UNIFIED 3D VECTOR ENGINE v2.0.0
+; AMIGA 1200 / THEA1200 UNIFIED 3D VECTOR ENGINE v2.0.3
 ; 640x256 PAL AGA Hi-Res (256 Colors) | Gouraud + Phong | 3D Star Tunnel
 ; ============================================================================
         machine 68040
@@ -346,3 +346,6 @@ pt_silence_word: dc.l 0
 chunky_buf:     ds.b 307200
 zbuf_3d:        ds.b 614400
 morph_verts_buf: ds.b 4096
+
+vec_cockpit_mode: dc.b 0
+    even

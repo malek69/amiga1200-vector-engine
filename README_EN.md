@@ -22,12 +22,12 @@
 | :---: | :---: | :---: | :---: |
 | <img src="docs/v2_01.png" width="210"> | <img src="docs/v2_02.png" width="210"> | <img src="docs/v2_03.png" width="210"> | <img src="docs/v2_04.png" width="210"> |
 
-## Archived Showcase Demos (Releases v1.1.0 – v1.1.3)
+## AGA Showcase Demos (`640×480` Non-Interlaced & `320×256`)
 
 | Median A1200 v1.1.1 | Bad Apple!! A1200 v1.1.0 | Intrinsic Gravity (Still) v1.1.2 |
 | :---: | :---: | :---: |
 | ![Median](docs/preview_median.png) | ![Bad Apple](docs/preview.png) | ![Intrinsic Gravity](docs/preview_ig.png) |
-| **Standard `020` (`320x256`):** [.LHA](https://github.com) · [.ZIP](https://github.com)<br>**Hi-Res (`640x256`):** [.LHA](https://github.com) · [.ZIP](https://github.com)<br>**`MC68060` (`640x512`):** [.LHA](https://github.com) · [.ZIP](https://github.com) | **Standard `020` (`320x256`):** [.LHA](https://github.com) · [.ZIP](https://github.com)<br>**Hi-Res (`640x256`):** [.LHA](https://github.com) · [.ZIP](https://github.com)<br>**`MC68060` (`640x512`):** [.LHA](https://github.com) · [.ZIP](https://github.com) | **Standard `020` (`320x256`):** [.LHA](https://github.com) · [.ZIP](https://github.com)<br>**Hi-Res (`640x256`):** [.LHA](https://github.com) · [.ZIP](https://github.com)<br>**`MC68060` (`640x512`):** [.LHA](https://github.com) · [.ZIP](https://github.com) |
+| **THEA1200 (`640×480` Non-Interlaced AGA):** [THEA1200 Stock Pack](https://github.com)<br>**Archive v1.1.0 (`320x256` / `640x256` / `640x512`):** [Releases v1.1.0](https://github.com) | **THEA1200 (`640×480` Non-Interlaced AGA):** [THEA1200 Stock Pack](https://github.com)<br>**Archive v1.1.0 (`320x256` / `640x256` / `640x512`):** [Releases v1.1.0](https://github.com) | **THEA1200 (`640×480` Non-Interlaced AGA):** [THEA1200 Stock Pack](https://github.com)<br>**Archive v1.1.0 (`320x256` / `640x256` / `640x512`):** [Releases v1.1.0](https://github.com) |
 
 | Fluke Tribute v1.1.3 | FLUKE II — The Sequel v1.1.3 |
 | :---: | :---: |

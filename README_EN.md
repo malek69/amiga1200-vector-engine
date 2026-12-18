@@ -2,16 +2,11 @@
 
 ![Logo](docs/engine_logo_v5.png)
 
-# Amiga 1200 / THEA1200 Unified Vector Engine v2.0.3
+# Amiga 1200 / THEA1200 Unified Vector Engine v2.0.0
 
 **Bare-metal unified 3D AGA vector engine (Gouraud + Phong + 16-bit Z-Buffer + 3D Particles, `640×480` Non-Interlaced AGA @ 50 FPS (MC68040))** (*malek69 & Gemini AI, 2026*)
 
-## Ready-to-Run Pack for Stock THEA1200 (Factory Firmware v1.0.0)
-
-* **Download USB Pack (`.ZIP`):** [`THEA1200_Stock_v1.0.0_Demos_Pack.zip`](https://github.com) — 6 verified AGA demos (*Bad Apple!!*, *Median*, *Intrinsic Gravity*, *Fluke*, *Fluke 2*, *VectorEngine3D v2.0.3*) + `whdload_db_append.xml` entries for **out-of-the-box THEA1200 (factory firmware v1.0.0, no upgrade required)** and **AGS (`DH9:SHARED`)**.
-* **Hardware Notes & AGS Safe Tuning:** [THEA1200_TECHNICAL_NOTES.md](THEA1200_TECHNICAL_NOTES.md)
-
-## v2.0.3 Tech Demo Showcase & Download
+## v2.0.0 Tech Demo Showcase & Download
 
 **Natywny tryb AGA `640×480` Non-Interlaced (8 bitplanów = 256 kolorów)** • **Podwójne buforowanie (`AllocScreenBuffer` / `ChangeScreenBuffer`)** • **16-bitowy Z-Bufor** • **Uniwersalne audio Paula DMA: MP3 / OGG / WAV / FLAC → 8-bit PCM (`tools/audio_conv.py`), strumieniowe PCM + SFX oraz 31-samplowe `.MOD` (`50 Hz VBL`)**
 

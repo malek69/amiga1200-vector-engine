@@ -1,5 +1,6 @@
 CIAAPRA equ $bfe001
 sys_takeover:
+	move.w #$000f,$dff180
         movem.l d0-d7/a0-a6,-(sp)
         lea     $dff000,a5
         move.w  #$7fff,$096(a5)
@@ -15,10 +16,14 @@ sys_takeover:
         add.l   #38400,d0
         add.l   #38400,d1
         dbf     d2,.ib_lp
+        lea     bpl_buf_a,a0
+        move.w  #9599,d0
+.tp:    move.l  #$f0f0f0f0,(a0)+
+        dbf     d0,.tp
         bsr.w   swap_buffers
         move.l  #copper_list,$080(a5)
         move.w  d0,$088(a5)
-        move.w  #$83d0,$096(a5)
+        move.w  #$83c0,$096(a5)
         movem.l (sp)+,d0-d7/a0-a6
         moveq   #1,d0
         rts
@@ -90,8 +95,8 @@ swap_ready: dc.b 0,0
         section cop_chip,data_c
         even
 copper_list:
-        dc.w    $0106,$0c00,$01fc,$0003,$008e,$2c81,$0090,$1cc1
-        dc.w    $0092,$003c,$0094,$00d4,$0108,$0050,$010a,$0050
+        dc.w    $0106,$0c00,$010c,$0011,$01fc,$0003,$008e,$2c81,$0090,$1cc1
+        dc.w    $0092,$003c,$0094,$00cc,$0108,$0050,$010a,$0050
         dc.w    $0102,$0000,$0104,$0024
 cop_bpls:
         dc.w    $00e0,0,$00e2,0,$00e4,0,$00e6,0

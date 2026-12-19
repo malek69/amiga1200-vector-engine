@@ -6,6 +6,7 @@
         section code,code
 
 start:
+
         movem.l d0-a6,-(sp)
         tst.l   d0
         bne.s   .standalone
@@ -26,7 +27,6 @@ start:
         bsr.w   load_aga_256_palette
         bsr.w   pt_init
         move.w  #$820f,$dff096
-        bsr.w   pt_init
 
 
 
@@ -61,6 +61,10 @@ main_loop:
         move.l  d0,a2
         jsr     (a2)
 .no_mod:
+        tst.l   vec_ipc_active_ptr(pc)
+        bne.s   .skip_lmod
+        bsr.w   pt_music
+.skip_lmod:
         lea     chunky_buf,a0
         move.w  #19199,d0
         moveq   #0,d1

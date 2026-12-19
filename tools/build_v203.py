@@ -34,7 +34,7 @@ with tempfile.TemporaryDirectory() as td:
     os.makedirs(pd, exist_ok=True)
     shutil.copy2(exe_p, os.path.join(pd, "VECTOR_ENGINE"))
     subprocess.run(["vasmm68k_mot", "-m68020", "-Fhunkexe", "-kick1hunks", "-no-opt", "-nosym", "-I.", "whdload_slave.s", "-o", os.path.join(pd, "VectorEngine3D_AGA.slave")], cwd=src_d, check=True)
-    open(os.path.join(pr, "VectorEngine3D_AGA.info"), "wb").write(mk_ico(4, "WHDLoad", ("SLAVE=VectorEngine3D_AGA.slave", "NoMMU")))
+    open(os.path.join(pr, "VectorEngine3D_AGA.info"), "wb").write(mk_ico(4, "WHDLoad", ("SLAVE=VectorEngine3D_AGA.slave", "Data=VectorEngine3D_AGA", "NoMMU")))
     open(os.path.join(pd, "VectorEngine3D_AGA.info"), "wb").write(mk_ico(4, "WHDLoad", ("SLAVE=VectorEngine3D_AGA.slave", "NoMMU")))
 
     lha_out = os.path.join(rel_d, "VectorEngine3D_AGA_v2.0.3.lha")

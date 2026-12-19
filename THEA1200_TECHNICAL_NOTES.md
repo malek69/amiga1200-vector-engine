@@ -1,6 +1,6 @@
 # Notatki techniczne: THEA1200 (Firmware v1.0.0 – v1.0.5), WHDLoad & AGS
 
-Zebrane i zweryfikowane zasady działania fabrycznego oprogramowania **THEA1200 (v1.0.0 – v1.0.5 (Amiberry Lite 5.8.10 na Allwinner H6))**, emulatora **Amiberry 4.4.0** oraz paczki **Amiga Game Selector (AGS)**.
+Zebrane i zweryfikowane zasady działania fabrycznego oprogramowania **THEA1200 (v1.0.0 – v1.0.5 (Amiberry Lite 5.8.10 na Allwinner H6))**, emulatora **Amiberry Lite 5.8.10** oraz paczki **Amiga Game Selector (AGS)**.
 
 ---
 
@@ -18,7 +18,7 @@ Zebrane i zweryfikowane zasady działania fabrycznego oprogramowania **THEA1200 
 * **Kompilacja `.slave` w `vasmm68k_mot`:** zawsze używać flag **`-m68020 -Fhunkexe -kick1hunks -no-opt -nosym`**. Brak `-no-opt` powoduje wygenerowanie sekcji `HUNK_RELOC32` (`$03EC`), przez co WHDLoad odrzuca plik `.slave`.
 * **Brak `movec` w `.slave`:** kod `.slave` pod WHDLoad wykonuje się w trybie użytkownika (*User Mode*) — użycie uprzywilejowanej instrukcji `movec cacr,d0` wyrzuca wyjątek `Illegal Instruction ($10)` na 68040.
 * **Struktura `.lha` dla WHDBoot:** paczka `.lha` **nie może** zawierać katalogu `S/startup-sequence`, w przeciwnym razie THEA1200 uruchomi CLI zamiast WHDLoad.
-* **Baza `whdload_db.xml`:** każdy plik `.lha` na pendrive USB musi mieć wpis w `THEA1200/whdboot/game-data/whdload_db.xml` z dokładną sumą kontrolną **SHA-1** (`CHIPSET=AGA`, `CPU=68040`, `JIT=TRUE`, `FAST_RAM=8`).
+* **Baza `whdload_db.xml`:** opcjonalnie: aby wymusić flagi sprzętowe bez ręcznej konfiguracji w Media Access, dodaj wpis w `THEA1200/whdboot/game-data/whdload_db.xml` z dokładną sumą kontrolną **SHA-1** (`CHIPSET=AGA`, `CPU=68040`, `JIT=TRUE`, `FAST_RAM=8`).
 
 ---
 

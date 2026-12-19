@@ -210,7 +210,7 @@ pt_smp_rpts: ds.l 32
 pt_smp_rlns: ds.w 32
 pt_smp_vols: ds.b 32
 pt_wait_raster:
-    moveq   #12,d1
+    moveq   #4,d1
 .wr_lp:
     move.b  $dff006,d0
 .wr_sm:

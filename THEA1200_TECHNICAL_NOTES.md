@@ -1,19 +1,7 @@
-# THEA1200 (v1.0.5) — Zweryfikowane wytyczne techniczne (100% Hardware-Tested)
+# THEA1200 (v1.0.5) — Wytyczne techniczne
 
-1. **Struktura pendrive'a USB (obowiązkowa):**
-   - Tablica partycji **MBR** (`dos`), system plików **FAT32** lub **exFAT**, maks. **255 pozycji** w jednym katalogu.
-   - Katalog główny USB musi zawierać kompletny folder `THEA1200/` (w tym `Kickstarts/` z 16 plikami ROM + `.RTB`, `whdboot/boot-data.zip`, `whdboot/WHDLoad` oraz `whdboot/game-data/whdload_db.xml` z dopisanym **SHA-1** pliku `.lha`).
-
-2. **Struktura archiwum `.lha` (zweryfikowana z działającymi `Bad Apple!!` i `Median`):**
-   - Brak katalogu `S/` (`startup-sequence`) wewnątrz archiwum.
-   - Podwójna ikona `WBPROJECT` (typ `4`, `Default Tool=WHDLoad`, ToolTypes: `SLAVE=<nazwa>.slave`, `NoMMU`): zarówno `Nazwa.info` na poziomie głównym, jak i `Nazwa/Nazwa.info` w podkatalogu.
-
-3. **Nagłówek i kod `.slave` WHDLoad:**
-   - Kompilacja bez relokacji: `vasmm68k_mot -m68020 -Fhunkexe -kick1hunks -no-opt -nosym`.
-   - `ws_Flags = $0026` (flaga `$0036` blokuje start części dem na THEA1200).
-   - `ws_ExpMem <= $00680000` (**6.5 MB / 6656 KB** — wartość `8 MB` `$00800000` powoduje błąd `ExpMem`).
-   - Zakaz instrukcji `movec vbr` w trybie User Mode (wektor VBL wpisywać w `$6c.w`), tablica hunków `hb` >= 32 sloty (`dcb.l 32,0`), wyjście przez `pea 0.w` (`TDREASON_OK`).
-
-4. **Tryb graficzny AGA 640x480 pod WHDLoad:**
-   - Bez przeplotu (`BPLCON0 = $8210`, `DIWSTOP = $1cc1`, `BPL1MOD = $0050`, `BPL2MOD = $0050`).
-   - Ignorować odczyt `CIAAPRA` (Fire/LMB) przez pierwsze 50 klatek (1 s) po starcie z karuzeli.
+1. **Pendrive USB:** partycje MBR, system plików FAT32 lub exFAT (maks. 255 pozycji w folderze).
+2. **Katalog główny:** wymaga folderu THEA1200/ z plikami ROM, `.RTB` oraz bazą `whdload_db.xml` zawierającą sumy SHA-1 archiwów.
+3. **Formaty wydań:** `.lha` (bez `S/`) dla THEA1200 i Amiberry WHDBoot; `*_FSUAE.zip` (z `S/startup-sequence`) dla emulatorów FS-UAE i WinUAE.
+4. **Parametry WHDLoad:** limit pamięci `ws_ExpMem <= $00780000` (7.5 MB), flagi `$0026` lub `$0036`, tablica hunków na min. 32 sloty oraz brak instrukcji `movec vbr` w trybie użytkownika.
+5. **Grafika AGA 640x480:** bez przeplotu (`BPLCON0 = $8210`, `BPL1MOD/BPL2MOD = $0050`), z blokadą odczytu Fire/LMB przez pierwszą sekundę.

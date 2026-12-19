@@ -11,7 +11,7 @@ c2p_640x480_to_aga:
     move.l  draw_bpl2(pc),a2
     move.l  draw_bpl3(pc),a3
     move.l  draw_bpl4(pc),a4
-    move.w  #239,d7
+    move.w  #479,d7
 .p1_y:
     moveq   #79,d6
 .p1_x:
@@ -79,11 +79,6 @@ c2p_640x480_to_aga:
     lsr.l   #8,d1
     move.b  d1,(a1)+
     dbf     d6,.p1_x
-    lea     640(a0),a0
-    lea     80(a1),a1
-    lea     80(a2),a2
-    lea     80(a3),a3
-    lea     80(a4),a4
     dbf     d7,.p1_y
 
     lea     chunky_buf,a0
@@ -91,7 +86,7 @@ c2p_640x480_to_aga:
     move.l  draw_bpl6(pc),a2
     move.l  draw_bpl7(pc),a3
     move.l  draw_bpl8(pc),a4
-    move.w  #239,d7
+    move.w  #479,d7
 .p2_y:
     moveq   #79,d6
 .p2_x:
@@ -159,11 +154,6 @@ c2p_640x480_to_aga:
     lsr.l   #8,d1
     move.b  d1,(a1)+
     dbf     d6,.p2_x
-    lea     640(a0),a0
-    lea     80(a1),a1
-    lea     80(a2),a2
-    lea     80(a3),a3
-    lea     80(a4),a4
     dbf     d7,.p2_y
 
     movem.l (sp)+,d0-d7/a0-a6

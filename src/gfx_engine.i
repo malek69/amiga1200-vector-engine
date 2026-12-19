@@ -1,130 +1,313 @@
-CIAAPRA equ $bfe001
+; src/gfx_engine.i - Wspolny modul HAL 640x480 NON-INTERLACED AGA (v2.0)
+CUSTOM      equ $dff000
+INTENA      equ $09a
+INTREQR     equ $01e
+INTREQ      equ $09c
+DMACON      equ $096
+CIAAPRA     equ $bfe001
 
 sys_takeover:
-        movem.l d0-d7/a0-a6,-(sp)
-        lea     $dff000,a5
-        move.w  #$7fff,$096(a5)
-        move.w  #$7fff,$09a(a5)
-        move.w  #$7fff,$09c(a5)
-        move.l  #bpl_buf_a,d0
-        move.l  #bpl_buf_b,d1
-        lea     disp_bpl1(pc),a0
-        lea     draw_bpl1(pc),a1
-        moveq   #7,d2
-.ib_lp: move.l  d0,(a0)+
-        move.l  d1,(a1)+
-        add.l   #38400,d0
-        add.l   #38400,d1
-        dbf     d2,.ib_lp
-        bsr.w   swap_buffers
-        move.l  #copper_list,$080(a5)
-        move.w  d0,$088(a5)
-        move.w  #$83cf,$096(a5)
-        movem.l (sp)+,d0-d7/a0-a6
+        movem.l d1-d7/a0-a6,-(sp)
+        move.l  #$00039024,scr_disp_id
+
+        move.l  vec_ipc_active_ptr,d0
+        beq.s   .open_own_scr
+        move.l  d0,a0
+        move.w  IPC_FLAGS(a0),d1
+        btst    #0,d1                   ; IPC_F_EMBEDDED
+        beq.s   .open_own_scr
+
+        move.l  IPC_BPL0_PTR(a0),d0
+        beq.s   .open_own_scr
+        move.l  d0,sb_buf0
+        move.l  IPC_BPL1_PTR(a0),sb_buf1
+        move.w  IPC_ACTIVE_BUF(a0),cur_sb_idx
+        move.b  #1,hal_is_embedded
+        bra.w   .ok_ret
+
+.open_own_scr:
+        clr.b   hal_is_embedded
+        move.l  4.w,a6
+
+        lea     gfx_name(pc),a1
+        moveq   #39,d0
+        jsr     -552(a6)
+        move.l  d0,gfx_base
+        beq.w   .fail
+
+        move.l  d0,a6
+        moveq   #15,d0                  ; SETCHIPREV_AA
+        jsr     -888(a6)
+
+        move.l  4.w,a6
+        lea     int_name(pc),a1
+        moveq   #39,d0
+        jsr     -552(a6)
+        move.l  d0,int_base
+        beq.w   .fail
+
+        move.l  int_base(pc),a6
+        sub.l   a0,a0
+        lea     scr_tags(pc),a1
+        jsr     -612(a6)
+        move.l  d0,scr_ptr
+        bne.s   .scr_ok
+
+        move.l  #$00008000,scr_disp_id
+        sub.l   a0,a0
+        lea     scr_tags(pc),a1
+        jsr     -612(a6)
+        move.l  d0,scr_ptr
+        beq.w   .fail
+
+        move.l  scr_ptr(pc),a0
+        lea     44(a0),a1
+        move.l  36(a1),a2
+        move.w  #112,10(a2)
+        jsr     -378(a6)
+        jsr     -390(a6)
+.scr_ok:
+
+        move.l  int_base(pc),a6
+        move.l  scr_ptr(pc),a0
+        sub.l   a1,a1
+        moveq   #1,d0
+        jsr     -768(a6)
+        move.l  d0,sb_buf0
+        beq.w   .fail_cleanup
+
+        move.l  scr_ptr(pc),a0
+        sub.l   a1,a1
+        moveq   #0,d0
+        jsr     -768(a6)
+        move.l  d0,sb_buf1
+        beq.w   .fail_cleanup
+
+        move.l  d0,a0
+        move.l  (a0),a2
+        lea     8(a2),a2
+        lea     draw_bpl1(pc),a4
+        moveq   #7,d1
+.gp_lp: move.l  (a2)+,(a4)+
+        dbf     d1,.gp_lp
+        move.w  #1,cur_sb_idx
+
+        move.l  vec_ipc_active_ptr,d0
+        beq.s   .no_ipc_fill
+        move.l  d0,a0
+        move.l  sb_buf0(pc),IPC_BPL0_PTR(a0)
+        move.l  sb_buf1(pc),IPC_BPL1_PTR(a0)
+        move.w  #1,IPC_ACTIVE_BUF(a0)
+.no_ipc_fill:
+        move.l  vec_ipc_active_ptr,d0
+        beq.s   .pal_skip_vec
+        move.l  d0,a2
+        move.l  IPC_PAL_PTR(a2),d1
+        beq.s   .pal_skip_vec
+        move.l  scr_ptr(pc),a0
+        lea     44(a0),a0
+        move.l  d1,a1
+        move.l  gfx_base(pc),a6
+        jsr     -882(a6)
+.pal_skip_vec:
+        move.w  #$0020,$dff096
+
+        move.l  4.w,a6
+        moveq   #5,d0
+        lea     vbl_int_node(pc),a1
+        jsr     -168(a6)
+        move.b  #1,vbl_srv_on
+
+.ok_ret:
+        movem.l (sp)+,d1-d7/a0-a6
         moveq   #1,d0
         rts
 
+.fail_cleanup:
+        bsr.s   sys_restore
+.fail:
+        movem.l (sp)+,d1-d7/a0-a6
+        moveq   #0,d0
+        rts
+
 sys_restore:
-        move.w  #$000f,$dff096
+        movem.l d0-d7/a0-a6,-(sp)
+        tst.b   hal_is_embedded
+        bne.w   .done_rst
+
+        tst.b   vbl_srv_on
+        beq.s   .no_vs
+        move.l  4.w,a6
+        moveq   #5,d0
+        lea     vbl_int_node(pc),a1
+        jsr     -174(a6)
+        clr.b   vbl_srv_on
+.no_vs:
+        move.w  #$8020,$dff096
+        move.l  int_base(pc),a6
+        move.l  sb_buf1(pc),d0
+        beq.s   .f_sb0
+        move.l  scr_ptr(pc),a0
+        move.l  d0,a1
+        jsr     -774(a6)
+        clr.l   sb_buf1
+.f_sb0: move.l  sb_buf0(pc),d0
+        beq.s   .f_sc
+        move.l  scr_ptr(pc),a0
+        move.l  d0,a1
+        jsr     -774(a6)
+        clr.l   sb_buf0
+.f_sc:  move.l  scr_ptr(pc),d0
+        beq.s   .no_sc
+        move.l  d0,a0
+        move.l  int_base(pc),a6
+        jsr     -66(a6)
+        clr.l   scr_ptr
+.no_sc: move.l  gfx_base(pc),d0
+        beq.s   .no_gf
+        move.l  d0,a1
+        move.l  4.w,a6
+        jsr     -414(a6)
+        clr.l   gfx_base
+.no_gf: move.l  int_base(pc),d0
+        beq.s   .no_in
+        move.l  d0,a1
+        move.l  4.w,a6
+        jsr     -414(a6)
+        clr.l   int_base
+.no_in:
+.done_rst:
+        movem.l (sp)+,d0-d7/a0-a6
         rts
 
 wait_vbl:
+        movem.l d0-d1/a0-a2/a6,-(sp)
         tst.b   swap_ready
-        beq.s   .wv_w
+        beq.s   .wv_t
         clr.b   swap_ready
-        bsr.s   swap_buffers
-.wv_w:  move.l  $dff004,d0
-        and.l   #$1ff00,d0
-        cmp.l   #$12000,d0
-        bne.s   .wv_w
+        move.l  sb_buf0(pc),a1
+        tst.w   cur_sb_idx
+        beq.s   .sb_ok
+        move.l  sb_buf1(pc),a1
+.sb_ok: move.l  scr_ptr(pc),a0
+        move.l  int_base(pc),a6
+        jsr     -780(a6)
+        eor.w   #1,cur_sb_idx
+        move.l  sb_buf0(pc),a0
+        tst.w   cur_sb_idx
+        beq.s   .dr_ok
+        move.l  sb_buf1(pc),a0
+.dr_ok: move.l  (a0),a2
+        lea     8(a2),a2
+        lea     draw_bpl1(pc),a4
+        moveq   #7,d1
+.sw_p:  move.l  (a2)+,(a4)+
+        dbf     d1,.sw_p
+.wv_t:  move.l  gfx_base(pc),a6
+        jsr     -270(a6)
         addq.l  #1,vbl_tick
+        movem.l (sp)+,d0-d1/a0-a2/a6
         rts
 
 swap_buffers:
-        lea     disp_bpl1(pc),a0
-        lea     draw_bpl1(pc),a1
-        lea     cop_bpls,a2
-        moveq   #7,d0
-.sw_lp: move.l  (a0),d1
-        move.l  (a1),(a0)+
-        move.l  d1,(a1)+
-        move.w  d1,6(a2)
-        swap    d1
-        move.w  d1,2(a2)
-        addq.l  #8,a2
-        dbf     d0,.sw_lp
         rts
+
+        cnop    0,4
+vbl_tick:        dc.l 0
+vbr_base:        dc.l 0
+swap_ready:      dc.b 0
+hal_is_embedded: dc.b 0
+int_base:        dc.l 0
+gfx_base:        dc.l 0
+scr_ptr:         dc.l 0
+sb_buf0:         dc.l 0
+sb_buf1:         dc.l 0
+cur_sb_idx:      dc.w 0
+int_name:        dc.b "intuition.library",0
+gfx_name:        dc.b "graphics.library",0
+        cnop    0,4
+
+scr_tags:
+        dc.l    $80000023,640
+        dc.l    $80000024,480
+        dc.l    $80000025
+scr_depth_val:
+        dc.l    8
+        dc.l    $8000002d,$000f
+        dc.l    $80000032
+scr_disp_id:
+        dc.l    $00039024
+        dc.l    $80000038,1
+        dc.l    $80000039,1
+        dc.l    $8000003a,0
+        dc.l    $8000003b,0
+        dc.l    $8000003c,1
+        dc.l    0,0
+vbl_int_node:
+        dc.l    0,0
+        dc.b    2,0                     ; NT_INTERRUPT, pri 0
+        dc.l    vbl_srv_name
+        dc.l    0
+        dc.l    vbl_music_server
+vbl_srv_name:
+        dc.b    "Vec3D_MOD_50Hz",0
+vbl_srv_on:
+        dc.b    0,0
+        even
+vbl_music_server:
+        movem.l d0-d7/a0-a6,-(sp)
+        bsr.w   pt_music
+        movem.l (sp)+,d0-d7/a0-a6
+        moveq   #0,d0
+        rts
+
+        even
 
 load_aga_256_palette:
-        movem.l d0-d4/a0-a2,-(sp)
-        moveq   #0,d2
-.wp_bk: move.w  d2,d0
-        lsl.w   #8,d0
-        lsl.w   #5,d0
-        move.w  d0,d4
-        or.w    #$0c00,d0               ; LOCT=0 (gorne 12 bitow)
-        move.w  d0,$dff106
-        lea     $dff180,a2
-        move.l  a0,a1
-        moveq   #31,d1
-.wp_hi: move.b  (a1),d0
-        and.w   #$00f0,d0
-        lsl.w   #4,d0
-        move.b  4(a1),d3
-        and.w   #$00f0,d3
-        or.w    d3,d0
-        move.b  8(a1),d3
-        lsr.w   #4,d3
-        or.w    d3,d0
-        move.w  d0,(a2)+
-        lea     12(a1),a1
-        dbf     d1,.wp_hi
-
-        or.w    #$0e00,d4               ; LOCT=1 (dolne 12 bitow)
-        move.w  d4,$dff106
-        lea     $dff180,a2
-        moveq   #31,d1
-.wp_lo: move.b  (a0),d0
-        and.w   #$000f,d0
-        lsl.w   #8,d0
-        move.b  4(a0),d3
-        and.w   #$000f,d3
-        lsl.w   #4,d3
-        or.w    d3,d0
-        move.b  8(a0),d3
-        and.w   #$000f,d3
-        or.w    d3,d0
-        move.w  d0,(a2)+
-        lea     12(a0),a0
-        dbf     d1,.wp_lo
-
-        addq.w  #1,d2
-        cmp.w   #8,d2
-        blt.w   .wp_bk
-        move.w  #$0c00,$dff106
-        movem.l (sp)+,d0-d4/a0-a2
+        movem.l d0-d2/a0-a2/a6,-(sp)
+        tst.l   scr_ptr
+        beq.s   .pal_dn
+        lea     rgb32_dyn_buf,a1
+        move.w  #256,(a1)+
+        clr.w   (a1)+
+        move.w  #255,d0
+.pl_lp: moveq   #0,d1
+        move.b  (a0)+,d1
+        move.l  d1,d2
+        lsl.l   #8,d2
+        or.l    d2,d1
+        move.l  d1,d2
+        swap    d2
+        or.l    d2,d1
+        move.l  d1,(a1)+
+        moveq   #0,d1
+        move.b  (a0)+,d1
+        move.l  d1,d2
+        lsl.l   #8,d2
+        or.l    d2,d1
+        move.l  d1,d2
+        swap    d2
+        or.l    d2,d1
+        move.l  d1,(a1)+
+        moveq   #0,d1
+        move.b  (a0)+,d1
+        move.l  d1,d2
+        lsl.l   #8,d2
+        or.l    d2,d1
+        move.l  d1,d2
+        swap    d2
+        or.l    d2,d1
+        move.l  d1,(a1)+
+        dbf     d0,.pl_lp
+        clr.l   (a1)+
+        move.l  scr_ptr(pc),a0
+        lea     44(a0),a0
+        lea     rgb32_dyn_buf,a1
+        move.l  gfx_base(pc),a6
+        jsr     -882(a6)
+.pal_dn:
+        movem.l (sp)+,d0-d2/a0-a2/a6
         rts
 
-vbl_tick:   dc.l 0
-scr_ptr:    dc.l 0
-gfx_base:   dc.l 0
-swap_ready: dc.b 0,0
-
-        section cop_chip,data_c
-        even
-copper_list:
-        dc.w    $0106,$0c00,$010c,$0011,$01fc,$0003,$008e,$2c81,$0090,$1cc1
-        dc.w    $0092,$0038,$0094,$00c8,$0108,$0050,$010a,$0050
-        dc.w    $0102,$0000,$0104,$0024
-cop_bpls:
-        dc.w    $00e0,0,$00e2,0,$00e4,0,$00e6,0
-        dc.w    $00e8,0,$00ea,0,$00ec,0,$00ee,0
-        dc.w    $00f0,0,$00f2,0,$00f4,0,$00f6,0
-        dc.w    $00f8,0,$00fa,0,$00fc,0,$00fe,0
-        dc.w    $0100,$8210,$ffff,$fffe
-
-        section bpl_chip,bss_c
-        even
-bpl_buf_a: ds.b 307200
-bpl_buf_b: ds.b 307200
-        section code,code
+        cnop    0,4
+rgb32_dyn_buf:  ds.l 1+(256*3)+1

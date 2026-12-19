@@ -696,7 +696,7 @@ vec_draw_letterbox:
 .vh1:   move.l  d1,(a0)+
         dbf     d0,.vh1
         lea     chunky_buf+416*640,a0
-        move.w  #64*160-1,d0
+        move.w  #44*160-1,d0
 .vh2:   move.l  d1,(a0)+
         dbf     d0,.vh2
         rts

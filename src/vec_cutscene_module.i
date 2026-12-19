@@ -131,8 +131,6 @@ af_dyn_poly:     ds.w 128
 ; ---------------------------------------------------------------------------
 vec_launch_external_v130:
     movem.l d1-d7/a1-a6,-(sp)
-    move.l  vec_ipc_active_ptr(pc),d0
-    beq.s   .vle_no_ipc
     bsr.w   vec_ipc_validate
     tst.l   d0
     bmi.s   .vle_done
@@ -162,14 +160,8 @@ vec_launch_external_v130:
     jsr     -414(a6)                ; CloseLibrary()
 .vle_done:
     move.l  vec_ipc_active_ptr(pc),a0
-    move.l  a0,d0
-    beq.s   .vle_no_ipc
     moveq   #0,d0
     move.w  IPC_STATUS_OUT(a0),d0
-    bra.s   .vle_ret
-.vle_no_ipc:
-    moveq   #-1,d0
-.vle_ret:
     movem.l (sp)+,d1-d7/a1-a6
     rts
 

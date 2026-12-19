@@ -7,14 +7,26 @@ Kompletny przewodnik tworzenia i uruchamiania własnych dem oraz gier AGA w form
 
 ---
 
-## 1. Wymagania sprzętowe i nośnik USB (THEA1200 v1.0.5)
-* **Procesor i pamięć:** emulowany MC68020/68040 + FPU, **2 MB Chip RAM** oraz maksymalnie **7.5 MB ExpMem** (`$00780000`). Próba alokacji pełnych `8 MB` (`$00800000`) lub większego bufora powoduje błąd pamięci przy starcie WHDLoad.
-* **System plików USB:** tablica partycji **MBR** (`dos`), format **FAT32** lub **exFAT**, maks. **255 pozycji** w jednym katalogu.
-* **Katalogi na pendrive:** w firmware **v1.0.5** pliki `.lha` można umieścić w dowolnym folderze na nośniku (np. `Demos/`, `Games/` lub katalogu głównym) i uruchamiać bezpośrednio przez **Media Access** — nie ma już wymogu trzymania ich wyłącznie w `Games/`.
-* **Baza `THEA1200/whdboot/game-data/whdload_db.xml` (ważne dla AGA i zegara CPU):**
-  * Chociaż firmware v1.0.5 pozwala uruchomić plik `.lha` bez wpisu w `whdload_db.xml` (na domyślnych ustawieniach), **w przypadku dem AGA oraz produkcji wymagających konkretnego CPU/JIT należy dopisać wpis `<game filename="..." sha1="...">` przed znacznikiem `</whdbooter>` w pliku `THEA1200/whdboot/game-data/whdload_db.xml`**.
-  * Wpis wymusza `CHIPSET=AGA`, `FAST_RAM=8`, dokładny podkatalog `<subpath>` oraz plik `<slave_default>`, a także profil procesora (`CPU=68040` + `JIT=TRUE` dla dem 640×480 lub `CPU=68020` + `JIT=FALSE` dla klasycznych dem 320×256 takich jak *Fluke* i *Fluke 2*).
-  * Gotowe wpisy z sumami SHA-1 znajdują się w pliku `whdload_db_append.xml` wewnątrz paczki [THEA1200_Stock_v1.0.5_Demos_Pack.zip](https://github.com/malek69/amiga1200-vector-engine/releases/download/thea1200-stock-v1.0.5-pack/THEA1200_Stock_v1.0.5_Demos_Pack.zip).
+## 1. Przygotowanie pendrive'a USB — skąd wziąć pliki i kolejność rozpakowania
+
+Aby uruchomić paczki `.lha` na **THEA1200 (Firmware v1.0.5)**, pendrive (partycja **MBR**, system plików **FAT32** lub **exFAT**, maks. **255 plików** w katalogu) wymaga bazy WHDBoot oraz obrazów Kickstart ROM:
+
+1. **Krok 1 — Bazowy pakiet WHDBoot (`THEA1200/`):**
+   * Pobierz oficjalny pakiet **THEA1200 WHDLoad Package** ze strony producenta **Retro Games Ltd.** (`THEA1200-WHDLoad-package-1.0.0.zip`) i rozpakuj jego zawartość bezpośrednio do **katalogu głównego pendrive'a USB** (powstanie folder `THEA1200/whdboot/` zawierający `WHDLoad`, `boot-data.zip`, `save-data/Kickstarts/*.RTB` oraz `game-data/whdload_db.xml`).
+2. **Krok 2 — Obrazy Kickstart ROM (obowiązkowe obok plików `.RTB`):**
+   * Skopiuj oryginalne obrazy ROM Amigi (np. z pakietu *Amiga Forever* lub zgrane z własnej Amigi) do katalogu `THEA1200/whdboot/save-data/Kickstarts/` na pendrive USB pod dokładnymi nazwami odpowiadającymi plikom `.RTB`:
+     * `kick40068.A1200` (Kickstart 3.1 A1200 — kluczowy dla dem AGA)
+     * `kick39106.A1200` (Kickstart 3.0 A1200)
+     * `kick40063.A600` (Kickstart 3.1 A600)
+     * `kick34005.A500` oraz `kick33180.A500` (Kickstart 1.3 / 1.2 A500)
+3. **Krok 3 — Rozpakowanie i podmiana paczki dem AGA (`v1.0.5`):**
+   * Pobierz archiwum [`THEA1200_Stock_v1.0.5_Demos_Pack.zip`](https://github.com/malek69/amiga1200-vector-engine/releases/download/thea1200-stock-v1.0.5-pack/THEA1200_Stock_v1.0.5_Demos_Pack.zip) i rozpakuj je:
+     * Zawartość folderu `demos/` (`*.lha`) skopiuj do katalogu `Demos/` (lub innego dowolnego folderu) na pendrive USB.
+     * Wpisy z pliku `THEA1200/whdboot/game-data/whdload_db_append.xml` wklej na końcu pliku `THEA1200/whdboot/game-data/whdload_db.xml` na pendrive USB tuż przed znacznikiem `</whdbooter>` (wymusza to `CHIPSET=AGA`, `FAST_RAM=8` oraz `CPU=68040` / `JIT=TRUE` dla dem 640×480 lub `CPU=68020` / `JIT=FALSE` dla *Fluke* i *Fluke 2*).
+4. **Krok 4 — Opcjonalnie Amiga Game Selector (AGS):**
+   * Jeśli korzystasz z AGS, skopiuj folder `AGS/` do katalogu głównego USB **przed** wgraniem dem (nie nadpisuj pliku `AGS/Amiga Game Selector.cfg`), a dodatkowe pliki wrzucaj do `AGS/SHARED/` (widoczne wewnątrz systemu jako dysk `DH9:SHARED`).
+
+* **Limity sprzętowe THEA1200 v1.0.5:** **2 MB Chip RAM** oraz maks. **7.5 MB ExpMem** (`$00780000`). Próba alokacji pełnych `8 MB` (`$00800000`) lub większego bufora powoduje błąd pamięci WHDLoad.
 
 ---
 

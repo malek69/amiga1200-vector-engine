@@ -52,7 +52,6 @@ move.l a0,-460(a3)
 move.w #$4ef9,-270(a3)
 lea s_tof(pc),a0
 move.l a0,-268(a3)
-; Wczytaj naglowek Hunk (256 B dla maks. 32 hunkow)
 move.l #256,d0
 moveq #0,d1
 lea _e(pc),a0

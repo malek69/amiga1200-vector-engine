@@ -6,7 +6,6 @@
         section code,code
 
 start:
-
         movem.l d0-a6,-(sp)
         tst.l   d0
         bne.s   .standalone
@@ -26,7 +25,7 @@ start:
         lea     rgb32_256_table+4,a0
         bsr.w   load_aga_256_palette
         bsr.w   pt_init
-        move.w  #$820f,$dff096
+        move.w  #$83cf,$dff096
 
 
 
@@ -255,8 +254,6 @@ main_loop:
         ble.s   .ipc_ok
 
 .chk_exit:
-        cmp.w   #50,demo_tick(pc)
-        blo.w   main_loop
         move.b  $bfec01,d0
         not.b   d0
         ror.b   #1,d0

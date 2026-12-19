@@ -13,6 +13,8 @@ load_file_from_disk:
         move.l  d2,d5                   ; max len
         moveq   #0,d4                   ; bytes read
 
+        cmp.l   #$00f00000,4.w
+        bhs.w   .dl_abort
         move.l  4.w,a6
         jsr     -138(a6)                ; Permit()
         move.w  #$c038,$dff09a          ; Wlacz przerwania dla kontrolera dysku
@@ -50,6 +52,10 @@ load_file_from_disk:
         move.l  4.w,a6
         jsr     -414(a6)                ; CloseLibrary()
 
+.dl_abort:
+        moveq   #0,d0
+        movem.l (sp)+,d1-d7/a0-a6
+        rts
 .dl_sys:
         move.w  #$3fdf,$dff09a          ; Przywroc wylaczne przejecie sprzetu poza VERTB
         move.w  #$8020,$dff09a

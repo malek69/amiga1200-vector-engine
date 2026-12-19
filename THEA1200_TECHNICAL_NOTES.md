@@ -2,13 +2,19 @@
 
 Kompletny przewodnik tworzenia i uruchamiania własnych dem oraz gier AGA w formacie `.lha` na konsoli **THEA1200** (Amiberry Lite 5.8.10, firmware v1.0.5+).
 
+* **Gotowa paczka 5 zweryfikowanych dem AGA (.LHA) dla THEA1200 v1.0.5:**
+  [Pobierz THEA1200_Stock_v1.0.5_Demos_Pack.zip](https://github.com)
+
 ---
 
 ## 1. Wymagania sprzętowe i nośnik USB (THEA1200 v1.0.5)
 * **Procesor i pamięć:** emulowany MC68020/68040 + FPU, **2 MB Chip RAM** oraz maksymalnie **7.5 MB ExpMem** (`$00780000`). Próba alokacji pełnych `8 MB` (`$00800000`) lub większego bufora powoduje błąd pamięci przy starcie WHDLoad.
 * **System plików USB:** tablica partycji **MBR** (`dos`), format **FAT32** lub **exFAT**, maks. **255 pozycji** w jednym katalogu.
-* **Katalogi na pendrive:** w firmware **v1.0.5** pliki `.lha` można umieścić w dowolnym folderze na nośniku (np. `Demos/`, `Games/` lub katalogu głównym) i uruchamiać bezpośrednio przez **Media Access** — nie ma już wymogu trzymania ich wyłącznie w `Games/` ani ręcznego dopisywania każdego pliku do `whdload_db.xml` (wpis w `whdload_db.xml` z sumą **SHA-1** jest opcjonalny i służy jedynie do wymuszenia konkretnych parametrów, np. `CPU=68040`, `JIT=TRUE`).
-* **Kickstart i WHDBoot:** konsola posiada wbudowany pakiet WHDBoot (`WHDLoad`, `boot-data.zip`, pliki `.RTB` oraz obrazy ROM).
+* **Katalogi na pendrive:** w firmware **v1.0.5** pliki `.lha` można umieścić w dowolnym folderze na nośniku (np. `Demos/`, `Games/` lub katalogu głównym) i uruchamiać bezpośrednio przez **Media Access** — nie ma już wymogu trzymania ich wyłącznie w `Games/`.
+* **Baza `THEA1200/whdboot/game-data/whdload_db.xml` (ważne dla AGA i zegara CPU):**
+  * Chociaż firmware v1.0.5 pozwala uruchomić plik `.lha` bez wpisu w `whdload_db.xml` (na domyślnych ustawieniach), **w przypadku dem AGA oraz produkcji wymagających konkretnego CPU/JIT należy dopisać wpis `<game filename="..." sha1="...">` przed znacznikiem `</whdbooter>` w pliku `THEA1200/whdboot/game-data/whdload_db.xml`**.
+  * Wpis wymusza `CHIPSET=AGA`, `FAST_RAM=8`, dokładny podkatalog `<subpath>` oraz plik `<slave_default>`, a także profil procesora (`CPU=68040` + `JIT=TRUE` dla dem 640×480 lub `CPU=68020` + `JIT=FALSE` dla klasycznych dem 320×256 takich jak *Fluke* i *Fluke 2*).
+  * Gotowe wpisy z sumami SHA-1 znajdują się w pliku `whdload_db_append.xml` wewnątrz paczki [THEA1200_Stock_v1.0.5_Demos_Pack.zip](https://github.com).
 
 ---
 
@@ -28,7 +34,7 @@ Aby THEA1200 automatycznie rozpoznał i uruchomił archiwum `.lha` przez WHDBoot
 ---
 
 ## 3. Tryby graficzne AGA (`640×480` vs `320×256`) i wypełniacz wektorowy
-* **Dema bitmapowe / copperowe (`Fluke`, `Fluke 2`):** muszą działać w natywnym **`320×256` AGA** (skalowanie ich do `640×480` rozjeżdża blitter i listy Coppera).
+* **Dema bitmapowe / copperowe (`Fluke`, `Fluke 2`):** muszą działać w natywnym **`320×256` AGA** oraz z profilem **`CPU=68020` / `JIT=FALSE`** w `whdload_db.xml` (skalowanie ich do `640×480` lub zbyt szybki zegar `68040 JIT` rozjeżdża blitter i listy Coppera).
 * **Dema wektorowe `640×480` Non-Interlaced AGA (`Bad Apple!!`, `Median`, `Intrinsic Gravity`):**
   * Pod WHDLoad (bez `intuition.library`) ekran 15 kHz PAL ma `256` widocznych linii. Aby wyświetlić wszystkie `480` linii bez przeplotu i bez ucinania dołu, używamy `BPL1MOD = $0050` i `BPL2MOD = $0050` wraz z `DIWSTOP = $1cc1` (`240 × 160 B = 38 400 B` — dokładnie tyle, ile wynosi rozmiar 1 bitplanu `80 × 480`, co zapobiega wyjściu poza bufor i artefaktom u dołu ekranu).
   * W procedurze kopiującej `copy_fast_to_chip` przy rozmiarze `38 400 B` (`38400 % 48 == 0`) należy unikać nadmiarowego 16-bajtowego zapisu przed początek bufora.
@@ -48,5 +54,5 @@ Aby THEA1200 automatycznie rozpoznał i uruchomił archiwum `.lha` przez WHDBoot
 ---
 
 ## 5. Wydanie na GitHubie (THEA1200 Firmware v1.0.5)
-* **Tag wydania:** `thea1200-stock-v1.0.5-pack`
-* **Archiwum:** `THEA1200_Stock_v1.0.5_Demos_Pack.zip` (zawiera 5 zweryfikowanych dem AGA `.lha` gotowych do skopiowania na pendrive USB THEA1200 v1.0.5: *Bad Apple!! 640×480*, *Median 640×480*, *Intrinsic Gravity 640×480*, *Fluke* oraz *Fluke 2*).
+* **Tag wydania:** [`thea1200-stock-v1.0.5-pack`](https://github.com)
+* **Archiwum .LHA dla THEA1200:** [`THEA1200_Stock_v1.0.5_Demos_Pack.zip`](https://github.com) (zawiera 5 zweryfikowanych dem AGA `.lha` oraz gotowy plik `whdload_db_append.xml` z sumami SHA-1).

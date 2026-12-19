@@ -31,7 +31,7 @@ _start:	lea	rl(pc),a1
 	lea	hb(pc),a3
 	move.l	a3,a4
 	move.l	d4,(a3)+
-	add.l	#$00001840,d4
+	add.l	#$00001870,d4
 	move.l	d4,(a3)+
 	add.l	#$00001410,d4
 	move.l	d3,(a3)+
@@ -48,38 +48,38 @@ _start:	lea	rl(pc),a1
 	add.l	#$00002020,d4
 	move.l	d4,(a3)+
 	add.l	#$000e2010,d4
-	move.l	#$00001838,d0
+	move.l	#$00001864,d0
 	move.l	#$00000040,d1
 	lea	_e(pc),a0
 	move.l	0(a4),a1
 	jsr	76(a2)
 	move.l	#$00001408,d0
-	move.l	#$00001b90,d1
+	move.l	#$00001bbc,d1
 	lea	_e(pc),a0
 	move.l	4(a4),a1
 	jsr	76(a2)
 	move.l	#$00003c40,d0
-	move.l	#$00002fa4,d1
+	move.l	#$00002fd0,d1
 	lea	_e(pc),a0
 	move.l	8(a4),a1
 	jsr	76(a2)
 	move.l	#$00000074,d0
-	move.l	#$00006bf0,d1
+	move.l	#$00006c1c,d1
 	lea	_e(pc),a0
 	move.l	12(a4),a1
 	jsr	76(a2)
 	move.l	#$00002770,d0
-	move.l	#$00006c7c,d1
+	move.l	#$00006ca8,d1
 	lea	_e(pc),a0
 	move.l	20(a4),a1
 	jsr	76(a2)
 	move.l	#$00000014,d0
-	move.l	#$000093f8,d1
+	move.l	#$00009424,d1
 	lea	_e(pc),a0
 	move.l	24(a4),a1
 	jsr	76(a2)
 	move.l	#$00000308,d0
-	move.l	#$0000187c,d1
+	move.l	#$000018a8,d1
 	lea	_e(pc),a0
 	move.l	d5,a1
 	jsr	76(a2)

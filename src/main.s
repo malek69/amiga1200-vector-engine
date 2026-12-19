@@ -239,6 +239,7 @@ main_loop:
         clr.w   vec_light_boost
 
 .present:
+        bsr.w   vec_draw_letterbox
         bsr.w   c2p_640x480_to_aga
         move.b  #1,swap_ready
         bsr.w   wait_vbl

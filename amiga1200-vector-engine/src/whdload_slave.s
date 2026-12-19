@@ -51,7 +51,6 @@ lea ws(pc),a0
 move.l 32(a0),d0 ; Baza ExpMem wpisana przez WHDLoad
 lea _fast_ptr(pc),a1
 move.l d0,(a1)
-; Bufor tymczasowy na plik EXE w górnej części ExpMem (+3 MB)
 move.l d0,a1
 add.l #$00300000,a1
 lea _file_buf(pc),a3
@@ -68,9 +67,9 @@ lsl.l #2,d0
 add.l d0,a4
 bra.s .skip_libs
 .libs_done:
-move.l (a4)+,d4 ; Liczba hunków
-move.l (a4)+,d5 ; Pierwszy hunk
-move.l (a4)+,d6 ; Ostatni hunk
+move.l (a4)+,d4
+move.l (a4)+,d5
+move.l (a4)+,d6
 cmp.l #MAX_HUNKS,d4
 bhi.w _fail
 lea hb(pc),a5
@@ -83,8 +82,8 @@ move.l d0,d1
 and.l #$3FFFFFFF,d0
 lsl.l #2,d0
 addq.l #8,d0
-and.l #$FFFFFFF8,d0 ; Wyrównanie 64-bit AGA
-btst #30,d1 ; MEMF_CHIP?
+and.l #$FFFFFFF8,d0
+btst #30,d1
 bne.s .alloc_chip
 lea _fast_ptr(pc),a0
 bra.s .do_alloc
@@ -134,11 +133,7 @@ subq.l #1,d1
 dbf d1,.cl
 bra.s .parse_hunks
 .reloc32:
-move.l 0(a5,d7.w4),a0
-.r_blk: move.l (a4)+,d1
-beq.s .parse_hunks
-move.l (a4)+,d2
-move.l 0(a5,d2.w4),d3
+move.l 0(a5,d7.w4),a0 .r_blk: move.l (a4)+,d1 beq.s .parse_hunks move.l (a4)+,d2 move.l 0(a5,d2.w4),d3
 subq.l #1,d1
 .r_off: move.l (a4)+,d0
 add.l d3,0(a0,d0.l)
@@ -149,12 +144,12 @@ addq.l #1,d7
 bra.w .parse_hunks
 .run:
 move.l _resload(pc),a2
-jsr resload_FlushCache(a2) ; jsr 84(a2) bez uprzywilejowanego movec
+jsr resload_FlushCache(a2)
 lea hb(pc),a5
 move.l (a5),a0
 jsr (a0)
 move.l _resload(pc),a2
-pea 0.w ; TDREASON_OK
+pea 0.w
 move.l (sp)+,-(sp)
 pea 0.w
 jmp resload_Abort(a2)
@@ -167,6 +162,6 @@ _resload: dc.l 0
 _file_buf: dc.l 0
 _chip_ptr: dc.l 0
 _fast_ptr: dc.l 0
-hb: ds.l MAX_HUNKS ; 32 sloty tablicy hunków
+hb: ds.l MAX_HUNKS
 ws_end:
 end

@@ -12,7 +12,7 @@ Kompletny przewodnik tworzenia i uruchamiania własnych dem oraz gier AGA w form
 Aby uruchomić paczki `.lha` na **THEA1200 (Firmware v1.0.5)**, pendrive (partycja **MBR**, system plików **FAT32** lub **exFAT**, maks. **255 plików** w katalogu) wymaga bazy WHDBoot oraz obrazów Kickstart ROM:
 
 1. **Krok 1 — Bazowy pakiet WHDBoot (`THEA1200/`):**
-   * Pobierz oficjalny pakiet **THEA1200 WHDLoad Package** ze strony producenta [**Retro Games Ltd. (THEA1200 Support)**](https://retrogames.biz/support/thea1200/) (`THEA1200-WHDLoad-package-1.0.0.zip`) i rozpakuj jego zawartość bezpośrednio do **katalogu głównego pendrive'a USB** (powstanie folder `THEA1200/whdboot/` zawierający `WHDLoad`, `boot-data.zip`, `save-data/Kickstarts/*.RTB` oraz `game-data/whdload_db.xml`).
+   * Pobierz oficjalny pakiet **THEA1200 WHDLoad Package** ze strony producenta [**Retro Games Ltd. — WHDLoad Package Guide**](https://retrogames.biz/support/thea1200/whdload/) (`THEA1200-WHDLoad-package-1.0.0.zip`, 4.25 MB) i rozpakuj jego zawartość bezpośrednio do **katalogu głównego pendrive'a USB** (powstanie folder `THEA1200/whdboot/` zawierający `WHDLoad`, `boot-data.zip`, `save-data/Kickstarts/*.RTB` oraz `game-data/whdload_db.xml`).
 2. **Krok 2 — Obrazy Kickstart ROM (automatyczne w THEA1200):**
    * Konsola **THEA1200 sama dostarcza/generuje obrazy Kickstart ROM** przy pierwszym uruchomieniu WHDBoot na bazie plików `.RTB` z oficjalnego pakietu — nie trzeba ręcznie wgrywać zewnętrznych plików ROM (wymagane są jedynie w emulatorze Amiberry na PC).
 3. **Krok 3 — Rozpakowanie i podmiana paczki dem AGA (`v1.0.5`):**

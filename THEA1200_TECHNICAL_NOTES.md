@@ -3,7 +3,7 @@
 Kompletny przewodnik tworzenia i uruchamiania własnych dem oraz gier AGA w formacie `.lha` na konsoli **THEA1200** (Amiberry Lite 5.8.10, firmware v1.0.5+).
 
 * **Gotowa paczka 5 zweryfikowanych dem AGA (.LHA) dla THEA1200 v1.0.5:**
-  [Pobierz THEA1200_Stock_v1.0.5_Demos_Pack.zip](https://github.com)
+  [Pobierz THEA1200_Stock_v1.0.5_Demos_Pack.zip](https://github.com/malek69/amiga1200-vector-engine/releases/download/thea1200-stock-v1.0.5-pack/THEA1200_Stock_v1.0.5_Demos_Pack.zip)
 
 ---
 
@@ -14,7 +14,7 @@ Kompletny przewodnik tworzenia i uruchamiania własnych dem oraz gier AGA w form
 * **Baza `THEA1200/whdboot/game-data/whdload_db.xml` (ważne dla AGA i zegara CPU):**
   * Chociaż firmware v1.0.5 pozwala uruchomić plik `.lha` bez wpisu w `whdload_db.xml` (na domyślnych ustawieniach), **w przypadku dem AGA oraz produkcji wymagających konkretnego CPU/JIT należy dopisać wpis `<game filename="..." sha1="...">` przed znacznikiem `</whdbooter>` w pliku `THEA1200/whdboot/game-data/whdload_db.xml`**.
   * Wpis wymusza `CHIPSET=AGA`, `FAST_RAM=8`, dokładny podkatalog `<subpath>` oraz plik `<slave_default>`, a także profil procesora (`CPU=68040` + `JIT=TRUE` dla dem 640×480 lub `CPU=68020` + `JIT=FALSE` dla klasycznych dem 320×256 takich jak *Fluke* i *Fluke 2*).
-  * Gotowe wpisy z sumami SHA-1 znajdują się w pliku `whdload_db_append.xml` wewnątrz paczki [THEA1200_Stock_v1.0.5_Demos_Pack.zip](https://github.com).
+  * Gotowe wpisy z sumami SHA-1 znajdują się w pliku `whdload_db_append.xml` wewnątrz paczki [THEA1200_Stock_v1.0.5_Demos_Pack.zip](https://github.com/malek69/amiga1200-vector-engine/releases/download/thea1200-stock-v1.0.5-pack/THEA1200_Stock_v1.0.5_Demos_Pack.zip).
 
 ---
 
@@ -54,5 +54,5 @@ Aby THEA1200 automatycznie rozpoznał i uruchomił archiwum `.lha` przez WHDBoot
 ---
 
 ## 5. Wydanie na GitHubie (THEA1200 Firmware v1.0.5)
-* **Tag wydania:** [`thea1200-stock-v1.0.5-pack`](https://github.com)
-* **Archiwum .LHA dla THEA1200:** [`THEA1200_Stock_v1.0.5_Demos_Pack.zip`](https://github.com) (zawiera 5 zweryfikowanych dem AGA `.lha` oraz gotowy plik `whdload_db_append.xml` z sumami SHA-1).
+* **Tag wydania:** [`thea1200-stock-v1.0.5-pack`](https://github.com/malek69/amiga1200-vector-engine/releases/tag/thea1200-stock-v1.0.5-pack)
+* **Archiwum .LHA dla THEA1200:** [`THEA1200_Stock_v1.0.5_Demos_Pack.zip`](https://github.com/malek69/amiga1200-vector-engine/releases/download/thea1200-stock-v1.0.5-pack/THEA1200_Stock_v1.0.5_Demos_Pack.zip) (zawiera 5 zweryfikowanych dem AGA `.lha` oraz gotowy plik `whdload_db_append.xml` z sumami SHA-1).

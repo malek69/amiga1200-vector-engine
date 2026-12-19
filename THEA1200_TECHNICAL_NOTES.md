@@ -22,6 +22,8 @@ Aby uruchomić paczki `.lha` na **THEA1200 (Firmware v1.0.5)**, pendrive (partyc
 4. **Krok 4 — Opcjonalnie Amiga Game Selector (AGS):**
    * Jeśli korzystasz z AGS, skopiuj folder `AGS/` do katalogu głównego USB **przed** wgraniem dem (nie nadpisuj pliku `AGS/Amiga Game Selector.cfg`), a dodatkowe pliki wrzucaj do `AGS/SHARED/` (widoczne wewnątrz systemu jako dysk `DH9:SHARED`).
 
+* **Aktualizacja WHDBoot vs oficjalna paczka Retro Games Ltd.:** Zaleca się pozostawić oryginalne pliki `boot-data.zip` oraz `AmiQuit` z oficjalnego pakietu Retro Games Ltd., ponieważ odpowiadają one za prawidłowy powrót do menu/karuzeli THEA1200. Jeśli chcesz zaktualizować bazę kompatybilności WHDLoad, podmień z oficjalnego repozytorium Amiberry **wyłącznie sam plik `whdload_db.xml`** (a następnie ponownie dopisz na jego końcu wpisy z `whdload_db_append.xml`).
+* **Uwaga dotycząca różnic konfiguracji:** W zależności od użytego nośnika USB, wersji firmware'u konsoli, posiadanego pakietu WHDBoot lub dodatkowych nakładek (np. AGS), struktura katalogów na pendrive oraz zachowanie poszczególnych produkcji u innego użytkownika mogą wyglądać nieco inaczej.
 * **Limity sprzętowe THEA1200 v1.0.5:** **2 MB Chip RAM** oraz maks. **7.5 MB ExpMem** (`$00780000`). Próba alokacji pełnych `8 MB` (`$00800000`) lub większego bufora powoduje błąd pamięci WHDLoad.
 
 ---

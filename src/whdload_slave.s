@@ -11,13 +11,13 @@ ws:     moveq   #-1,d0
         dc.w    _n-ws,_c-ws,_i-ws,0
         dc.l    0
         dc.w    0,0
-_n:     dc.b    "{DEMO_TITLE}",0
-_c:     dc.b    "malek69 {DEMO_CREDITS} Gemini AI (2026)",0
+_n:     dc.b    "VectorEngine3D AGA v2.0.3",0
+_c:     dc.b    "malek69  Gemini AI (2026)",0
 _i:     dc.b    "AGA 640x480 | Clean Paula DMA Audio",10,"THEA1200 / Amiga 1200 WHDLoad Release",10,"Press Fire / LMB / ESC to Exit",0
-_e:     dc.b    "{EXE_NAME}",0
+_e:     dc.b    "VECTOR_ENGINE",0
         even
 rl:     dc.l    0
-hb:     dcb.l   8,0
+hb:     dcb.l   32,0
 cur_bpl_base: dc.l $00040000
 vbl_fn: dc.l    0
 vbl_dat: dc.l   0
@@ -212,8 +212,7 @@ s_addint:
         lea     vbl_fn(pc),a0
         move.l  18(a1),(a0)
         lea     vbl_isr(pc),a0
-        movec   vbr,a2
-        move.l  a0,$6c(a2)
+        move.l  a0,$6c.w
         move.w  #$c020,$dff09a
         rts
 s_remint:

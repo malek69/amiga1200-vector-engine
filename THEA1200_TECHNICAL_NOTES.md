@@ -1,6 +1,6 @@
-# Notatki techniczne: THEA1200 (Stock Firmware v1.0.0), WHDLoad & AGS
+# Notatki techniczne: THEA1200 (Firmware v1.0.0 – v1.0.5), WHDLoad & AGS
 
-Zebrane i zweryfikowane zasady działania fabrycznego oprogramowania **THEA1200 (v1.0.0 out-of-the-box)**, emulatora **Amiberry 4.4.0** oraz paczki **Amiga Game Selector (AGS)**.
+Zebrane i zweryfikowane zasady działania fabrycznego oprogramowania **THEA1200 (v1.0.0 – v1.0.5 (Amiberry Lite 5.8.10 na Allwinner H6))**, emulatora **Amiberry 4.4.0** oraz paczki **Amiga Game Selector (AGS)**.
 
 ---
 
@@ -46,3 +46,10 @@ Zebrane i zweryfikowane zasady działania fabrycznego oprogramowania **THEA1200 
 ## 5. Wydanie na GitHubie
 * **Tag:** `thea1200-stock-v1.0.0-pack`
 * **Archiwum:** `THEA1200_Stock_v1.0.0_Demos_Pack.zip` (zawiera wszystkie 5 gotowych dem `.lha`, konfigurację `whdload_db_append.xml` oraz instrukcję instalacji).
+
+## 6. Zmiany w Firmware v1.0.5 (Grudzień 2026) — Amiberry Lite 5.8.10
+
+- **Silnik emulacji:** Amiberry Lite 5.8.10 (okrojony bez automatycznych per-game configów WHDLoad; globalna konfiguracja dla pakietów typu AGS).
+- **Nośniki USB i foldery:** Pełna obsługa systemu plików **exFAT**, wielu pendrive'ów jednocześnie oraz brak wymogu trzymania `.lha` wyłącznie w `Games/` / `Demos/` / `Programs/`.
+- **Workbench & CPU:** Naprawiony spadek zegara CPU do `7 MHz` przy otwieraniu *Workbench Settings*.
+- **Struktura `.lha`:** Nadal wymaga pary `Katalog/Gra.slave` + `Katalog/Gra.info` (z `SLAVE=...`), **bez `S/startup-sequence`** oraz `ExpMem <= 7.5 MB`.

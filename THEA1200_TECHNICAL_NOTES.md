@@ -13,12 +13,8 @@ Aby uruchomić paczki `.lha` na **THEA1200 (Firmware v1.0.5)**, pendrive (partyc
 
 1. **Krok 1 — Bazowy pakiet WHDBoot (`THEA1200/`):**
    * Pobierz oficjalny pakiet **THEA1200 WHDLoad Package** ze strony producenta **Retro Games Ltd.** (`THEA1200-WHDLoad-package-1.0.0.zip`) i rozpakuj jego zawartość bezpośrednio do **katalogu głównego pendrive'a USB** (powstanie folder `THEA1200/whdboot/` zawierający `WHDLoad`, `boot-data.zip`, `save-data/Kickstarts/*.RTB` oraz `game-data/whdload_db.xml`).
-2. **Krok 2 — Obrazy Kickstart ROM (obowiązkowe obok plików `.RTB`):**
-   * Skopiuj oryginalne obrazy ROM Amigi (np. z pakietu *Amiga Forever* lub zgrane z własnej Amigi) do katalogu `THEA1200/whdboot/save-data/Kickstarts/` na pendrive USB pod dokładnymi nazwami odpowiadającymi plikom `.RTB`:
-     * `kick40068.A1200` (Kickstart 3.1 A1200 — kluczowy dla dem AGA)
-     * `kick39106.A1200` (Kickstart 3.0 A1200)
-     * `kick40063.A600` (Kickstart 3.1 A600)
-     * `kick34005.A500` oraz `kick33180.A500` (Kickstart 1.3 / 1.2 A500)
+2. **Krok 2 — Obrazy Kickstart ROM (automatyczne w THEA1200):**
+   * Konsola **THEA1200 sama dostarcza/generuje obrazy Kickstart ROM** przy pierwszym uruchomieniu WHDBoot na bazie plików `.RTB` z oficjalnego pakietu — nie trzeba ręcznie wgrywać zewnętrznych plików ROM (wymagane są jedynie w emulatorze Amiberry na PC).
 3. **Krok 3 — Rozpakowanie i podmiana paczki dem AGA (`v1.0.5`):**
    * Pobierz archiwum [`THEA1200_Stock_v1.0.5_Demos_Pack.zip`](https://github.com/malek69/amiga1200-vector-engine/releases/download/thea1200-stock-v1.0.5-pack/THEA1200_Stock_v1.0.5_Demos_Pack.zip) i rozpakuj je:
      * Zawartość folderu `demos/` (`*.lha`) skopiuj do katalogu `Demos/` (lub innego dowolnego folderu) na pendrive USB.

@@ -22,11 +22,8 @@ start:
         bsr.w   sys_takeover
         tst.l   d0
         beq.w   exit_program
-        move.l  scr_ptr(pc),a0
-        lea     44(a0),a0
-        lea     rgb32_256_table,a1
-        move.l  gfx_base(pc),a6
-        jsr     -882(a6)
+        lea     rgb32_256_table+4,a0
+        bsr.w   load_aga_256_palette
         bsr.w   pt_init
         move.w  #$820f,$dff096
         bsr.w   pt_init
@@ -254,6 +251,8 @@ main_loop:
         ble.s   .ipc_ok
 
 .chk_exit:
+        cmp.w   #50,demo_tick(pc)
+        blo.w   main_loop
         move.b  $bfec01,d0
         not.b   d0
         ror.b   #1,d0

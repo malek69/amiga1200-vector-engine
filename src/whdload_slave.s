@@ -1,12 +1,16 @@
+	include	"whdload.i"
 	machine	68020
 	section	code,code
-ws:	moveq	#-1,d0
-	rts
-	dc.b	"WHDLOADS"
-	dc.w	17,$1032
-	dc.l	$00200000,0
-	dc.w	_start-ws,0,0
-	dc.b	0,$59
+ws:	SLAVE_HEADER
+	dc.w	17
+	dc.w	WHDLF_NoError|WHDLF_Req68020|WHDLF_ReqAGA|WHDLF_ClearMem
+	dc.l	$00200000
+	dc.l	0
+	dc.w	_start-ws
+	dc.w	0
+	dc.w	0
+	dc.b	0
+	dc.b	$59
 ws_exp:	dc.l	$00780000
 	dc.w	_n-ws,_c-ws,_i-ws
 	dc.w	0
@@ -52,20 +56,20 @@ _start:	lea	rl(pc),a1
 	move.l	ws_exp(pc),a3
 	lea	_e(pc),a0
 	move.l	a3,a1
-	jsr	8(a2)
+	jsr	(resload_LoadFile,a2)
 	move.l	a3,a0
 	clr.l	-(a7)
 	move.l	#$00040000,-(a7)
-	pea	$80000001
+	pea	WHDLTAG_CHIPPTR
 	pea	8.w
-	pea	$80000003
+	pea	WHDLTAG_ALIGN
 	move.l	a7,a1
-	jsr	108(a2)
+	jsr	(resload_Relocate,a2)
 	add.w	#20,a7
 	jsr	(a3)
-	pea	0.w
+	pea	TDREASON_OK.w
 	move.l	rl(pc),a0
-	jmp	4(a0)
+	jmp	(resload_Abort,a0)
 s_opn:	move.l	#$1400,d0
 s_rts:	rts
 s_sup:	moveq	#0,d0

@@ -8,7 +8,7 @@
 
 ## Ready-to-Run Pack for Stock THEA1200 (Factory Firmware v1.0.0)
 
-* **Download USB Pack (`.ZIP`):** [`THEA1200_Stock_v1.0.0_Demos_Pack.zip`](https://github.com) — 6 verified AGA demos (*Bad Apple!!*, *Median*, *Intrinsic Gravity*, *Fluke*, *Fluke 2*, *VectorEngine3D v2.0.3*) + `whdload_db_append.xml` entries for **out-of-the-box THEA1200 (factory firmware v1.0.0, no upgrade required)** and **AGS (`DH9:SHARED`)**.
+* **Download USB Pack (`.ZIP`):** [`THEA1200_Stock_v1.0.5_Demos_Pack.zip`](https://github.com) — 6 verified AGA demos (*Bad Apple!!*, *Median*, *Intrinsic Gravity*, *Fluke*, *Fluke 2*, *VectorEngine3D v2.0.3*) + `whdload_db_append.xml` entries for **out-of-the-box THEA1200 (factory firmware v1.0.0, no upgrade required)** and **AGS (`DH9:SHARED`)**.
 * **Hardware Notes & Safe AGS Tuning:** [THEA1200_TECHNICAL_NOTES.md](THEA1200_TECHNICAL_NOTES.md)
 
 ## v2.0.3 Tech Demo Showcase & Download
@@ -27,7 +27,7 @@
 | Median A1200 v1.1.1 | Bad Apple!! A1200 v1.1.0 | Intrinsic Gravity (Still) v1.1.2 |
 | :---: | :---: | :---: |
 | ![Median](docs/preview_median.png) | ![Bad Apple](docs/preview.png) | ![Intrinsic Gravity](docs/preview_ig.png) |
-| **THEA1200 (`640×480` Non-Interlaced AGA):** [THEA1200 Stock Pack](https://github.com)<br>**Archive v1.1.0 (`320x256` / `640x256` / `640x512`):** [Releases v1.1.0](https://github.com) | **THEA1200 (`640×480` Non-Interlaced AGA):** [THEA1200 Stock Pack](https://github.com)<br>**Archive v1.1.0 (`320x256` / `640x256` / `640x512`):** [Releases v1.1.0](https://github.com) | **THEA1200 (`640×480` Non-Interlaced AGA):** [THEA1200 Stock Pack](https://github.com)<br>**Archive v1.1.0 (`320x256` / `640x256` / `640x512`):** [Releases v1.1.0](https://github.com) |
+| **THEA1200 (`640×480` Non-Interlaced AGA):** [THEA1200 v1.0.5 Pack](https://github.com)<br>**Archive v1.1.0 (`320x256` / `640x256` / `640x512`):** [Releases v1.1.0](https://github.com) | **THEA1200 (`640×480` Non-Interlaced AGA):** [THEA1200 v1.0.5 Pack](https://github.com)<br>**Archive v1.1.0 (`320x256` / `640x256` / `640x512`):** [Releases v1.1.0](https://github.com) | **THEA1200 (`640×480` Non-Interlaced AGA):** [THEA1200 v1.0.5 Pack](https://github.com)<br>**Archive v1.1.0 (`320x256` / `640x256` / `640x512`):** [Releases v1.1.0](https://github.com) |
 
 | Fluke Tribute v1.1.3 | FLUKE II — The Sequel v1.1.3 |
 | :---: | :---: |
@@ -50,5 +50,5 @@
 ## CLI Tools (`tools/`)
 
 * **`tools/vec_cli.py`** — engine build CLI (`build`), Blender `.obj` to Gouraud `.i` / `.hp3d` converter (`obj`), and mesh generator (`gen-meshes`).
-* **`tools/build_v203.py` & `tools/publish_thea1200_pack.py`** — automated `.lha` / `.zip` release builder and stock **THEA1200 (v1.0.0)** USB packager.
+* **`tools/build_v203.py` & `tools/publish_thea1200_pack.py`** — automated `.lha` / `.zip` release builder and stock **THEA1200 (v1.0.5)** USB packager.
 * **`tools/audio_conv.py` & `tools/mod_synth.py`** — PCM audio converter and 4-channel ProTracker `.MOD` / SFX synthesizer.

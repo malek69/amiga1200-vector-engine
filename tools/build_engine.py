@@ -12,7 +12,7 @@ def main():
 
     out_exe = os.path.join(BUILD, "VectorEngine3D")
     subprocess.run([
-        "vasmm68k_mot", "-m68040", "-DFULL_RES", "-Fhunkexe", "-kick1hunks", "-no-opt", "-nosym",
+        "vasmm68k_mot", "-m68020", "-DFULL_RES", "-Fhunkexe", "-kick1hunks", "-no-opt", "-nosym",
         f"-I{SRC}", os.path.join(SRC, "main.s"), "-o", out_exe
     ], check=True)
 

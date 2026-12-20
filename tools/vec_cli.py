@@ -48,10 +48,8 @@ def cmd_build():
         lha_path = os.path.join(BUILD, "VectorEngine3D_AGA_v2.0.0.lha")
         if os.path.exists(lha_path): os.remove(lha_path)
         pkg_tmp = os.path.join(BUILD, "_lha_tmp", "VectorEngine3D")
-        os.makedirs(os.path.join(pkg_tmp, "S"), exist_ok=True)
+        os.makedirs(pkg_tmp, exist_ok=True)
         shutil.copyfile(os.path.join(BUILD, "VectorEngine3D"), os.path.join(pkg_tmp, "VectorEngine3D"))
-        with open(os.path.join(pkg_tmp, "S", "startup-sequence"), "w", encoding="ascii") as f:
-            f.write("VectorEngine3D\n")
         subprocess.run(["lha", "-ao5", lha_path, "VectorEngine3D"], cwd=os.path.join(BUILD, "_lha_tmp"), check=True)
         shutil.rmtree(os.path.join(BUILD, "_lha_tmp"), ignore_errors=True)
         print(f"[LHA OK] {lha_path} ({os.path.getsize(lha_path)} B)")

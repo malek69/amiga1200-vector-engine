@@ -8,6 +8,8 @@
 - [x] **Zamrożenie czystych źródeł `VectorEngine3D v2.0.3`:** uporządkowanie repozytorium (`src/`, `archive/`) i kompletna dokumentacja techniczna THEA1200 v1.0.5.
 
 ## Następne kroki (v2.1.0)
-- [ ] **Wersja `.LHA` techdema `VectorEngine3D` pod WHDLoad:** dedykowany `.slave` z obsługą Kickstartu 3.1 (`40068.A1200`) dla THEA1200 i Amiberry.
+- [ ] **Wersja `.LHA` techdema `VectorEngine3D` pod WHDLoad (w toku — audyt hunków ukończony):**
+  * Zweryfikowano strukturę 7 hunków (`974 568 B` łącznie, `ws_ExpMem = $00780000`) i wymogi nagłówka `WHDLOADS` v17 (`ws_config` na `+$32`, brak `HUNK_RELOC32`/`movec`).
+  * Kolejny krok: separacja sekcji `bpl_chip` (`614 400 B`) jako dedykowanego hunku `MEMF_CHIP` (`$00040000+`) oraz czyste wyjście `resload_Abort` (`jmp 4(a2)`).
 - [ ] **Optymalizacja C2P i rasteryzatora trójkątów na MC68040:** dalsze przyspieszenie wypełniania wielokątów Gouraud/Phong oraz czyszczenia Z-Bufora w `640×480`.
 - [ ] **Rozszerzenie integracji z grami Aura3D:** pełny streaming dużych scen `.hp3d` i przerywników filmowych dla projektów *Aether Falcon* oraz *Solaris / Astral Frontier*.

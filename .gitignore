@@ -9,3 +9,4 @@ src/backup_v1/
 releases/
 demos/
 build_stage1/S/
+build/test_lha/

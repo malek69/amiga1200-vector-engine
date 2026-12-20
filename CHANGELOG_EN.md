@@ -13,6 +13,11 @@
 - Added 6-demo AGA USB pack for stock THEA1200 v1.0.0 and AGS.
 - Updated VectorEngine3D v2.0.3 WHDLoad slave and hardware notes.
 
+## v2.0.3 — Clean Vector Core (0 Game Symbols), Shared HAL/IPC & Interrupt-Free Paula DMA Audio (2026-12-15)
+* **100% Vector Core Isolation (`src/vector_engine_unified.i`):** separated all game-specific meshes and cutscenes into the application layer (`0` `fs2_*` symbols in the engine core).
+* **Shared HAL/IPC with `aura3d-aga-engine` (`ABI v2.0`):** full hardware layer compatibility for `640×480 Non-Interlaced AGA` (`gfx_engine.i`, `c2p_chunky.i`, `fast_clear.i`, `thea1200_hw.i`, `engine_ipc.i`, `disk_loader.i`).
+* **Interrupt-Free Paula DMA Audio Subsystem (`src/paula_hal.i` + `src/paula_mixer.i`):** `28 kHz` double-buffered DMA with `INTREQR` hardware polling (`8192 B` per half-buffer) without Level 4 IRQ conflicts.
+
 ## v2.0.0 — Native 3D AGA Vector Engine: 640×480 Non-Interlaced (256 Colors), 16-bit Z-Buffer & Paula Audio (2026-12-09)
 
 * **Native AGA `640×480` Non-Interlaced Mode (8 bitplanes = 256 colors):** hardware double-buffering (`AllocScreenBuffer` / `ChangeScreenBuffer` + `WaitTOF`), 24-bit `LoadRGB32()` palette, and 32-bit `c2p_640x480_to_aga` converter.

@@ -13,6 +13,7 @@
 * **Paczka USB na THEA1200 v1.0.5 (`.LHA`):** [`THEA1200_Stock_v1.0.5_Demos_Pack.zip`](https://github.com/malek69/amiga1200-vector-engine/releases/download/thea1200-stock-v1.0.5-pack/THEA1200_Stock_v1.0.5_Demos_Pack.zip) — zestaw **5 zweryfikowanych dem AGA** (*Bad Apple!! 640×480*, *Median 640×480*, *Intrinsic Gravity 640×480*, *Fluke*, *Fluke 2*) + wpisy `whdload_db_append.xml` (SHA-1) dla **THEA1200 (firmware v1.0.5+)** oraz **AGS (`DH9:SHARED`)**.
 * **Paczka dla emulatorów FS-UAE / WinUAE (`.ZIP`):** [`THEA1200_FSUAE_v1.0.5_Demos_Pack.zip`](https://github.com/malek69/amiga1200-vector-engine/releases/download/thea1200-stock-v1.0.5-pack/THEA1200_FSUAE_v1.0.5_Demos_Pack.zip) — gotowe archiwa dysków twardych (z `S/startup-sequence`) dla Kickstart 3.1 + AGA.
 * **Wytyczne sprzętowe THEA1200 v1.0.5 i instrukcja USB:** [THEA1200_TECHNICAL_NOTES.md](THEA1200_TECHNICAL_NOTES.md)
+* **Wytyczne WHDLoad (.SLAVE/.LHA) i wszystkich emulatorów (Amiberry, FS-UAE, WinUAE):** [WHDLOAD_AND_EMULATORS_NOTES.md](WHDLOAD_AND_EMULATORS_NOTES.md)
 
 
 ## Dema Pokazowe AGA (`640×480` Non-Interlaced & `320×256`)

@@ -14,6 +14,11 @@
 - **Współdzielony HAL/IPC z `aura3d-aga-engine` (`ABI v2.0`):** Pełna kompatybilność warstwy sprzętowej `640×480 Non-Interlaced AGA` (`gfx_engine.i`, `c2p_chunky.i`, `fast_clear.i`, `thea1200_hw.i`, `engine_ipc.i`, `disk_loader.i`).
 - **Bezprzerwaniowy podsystem audio Paula DMA (`src/paula_hal.i` + `src/paula_mixer.i`):** Podwójne buforowanie DMA `28 kHz` z synchronizacją sprzętową `INTREQR` (`8192 B` na półbufor) bez konfliktów Level 4 IRQ.
 
+## THEA1200 Firmware v1.0.5 Pack & Zamrożenie Silnika v2.0.3 (2026-12-20)
+* **Paczka 5 zweryfikowanych dem AGA (`thea1200-stock-v1.0.5-pack`):** wydano archiwum `THEA1200_Stock_v1.0.5_Demos_Pack.zip` (*Bad Apple!! 640×480*, *Median 640×480*, *Intrinsic Gravity 640×480*, *Fluke*, *Fluke 2*) z wpisami `whdload_db_append.xml` (SHA-1 oraz profile `68040 JIT` / `68020`) oraz osobną paczkę `THEA1200_FSUAE_v1.0.5_Demos_Pack.zip` dla emulatorów.
+* **Zamrożenie czystych źródeł `VectorEngine3D v2.0.3`:** przywrócono i zamrożono produkcyjne źródła rdzenia 3D (`src/` + `build/VectorEngine3D`) jako element ekosystemu **Aura3D** (wariant `.lha` techdema 3D oznaczony jako WIP).
+* **Dokumentacja techniczna THEA1200 v1.0.5:** zaktualizowano `THEA1200_TECHNICAL_NOTES.md`, `README.md` oraz `README_EN.md` o pełną instrukcję konfiguracji USB i bezpośrednie odnośniki do zasobów Retro Games Ltd. oraz Amiberry.
+
 ## v2.0.0 — Natywny Silnik Wektorowy 3D AGA: 640×480 Non-Interlaced (256 Kolorów), 16-bit Z-Buffer & Paula Audio (2026-12-09)
 
 * **Natywny tryb AGA `640×480` Non-Interlaced (8 bitplanów = 256 kolorów):** podwójne buforowanie ekranu (`AllocScreenBuffer` / `ChangeScreenBuffer` + `WaitTOF`), 24-bitowa paleta `LoadRGB32()` oraz 32-bitowy konwerter `c2p_640x480_to_aga`.

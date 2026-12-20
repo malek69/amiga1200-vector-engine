@@ -4,6 +4,11 @@
 
 # Changelog — A1200 Vector Engine
 
+## THEA1200 Firmware v1.0.5 Pack & Clean v2.0.3 Engine Freeze (2026-12-20)
+* **5 Verified AGA Demos Pack (`thea1200-stock-v1.0.5-pack`):** published `THEA1200_Stock_v1.0.5_Demos_Pack.zip` (*Bad Apple!! 640×480*, *Median 640×480*, *Intrinsic Gravity 640×480*, *Fluke*, *Fluke 2*) with SHA-1 `whdload_db_append.xml` entries (`68040 JIT` / `68020` profiles) plus `THEA1200_FSUAE_v1.0.5_Demos_Pack.zip` for emulators.
+* **Clean `VectorEngine3D v2.0.3` Source Freeze:** restored and locked production 3D engine sources (`src/` + `build/VectorEngine3D`) as part of the **Aura3D** ecosystem (3D tech demo `.lha` marked as WIP).
+* **THEA1200 v1.0.5 Technical Documentation:** updated `THEA1200_TECHNICAL_NOTES.md`, `README.md`, and `README_EN.md` with step-by-step USB setup notes and direct links to Retro Games Ltd. and Amiberry resources.
+
 ## THEA1200 Stock v1.0.0 Pack & v2.0.3 (2026-12-18)
 - Added 6-demo AGA USB pack for stock THEA1200 v1.0.0 and AGS.
 - Updated VectorEngine3D v2.0.3 WHDLoad slave and hardware notes.

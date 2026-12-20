@@ -50,7 +50,6 @@ move.l a0,-460(a3)
 move.w #$4ef9,-270(a3)
 lea s_tof(pc),a0
 move.l a0,-268(a3)
-; Odczyt naglowka HUNK_HEADER pliku VECTOR_ENGINE
 move.l #256,d0
 moveq #0,d1
 lea _e(pc),a0
@@ -64,7 +63,6 @@ move.l (a0)+,d6
 cmp.l #32,d6
 bhi.w .ex_err
 addq.l #8,a0
-; Alokacja hunkow: bit 30 = Chip RAM (d2), pozostale = ExpMem FastRAM (d3)
 lea hb(pc),a3
 move.l #$00040000,d2
 lea ws(pc),a1

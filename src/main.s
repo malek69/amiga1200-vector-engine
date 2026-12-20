@@ -1,6 +1,6 @@
 ; ============================================================================
 ; AMIGA 1200 / THEA1200 UNIFIED 3D VECTOR ENGINE v2.0.3
-; 640x256 PAL AGA Hi-Res (256 Colors) | Gouraud + Phong | 3D Star Tunnel
+; 640x480 PAL AGA Hi-Res (256 Colors) | Gouraud + Phong | 3D Star Tunnel
 ; ============================================================================
         machine 68040
         section code,code
@@ -22,14 +22,10 @@ start:
         bsr.w   sys_takeover
         tst.l   d0
         beq.w   exit_program
-        move.l  scr_ptr(pc),a0
-        lea     44(a0),a0
-        lea     rgb32_256_table,a1
-        move.l  gfx_base(pc),a6
-        jsr     -882(a6)
+        lea     rgb32_256_table+4,a0
+        bsr.w   load_aga_256_palette
         bsr.w   pt_init
-        move.w  #$820f,$dff096
-        bsr.w   pt_init
+        move.w  #$83cf,$dff096
 
 
 
@@ -64,6 +60,10 @@ main_loop:
         move.l  d0,a2
         jsr     (a2)
 .no_mod:
+        tst.l   vec_ipc_active_ptr(pc)
+        bne.s   .skip_lmod
+        bsr.w   pt_music
+.skip_lmod:
         lea     chunky_buf,a0
         move.w  #19199,d0
         moveq   #0,d1
@@ -74,7 +74,7 @@ main_loop:
         dbf     d0,.nb_cl
         bsr.w   vec_draw_stars
 
-        ; Wyczysc Z-buffer 640x256 (327680 B)
+        ; Wyczysc Z-buffer 640x480 (327680 B)
         lea     zbuf_3d,a0
         move.w  #38399,d0
         move.l  #$7fff7fff,d1
@@ -314,7 +314,7 @@ fs2_pr_timer:   dc.w 0
 kbd_held_raw:   dc.b $ff,0
 fs2_in_a1_0:    dc.b "VECTOR ENGINE 3D",0
 fs2_in_a1_1:    dc.b "GOURAUD + PHONG",0
-fs2_in_a1_2:    dc.b "640x256 AGA HIRES",0
+fs2_in_a1_2:    dc.b "640x480 AGA HIRES",0
 fs2_in_a2_1:    dc.b "SD LUCIFER",0
 fs2_in_a2_2:    dc.b "MULTI-MATERIAL 3D",0
 fs2_in_a3_1:    dc.b "AETHER FALCON MK.II",0

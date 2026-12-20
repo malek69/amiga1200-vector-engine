@@ -31,7 +31,7 @@
 
 **Natywny tryb AGA `640×480` Non-Interlaced (8 bitplanów = 256 kolorów)** • **Podwójne buforowanie (`AllocScreenBuffer` / `ChangeScreenBuffer`)** • **16-bitowy Z-Bufor** • **Bezprzerwaniowe audio Paula DMA (`28 kHz`) oraz 31-samplowe `.MOD` (`50 Hz VBL`)**
 
-* **THEA1200 / Amiga 1200 (`.LHA`):** [`VectorEngine3D_AGA_v2.0.3.lha`](https://github.com/malek69/amiga1200-vector-engine/releases/download/v2.0.3/VectorEngine3D_AGA_v2.0.3.lha)
+* **THEA1200 / Amiga 1200 (`.LHA`):** `VectorEngine3D_AGA_v2.0.3.lha` *(w przygotowaniu — wkrótce)*
 * **FS-UAE / WinUAE Auto-Boot (`.ZIP`):** [`VectorEngine3D_AGA_v2.0.3_FSUAE.zip`](https://github.com/malek69/amiga1200-vector-engine/releases/download/v2.0.3/VectorEngine3D_AGA_v2.0.3_FSUAE.zip)
 
 | 1. Tunel Cyber-Przestrzeni 3D | 2. Eskadra 3 myśliwców *Aether Falcon* | 3. Pancernik *SD Lucifer* (Gouraud + Phong) | 4. Eksplozja 3D w 16-bitowym Z-Buforze |

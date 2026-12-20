@@ -6,17 +6,21 @@
 
 **Bare-metal unified 3D AGA vector engine (Gouraud + Phong + 16-bit Z-Buffer + 3D Particles, `640×480` Non-Interlaced AGA @ 50 FPS (MC68040))** (*malek69 & Gemini AI, 2026*)
 
-## Ready-to-Run Pack for Stock THEA1200 (Factory Firmware v1.0.0)
+> **Part of the Aura3D ecosystem (together with *AuraStudio-IDE*)** — works both as an integrated 3D backend for *Aura3D* games and tools (via the bidirectional `"VECT"` IPC protocol) and as a **fully standalone, self-contained AGA vector engine**.
 
-* **Download USB Pack (`.ZIP`):** [`THEA1200_Stock_v1.0.5_Demos_Pack.zip`](https://github.com) — 6 verified AGA demos (*Bad Apple!!*, *Median*, *Intrinsic Gravity*, *Fluke*, *Fluke 2*, *VectorEngine3D v2.0.3*) + `whdload_db_append.xml` entries for **out-of-the-box THEA1200 (factory firmware v1.0.0, no upgrade required)** and **AGS (`DH9:SHARED`)**.
-* **Hardware Notes & Safe AGS Tuning:** [THEA1200_TECHNICAL_NOTES.md](THEA1200_TECHNICAL_NOTES.md)
+## Ready-to-Run AGA Demos Pack for THEA1200 (Firmware v1.0.5) & FS-UAE
+
+* **THEA1200 v1.0.5 USB Pack (`.LHA`):** [`THEA1200_Stock_v1.0.5_Demos_Pack.zip`](https://github.com/malek69/amiga1200-vector-engine/releases/download/thea1200-stock-v1.0.5-pack/THEA1200_Stock_v1.0.5_Demos_Pack.zip) — **5 hardware-verified AGA demos** (*Bad Apple!! 640×480*, *Median 640×480*, *Intrinsic Gravity 640×480*, *Fluke*, *Fluke 2*) + `whdload_db_append.xml` (SHA-1) for **THEA1200 (firmware v1.0.5+)** and **AGS (`DH9:SHARED`)**.
+* **FS-UAE / WinUAE Pack (`.ZIP`):** [`THEA1200_FSUAE_v1.0.5_Demos_Pack.zip`](https://github.com/malek69/amiga1200-vector-engine/releases/download/thea1200-stock-v1.0.5-pack/THEA1200_FSUAE_v1.0.5_Demos_Pack.zip) — auto-booting hard-drive archives (with `S/startup-sequence`) for Kickstart 3.1 + AGA.
+* **THEA1200 v1.0.5 Technical Notes & USB Setup:** [THEA1200_TECHNICAL_NOTES.md](THEA1200_TECHNICAL_NOTES.md)
+
 
 ## v2.0.3 Tech Demo Showcase & Download
 
 **Native AGA `640×480` Non-Interlaced Mode (8 Bitplanes = 256 Colors)** • **Double Buffering (`AllocScreenBuffer` / `ChangeScreenBuffer`)** • **16-bit Z-Buffer** • **Interrupt-Free Paula DMA Audio (`28 kHz`) & 31-Sample `.MOD` (`50 Hz VBL`)**
 
-* **THEA1200 / Amiga 1200 (`.LHA`):** [`VectorEngine3D_AGA_v2.0.3.lha`](https://github.com)
-* **FS-UAE / WinUAE Auto-Boot (`.ZIP`):** [`VectorEngine3D_AGA_v2.0.3_FSUAE.zip`](https://github.com)
+* **THEA1200 / Amiga 1200 (`.LHA`):** [`VectorEngine3D_AGA_v2.0.3.lha`](https://github.com/malek69/amiga1200-vector-engine/releases/download/v2.0.3/VectorEngine3D_AGA_v2.0.3.lha)
+* **FS-UAE / WinUAE Auto-Boot (`.ZIP`):** [`VectorEngine3D_AGA_v2.0.3_FSUAE.zip`](https://github.com/malek69/amiga1200-vector-engine/releases/download/v2.0.3/VectorEngine3D_AGA_v2.0.3_FSUAE.zip)
 
 | 1. 3D Cyberspace Tunnel | 2. *Aether Falcon* 3-Ship Squadron | 3. *SD Lucifer* Destroyer (Gouraud + Phong) | 4. 3D Explosion in 16-bit Z-Buffer |
 | :---: | :---: | :---: | :---: |
@@ -27,12 +31,12 @@
 | Median A1200 v1.1.1 | Bad Apple!! A1200 v1.1.0 | Intrinsic Gravity (Still) v1.1.2 |
 | :---: | :---: | :---: |
 | ![Median](docs/preview_median.png) | ![Bad Apple](docs/preview.png) | ![Intrinsic Gravity](docs/preview_ig.png) |
-| **THEA1200 (`640×480` Non-Interlaced AGA):** [THEA1200 v1.0.5 Pack](https://github.com)<br>**Archive v1.1.0 (`320x256` / `640x256` / `640x512`):** [Releases v1.1.0](https://github.com) | **THEA1200 (`640×480` Non-Interlaced AGA):** [THEA1200 v1.0.5 Pack](https://github.com)<br>**Archive v1.1.0 (`320x256` / `640x256` / `640x512`):** [Releases v1.1.0](https://github.com) | **THEA1200 (`640×480` Non-Interlaced AGA):** [THEA1200 v1.0.5 Pack](https://github.com)<br>**Archive v1.1.0 (`320x256` / `640x256` / `640x512`):** [Releases v1.1.0](https://github.com) |
+| **THEA1200 (`640×480` Non-Interlaced AGA):** [THEA1200 v1.0.5 Pack](https://github.com/malek69/amiga1200-vector-engine/releases/download/thea1200-stock-v1.0.5-pack/THEA1200_Stock_v1.0.5_Demos_Pack.zip)<br>**Archive v1.1.0 (`320x256` / `640x256` / `640x512`):** [Releases v1.1.0](https://github.com/malek69/amiga1200-vector-engine/releases/tag/v1.1.0) | **THEA1200 (`640×480` Non-Interlaced AGA):** [THEA1200 v1.0.5 Pack](https://github.com/malek69/amiga1200-vector-engine/releases/download/thea1200-stock-v1.0.5-pack/THEA1200_Stock_v1.0.5_Demos_Pack.zip)<br>**Archive v1.1.0 (`320x256` / `640x256` / `640x512`):** [Releases v1.1.0](https://github.com/malek69/amiga1200-vector-engine/releases/tag/v1.1.0) | **THEA1200 (`640×480` Non-Interlaced AGA):** [THEA1200 v1.0.5 Pack](https://github.com/malek69/amiga1200-vector-engine/releases/download/thea1200-stock-v1.0.5-pack/THEA1200_Stock_v1.0.5_Demos_Pack.zip)<br>**Archive v1.1.0 (`320x256` / `640x256` / `640x512`):** [Releases v1.1.0](https://github.com/malek69/amiga1200-vector-engine/releases/tag/v1.1.0) |
 
 | Fluke Tribute v1.1.3 | FLUKE II — The Sequel v1.1.3 |
 | :---: | :---: |
 | ![Fluke Tribute](screenshots/fluke1.png) | ![FLUKE II](screenshots/fluke2.png) |
-| **Standard `020`:** [.LHA](https://github.com) · [.ZIP](https://github.com)<br>**THEA1200:** [.LHA](https://github.com) · [.ZIP](https://github.com)<br>**`MC68060`:** [.LHA](https://github.com) · [.ZIP](https://github.com) | **Standard `020`:** [.LHA](https://github.com) · [.ZIP](https://github.com)<br>**THEA1200:** [.LHA](https://github.com) · [.ZIP](https://github.com)<br>**`MC68060`:** [.LHA](https://github.com) · [.ZIP](https://github.com) |
+| **Standard `020`:** [.LHA](https://github.com/malek69/amiga1200-vector-engine/releases/download/v1.1.3/FlukeA1200_AGA_020.lha) · [.ZIP](https://github.com/malek69/amiga1200-vector-engine/releases/download/v1.1.3/FlukeA1200_AGA_020.zip)<br>**THEA1200:** [.LHA](https://github.com/malek69/amiga1200-vector-engine/releases/download/thea1200-stock-v1.0.5-pack/THEA1200_Stock_v1.0.5_Demos_Pack.zip) · [.ZIP](https://github.com/malek69/amiga1200-vector-engine/releases/download/thea1200-stock-v1.0.5-pack/THEA1200_FSUAE_v1.0.5_Demos_Pack.zip)<br>**`MC68060`:** [.LHA](https://github.com/malek69/amiga1200-vector-engine/releases/download/v1.1.3/FlukeA1200_AGA_020.lha) · [.ZIP](https://github.com/malek69/amiga1200-vector-engine/releases/download/v1.1.3/FlukeA1200_AGA_020.zip) | **Standard `020`:** [.LHA](https://github.com/malek69/amiga1200-vector-engine/releases/download/v1.1.3/FlukeA1200_AGA_020.lha) · [.ZIP](https://github.com/malek69/amiga1200-vector-engine/releases/download/v1.1.3/FlukeA1200_AGA_020.zip)<br>**THEA1200:** [.LHA](https://github.com/malek69/amiga1200-vector-engine/releases/download/thea1200-stock-v1.0.5-pack/THEA1200_Stock_v1.0.5_Demos_Pack.zip) · [.ZIP](https://github.com/malek69/amiga1200-vector-engine/releases/download/thea1200-stock-v1.0.5-pack/THEA1200_FSUAE_v1.0.5_Demos_Pack.zip)<br>**`MC68060`:** [.LHA](https://github.com/malek69/amiga1200-vector-engine/releases/download/v1.1.3/FlukeA1200_AGA_020.lha) · [.ZIP](https://github.com/malek69/amiga1200-vector-engine/releases/download/v1.1.3/FlukeA1200_AGA_020.zip) |
 
 ## Engine Architecture & Modules `v2.0.3` (`src/`)
 

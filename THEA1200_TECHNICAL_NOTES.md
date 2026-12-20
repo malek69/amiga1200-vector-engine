@@ -66,3 +66,10 @@ Aby THEA1200 automatycznie rozpoznał i uruchomił archiwum `.lha` przez WHDBoot
 ## 5. Wydanie na GitHubie (THEA1200 Firmware v1.0.5)
 * **Tag wydania:** [`thea1200-stock-v1.0.5-pack`](https://github.com/malek69/amiga1200-vector-engine/releases/tag/thea1200-stock-v1.0.5-pack)
 * **Archiwum .LHA dla THEA1200:** [`THEA1200_Stock_v1.0.5_Demos_Pack.zip`](https://github.com/malek69/amiga1200-vector-engine/releases/download/thea1200-stock-v1.0.5-pack/THEA1200_Stock_v1.0.5_Demos_Pack.zip) (zawiera 5 zweryfikowanych dem AGA `.lha` oraz gotowy plik `whdload_db_append.xml` z sumami SHA-1).
+---
+
+## 6. Wewnętrzna architektura THEA1200 (warstwa Manhattan, Workbench `.vhd`/`.uae`, `CD0:` i peryferia)
+* **Warstwa Manhattan (Retro Games Ltd.):** nadzoruje okrojony emulator Amiberry i przy każdym uruchomieniu twardo wymusza wbudowany **Kickstart 3.1 (rev 40.68)** — nadpisanie ROM-ów w pliku `.uae` lub `Kickstarts/` jest automatycznie cofane przez Manhattan, dlatego wszystkie produkcje i pliki `.slave` muszą być w 100% kompatybilne z Kickstartem 3.1.
+* **Tryb Workbench (`.vhd` + `.uae` na USB):** po włożeniu pustego pendrive'a FAT32/exFAT i uruchomieniu trybu Workbench konsola kopiuje na USB dwa obrazy dysków **`.vhd`** oraz plik konfiguracyjny **`.uae`** (gdzie fabrycznie skonfigurowane jest **8 MB Fast RAM** — stąd limit `<= 7.5 MB` dla `ws_ExpMem` w WHDLoad, ponieważ `0.5 MB` zajmuje sam WHDLoad).
+* **Obrazy CD-ROM (`CD0:`) i dyskietek (`.adf`):** zewnętrzne napędy CD-ROM USB oraz stacje dyskietek USB nie są obsługiwane (z wyjątkiem *Greaseweazle* przy zegarze `14 MHz`), ale **obrazy płyt CD (`.iso`/`.cue`)** można montować w `CD0:` (po skopiowaniu sterownika `CD0` z `Storage/DOSDrivers` do `Devs/DOSDrivers`), a obrazy **`.adf`** montować przez *System Manager* (uruchamiane resetem `Ctrl + Amiga + Amiga`).
+* **Peryferia i sieć:** oryginalna mysz Amigi 9-pin przez adapter USB działa w Workbenchu poprawnie; joysticki 9-pin przez adapter USB wymagają mapowania przycisku Fire; połączenie sieciowe jest możliwe wyłącznie przez port szeregowy USB-Serial (*Roadshow* / *Miami*).

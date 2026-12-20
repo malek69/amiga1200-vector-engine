@@ -12,7 +12,7 @@ Kompletny przewodnik tworzenia i uruchamiania własnych dem oraz gier AGA w form
 Aby uruchomić paczki `.lha` na **THEA1200 (Firmware v1.0.5)**, pendrive (partycja **MBR**, system plików **FAT32** lub **exFAT**, maks. **255 plików** w katalogu) wymaga bazy WHDBoot oraz obrazów Kickstart ROM:
 
 1. **Krok 1 — Bazowy pakiet WHDBoot (`THEA1200/`):**
-   * Pobierz oficjalny pakiet **THEA1200 WHDLoad Package** ze strony producenta [**Retro Games Ltd. — WHDLoad Package Guide**](https://retrogames.biz/support/thea1200/whdload/) (`THEA1200-WHDLoad-package-1.0.0.zip`, 4.25 MB) i rozpakuj jego zawartość bezpośrednio do **katalogu głównego pendrive'a USB** (powstanie folder `THEA1200/whdboot/` zawierający `WHDLoad`, `boot-data.zip`, `save-data/Kickstarts/*.RTB` oraz `game-data/whdload_db.xml`).
+   * Pobierz oficjalny pakiet **THEA1200 WHDLoad Package** ze strony producenta [**Retro Games Ltd. — WHDLoad Package Guide**](https://retrogames.biz) (`THEA1200-WHDLoad-package-1.0.0.zip`, 4.25 MB) i rozpakuj jego zawartość bezpośrednio do **katalogu głównego pendrive'a USB** (powstanie folder `THEA1200/whdboot/` zawierający `WHDLoad`, `boot-data.zip`, `save-data/Kickstarts/*.RTB` oraz `game-data/whdload_db.xml`).
 2. **Krok 2 — Obrazy Kickstart ROM (automatyczne w THEA1200):**
    * Konsola **THEA1200 sama dostarcza/generuje obrazy Kickstart ROM** przy pierwszym uruchomieniu WHDBoot na bazie plików `.RTB` z oficjalnego pakietu — nie trzeba ręcznie wgrywać zewnętrznych plików ROM (wymagane są jedynie w emulatorze Amiberry na PC).
 3. **Krok 3 — Rozpakowanie i podmiana paczki dem AGA (`v1.0.5`):**
@@ -22,7 +22,7 @@ Aby uruchomić paczki `.lha` na **THEA1200 (Firmware v1.0.5)**, pendrive (partyc
 4. **Krok 4 — Opcjonalnie Amiga Game Selector (AGS):**
    * Jeśli korzystasz z AGS, skopiuj folder `AGS/` do katalogu głównego USB **przed** wgraniem dem (nie nadpisuj pliku `AGS/Amiga Game Selector.cfg`), a dodatkowe pliki wrzucaj do `AGS/SHARED/` (widoczne wewnątrz systemu jako dysk `DH9:SHARED`).
 
-* **Aktualizacja WHDBoot vs oficjalna paczka Retro Games Ltd.:** Zaleca się pozostawić oryginalne pliki `boot-data.zip` oraz `AmiQuit` z oficjalnego pakietu Retro Games Ltd., ponieważ odpowiadają one za prawidłowy powrót do menu/karuzeli THEA1200. Jeśli chcesz zaktualizować bazę kompatybilności WHDLoad, podmień z [oficjalnego repozytorium Amiberry (`whdload_db.xml`)](https://https://github.com) **wyłącznie sam plik `whdload_db.xml`** (a następnie ponownie dopisz na jego końcu wpisy z `whdload_db_append.xml`).
+* **Aktualizacja WHDBoot vs oficjalna paczka Retro Games Ltd.:** Zaleca się pozostawić oryginalne pliki `boot-data.zip` oraz `AmiQuit` z oficjalnego pakietu Retro Games Ltd., ponieważ odpowiadają one za prawidłowy powrót do menu/karuzeli THEA1200. Jeśli chcesz zaktualizować bazę kompatybilności WHDLoad, podmień z [oficjalnego repozytorium Amiberry (`whdload_db.xml`)](https://github.com) **wyłącznie sam plik `whdload_db.xml`** (a następnie ponownie dopisz na jego końcu wpisy z `whdload_db_append.xml`).
 * **Uwaga dotycząca różnic konfiguracji:** W zależności od użytego nośnika USB, wersji firmware'u konsoli, posiadanego pakietu WHDBoot lub dodatkowych nakładek (np. AGS), struktura katalogów na pendrive oraz zachowanie poszczególnych produkcji u innego użytkownika mogą wyglądać nieco inaczej.
 * **Limity sprzętowe THEA1200 v1.0.5:** **2 MB Chip RAM** oraz maks. **7.5 MB ExpMem** (`$00780000`). Próba alokacji pełnych `8 MB` (`$00800000`) lub większego bufora powoduje błąd pamięci WHDLoad.
 

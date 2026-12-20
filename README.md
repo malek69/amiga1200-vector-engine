@@ -58,4 +58,4 @@
 * **`tools/build_v203.py` & `tools/publish_thea1200_pack.py`** — automatyczne budowanie wydań `.lha` / `.zip` oraz paczki USB dla fabrycznego **THEA1200 (v1.0.5)**.
 * **`tools/audio_conv.py` & `tools/mod_synth.py`** — konwersja audio PCM oraz synteza utworów ProTracker `.MOD` i efektów SFX.
 
-- **Red Book (Złote Zasady AmigaOS HUNK, WHDLoad & THEA1200):** [docs/AMIGA_THEA1200_RED_BOOK.md](docs/AMIGA_THEA1200_RED_BOOK.md)
+- **Amiga & THEA1200 Guru Book (Złote Zasady AmigaOS HUNK, WHDLoad & THEA1200):** [docs/AMIGA_THEA1200_GURU_BOOK.md](docs/AMIGA_THEA1200_GURU_BOOK.md)

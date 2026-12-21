@@ -18,7 +18,7 @@ Aby uruchomić paczki `.lha` na **THEA1200 (Firmware v1.0.5)**, pendrive (partyc
 3. **Krok 3 — Rozpakowanie i podmiana paczki dem AGA (`v1.0.5`):**
    * Pobierz archiwum [`THEA1200_Stock_v1.0.5_Demos_Pack.zip`](https://github.com/malek69/amiga1200-vector-engine/releases/download/thea1200-stock-v1.0.5-pack/THEA1200_Stock_v1.0.5_Demos_Pack.zip) i rozpakuj je:
      * Zawartość folderu `demos/` (`*.lha`) skopiuj do katalogu `Demos/` (lub innego dowolnego folderu) na pendrive USB.
-     * Wpisy z pliku `THEA1200/whdboot/game-data/whdload_db_append.xml` wklej na końcu pliku `THEA1200/whdboot/game-data/whdload_db.xml` na pendrive USB tuż przed znacznikiem `</whdbooter>` (wymusza to `CHIPSET=AGA`, `FAST_RAM=8` oraz `CPU=68040` / `JIT=TRUE` dla dem 640×480 lub `CPU=68020` / `JIT=FALSE` dla *Fluke* i *Fluke 2*).
+     * Skopiuj gotowy, scalony plik `THEA1200/whdboot/game-data/whdload_db.xml` na pendrive USB (lub wklej wpisy z `whdload_db_append.xml` na końcu pliku `THEA1200/whdboot/game-data/whdload_db.xml` na pendrive USB tuż przed znacznikiem `</whdbooter>` (wymusza to `CHIPSET=AGA`, `FAST_RAM=8` oraz `CPU=68040` / `JIT=TRUE` dla dem 640×480 lub `CPU=68020` / `JIT=FALSE` dla *Fluke* i *Fluke 2*).
 4. **Krok 4 — Opcjonalnie Amiga Game Selector (AGS):**
    * Jeśli korzystasz z AGS, skopiuj folder `AGS/` do katalogu głównego USB **przed** wgraniem dem (nie nadpisuj pliku `AGS/Amiga Game Selector.cfg`), a dodatkowe pliki wrzucaj do `AGS/SHARED/` (widoczne wewnątrz systemu jako dysk `DH9:SHARED`).
 
@@ -75,7 +75,7 @@ Aby THEA1200 automatycznie rozpoznał i uruchomił archiwum `.lha` przez WHDBoot
 * **Peryferia i sieć:** oryginalna mysz Amigi 9-pin przez adapter USB działa w Workbenchu poprawnie; joysticki 9-pin przez adapter USB wymagają mapowania przycisku Fire; połączenie sieciowe jest możliwe przez port szeregowy USB-Serial (*Roadshow* / *Miami* na `serial.device`) — zarówno z komputerem PC, jak i autonomicznie przez wirtualny modem Wi-Fi SLIP/PPP na mikrokontrolerze **ESP32 / ESP8266** (np. projekt `thea1200_esp_wifi`).
 
 
-## 5. Dodatkowe reguły techniczne `.slave` (WHDLoad v17) i zarządzanie plikami roboczymi
+## 7. Dodatkowe reguły techniczne `.slave` (WHDLoad v17) i zarządzanie plikami roboczymi
 * **Dokładny układ nagłówka `WHDLOADS` v17 (`54 B` / `$36`):**
   * `+$00`: `moveq #-1,d0; rts` (`4 B`, `ws_Security = $70ff4e75`)
   * `+$04`: `"WHDLOADS"` (`8 B`), `+$0c`: `ws_Version = 17` (`2 B`), `+$0e`: `ws_Flags = $0026` lub `$0036` (`2 B`)

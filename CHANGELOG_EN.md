@@ -1,3 +1,7 @@
+## v2.0.4 — 2026-12-26 (Wiki Standard & Bare-Metal THEA1200 Alignment)
+
+* **Docs & Wiki:** added `docs/wiki/Home.md` links to `README.md` and `README_EN.md` and refreshed Wiki for full alignment with `AuraStudio-IDE` / `Aura3D v2.0.4` / *Astral Frontier v2.0.4*.
+
 ![Logo](docs/engine_logo_v5.png)
 
 <p align="right"><strong>Polski</strong> | <a href="CHANGELOG_EN.md">English</a> | <a href="README.md">README</a></p>

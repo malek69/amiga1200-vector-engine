@@ -1,3 +1,7 @@
+## v2.0.4 — 2026-12-26 (Standard Wiki & Gotowość pod Bare-Metal THEA1200)
+
+* **Dokumentacja & Wiki:** dodano linki do `docs/wiki/Home.md` w `README.md` i `README_EN.md` oraz odświeżono Wiki dla pełnej spójności z ekosystemem `AuraStudio-IDE` / `Aura3D v2.0.4` / *Astral Frontier v2.0.4*.
+
 ![Logo](docs/engine_logo_v5.png)
 
 <p align="right"><strong>Polski</strong> | <a href="CHANGELOG_EN.md">English</a> | <a href="README.md">README</a></p>

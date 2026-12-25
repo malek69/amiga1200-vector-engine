@@ -1,3 +1,7 @@
+## Aktualny stan (v2.0.4 — Integracja Wiki & AuraStudio-IDE)
+- [x] **Wiki (`docs/wiki/`) z linkami w `README.md` / `README_EN.md`**
+- [ ] **Przeniesienie bare-metal `bm_copper` + 32-bit Kalms C2P z `Aura3D v2.0.4`**
+
 # Roadmap — Amiga 1200 / THEA1200 Unified Vector Engine (Aura3D)
 
 ## Ukończone kamienie milowe (v2.0.3 & THEA1200 v1.0.5)

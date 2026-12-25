@@ -4,7 +4,7 @@
 
 ![Logo](docs/engine_logo_v5.png)
 
-# Amiga 1200 / THEA1200 Unified Vector Engine v2.0.3
+# Amiga 1200 / THEA1200 Unified Vector Engine v2.0.4
 
 **Bare-metal unified 3D AGA vector engine (Gouraud + Phong + 16-bit Z-Buffer + 3D Particles, `640×480` Non-Interlaced AGA @ 50 FPS (MC68040))** (*malek69 & Gemini AI, 2026*)
 
@@ -30,18 +30,18 @@
 | ![Fluke Tribute](screenshots/fluke1.png) | ![FLUKE II](screenshots/fluke2.png) |
 | **Standard `020`:** [.LHA](https://github.com/malek69/amiga1200-vector-engine/releases/download/v1.1.3/FlukeA1200_AGA_020.lha) · [.ZIP](https://github.com/malek69/amiga1200-vector-engine/releases/download/v1.1.3/FlukeA1200_AGA_020.zip)<br>**THEA1200 / FS-UAE (v1.0.5):** [.LHA](https://github.com/malek69/amiga1200-vector-engine/releases/download/thea1200-stock-v1.0.5-pack/THEA1200_Stock_v1.0.5_Demos_Pack.zip) · [.ZIP](https://github.com/malek69/amiga1200-vector-engine/releases/download/thea1200-stock-v1.0.5-pack/THEA1200_FSUAE_v1.0.5_Demos_Pack.zip)<br>**`MC68060`:** [.LHA](https://github.com/malek69/amiga1200-vector-engine/releases/download/v1.1.3/FlukeA1200_AGA_060.lha) · [.ZIP](https://github.com/malek69/amiga1200-vector-engine/releases/download/v1.1.3/FlukeA1200_AGA_060.zip) | **Standard `020`:** [.LHA](https://github.com/malek69/amiga1200-vector-engine/releases/download/v1.1.3/Fluke2_AGA_020.lha) · [.ZIP](https://github.com/malek69/amiga1200-vector-engine/releases/download/v1.1.3/Fluke2_AGA_020.zip)<br>**THEA1200 / FS-UAE (v1.0.5):** [.LHA](https://github.com/malek69/amiga1200-vector-engine/releases/download/thea1200-stock-v1.0.5-pack/THEA1200_Stock_v1.0.5_Demos_Pack.zip) · [.ZIP](https://github.com/malek69/amiga1200-vector-engine/releases/download/thea1200-stock-v1.0.5-pack/THEA1200_FSUAE_v1.0.5_Demos_Pack.zip)<br>**`MC68060`:** [.LHA](https://github.com/malek69/amiga1200-vector-engine/releases/download/v1.1.3/Fluke2_AGA_060.lha) · [.ZIP](https://github.com/malek69/amiga1200-vector-engine/releases/download/v1.1.3/Fluke2_AGA_060.zip) |
 
-## v2.0.3 Tech Demo Showcase & Download
+## v2.0.4 Tech Demo Showcase & Download
 
 **Native AGA `640×480` Non-Interlaced Mode (8 Bitplanes = 256 Colors)** • **Double Buffering (`AllocScreenBuffer` / `ChangeScreenBuffer`)** • **16-bit Z-Buffer** • **Interrupt-Free Paula DMA Audio (`28 kHz`) & 31-Sample `.MOD` (`50 Hz VBL`)**
 
-* **THEA1200 / Amiga 1200 (`.LHA`):** `VectorEngine3D_AGA_v2.0.3.lha` *(WIP — coming soon)*
+* **THEA1200 / Amiga 1200 (`.LHA`):** `VectorEngine3D_AGA_v2.0.4.lha` *(WIP — coming soon)*
 * **FS-UAE / WinUAE Auto-Boot (`.ZIP`):** [`VectorEngine3D_AGA_v2.0.3_FSUAE.zip`](https://github.com/malek69/amiga1200-vector-engine/releases/download/v2.0.3/VectorEngine3D_AGA_v2.0.3_FSUAE.zip)
 
 | 1. 3D Cyberspace Tunnel | 2. *Aether Falcon* 3-Ship Squadron | 3. *SD Lucifer* Destroyer (Gouraud + Phong) | 4. 3D Explosion in 16-bit Z-Buffer |
 | :---: | :---: | :---: | :---: |
 | <img src="docs/v2_01.png" width="210"> | <img src="docs/v2_02.png" width="210"> | <img src="docs/v2_03.png" width="210"> | <img src="docs/v2_04.png" width="210"> |
 
-## Engine Architecture & Modules `v2.0.3` (`src/`)
+## Engine Architecture & Modules `v2.0.4` (`src/`)
 
 | Module | Role | Hardware Mechanisms & Algorithms |
 | :--- | :--- | :--- |

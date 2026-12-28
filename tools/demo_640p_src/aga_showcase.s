@@ -57,7 +57,7 @@ start:
         lea     sin_tab(pc),a0
         move.b  (a0,d1.w),d2            ; sin (-63..+63)
         ext.w   d2
-        add.w   #128,d2                 ; X (65..191) -> srodek ekranu
+        add.w   #288,d2                 ; HSTART ($120 = srodek ekranu!)
 
         move.l  vbl_cnt(pc),d1
         lsl.w   #1,d1
@@ -101,8 +101,7 @@ exit_only:
 ; Aktualizuje slowa kontrolne SPR0POS / SPR0CTL (d2=X, d3=Y)
 update_sprite0_pos:
         lea     spr0_data,a0
-        move.w  d3,d0                   ; VSTART
-        add.w   #SPR_H,d1               ; nie uzywaj — oblicz z d3!
+        move.w  d3,d0                   ; VSTART (linie low-res)
         move.w  d3,d1
         add.w   #SPR_H,d1               ; VSTOP
         move.w  d2,d4                   ; HSTART (9 bitow!)
@@ -306,7 +305,7 @@ sin_tab:
 cop_main:
         dc.w    $0100,$a205             ; 2 bpl, HIRES, LACE, PAL
         dc.w    $0102,$0000
-        dc.w    $0104,$0024
+        dc.w    $0104,$0000             ; BPLCON2: sprity SPR0..7 NAD bitplanami!
         dc.w    $0106,$0000
         dc.w    $01fc,$0003             ; FMODE = 4x fetch AGA
         dc.w    $008e,$2c81
@@ -339,6 +338,7 @@ cop_grad:
         ds.l    128                     ; miejsce na 60 pasow WAIT + MOVE COLOR0
 
         ; Sprite SPR0: swiecaca kula 16x32 (3 kolory + przezroczystosc = 0% mazania!)
+        cnop    0,8
 spr0_data:
         dc.w    $7080,$9000             ; SPR0POS / SPR0CTL (aktualizowane w locie!)
         dc.w    $0000,$03c0

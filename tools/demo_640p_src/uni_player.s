@@ -79,7 +79,9 @@ start:
         jsr     -30(a6)
         move.l  d0,fh_pcm
 
-        ; Przelacz na odpowiedni silnik
+        ; Przelacz na odpowiedni silnik (V64* / R32L / UMF1)
+        cmp.l   #'UMF1',hdr_buf
+        beq.w   run_umf_engine
         cmp.b   #1,play_mode
         beq.w   run_vector_engine
         bra.w   run_raster_engine
@@ -163,6 +165,156 @@ run_vector_engine:
 vec_shutdown:
         bsr.w   common_sys_restore
         bra.w   close_pcm
+
+; ============================================================================
+; SILNIK 3: UNIWERSALNY KOMPOZYTOR KLATKI UMF1 (modularne "robaczki")
+; Naglowek 16B: 'UMF1', frame_count.l, audio_hz.l, flags.l
+; Kazda klatka: frame_len.u16 (0 = bez zmian) + strumien opcode'ow (u16 BE):
+;   0 = UMF_END          (koniec klatki -> kopiuj & swap)
+;   1 = UMF_PAL4         (4 slowa RGB12 -> cop_v_c0..c3)
+;   2 = UMF_CLEAR        (wyczysc fast_bpl1 + fast_bpl2)
+;   3 = UMF_RECT         (op.u16, x1.u16, y1.u16, x2.u16, y2.u16 -> XOR fill)
+;   4 = UMF_VEC          (op.i16, cnt.u16, x0.i16, y0.i16, ... -> draw_polygon_mode)
+;   5 = UMF_WORM         (op.u16, x.i16, y.i16, dx.i16, dy.i16, steps.u16, size.u16)
+; ============================================================================
+run_umf_engine:
+        move.l  hdr_buf+4,frame_count
+        bsr.w   vec_sys_takeover
+        tst.l   d0
+        beq.w   close_pcm
+        bsr.w   init_fill_lut
+        bsr.w   stream_reset
+        bsr.w   setup_paula_stream
+        clr.l   hw_vbl_cnt
+        clr.l   stream_fidx
+        clr.l   target_frame
+        clr.b   has_bpl2
+        clr.b   bpl2_dirty
+        clr.b   exit_armed
+
+.u_loop:
+        bsr.w   poll_paula_dma
+        move.l  hw_vbl_cnt(pc),d0
+        cmp.l   frame_count(pc),d0
+        bhs.w   vec_shutdown
+        move.l  d0,target_frame
+.u_catch:
+        move.l  stream_fidx(pc),d0
+        cmp.l   target_frame(pc),d0
+        bhi.s   .u_chk
+        bsr.w   read_next_v64_frame
+        tst.l   d0
+        bmi.w   vec_shutdown
+        beq.s   .u_same
+        bsr.w   exec_umf_frame
+        bsr.w   vec_copy_fast_to_bpl
+        bsr.w   vec_swap_bpl
+.u_same:
+        addq.l  #1,stream_fidx
+        bra.s   .u_catch
+.u_chk:
+        bsr.w   check_exit_key
+        tst.l   d0
+        beq.s   .u_loop
+        bra.w   vec_shutdown
+
+exec_umf_frame:
+        movem.l d0-d7/a0-a3,-(sp)
+        lea     cur_frame_buf,a0
+.um_next:
+        move.w  (a0)+,d0
+        beq.w   .um_done                ; 0 = UMF_END
+        cmp.w   #1,d0
+        beq.s   .um_pal4
+        cmp.w   #2,d0
+        beq.s   .um_clr
+        cmp.w   #3,d0
+        beq.s   .um_rect
+        cmp.w   #4,d0
+        beq.s   .um_vec
+        cmp.w   #5,d0
+        beq.s   .um_worm
+        bra.w   .um_done                ; nieznany opcode -> zakoncz bezpiecznie
+
+.um_pal4:
+        move.w  (a0)+,cop_v_c0
+        move.w  (a0)+,cop_v_c1
+        move.w  (a0)+,cop_v_c2
+        move.w  (a0)+,cop_v_c3
+        bra.s   .um_next
+
+.um_clr:
+        ; vec_clear_fast nadpisuje a0/d0/d1 — musimy zachowac kursor strumienia
+        move.l  a0,-(sp)
+        bsr.w   vec_clear_fast
+        move.l  (sp)+,a0
+        bra.s   .um_next
+
+.um_rect:
+        ; Prosty prostokat przez draw_polygon_mode (4 wierzcholki na stosie!)
+        move.w  (a0)+,d0                ; op: 0/1 = bpl1, 2/3 = bpl2
+        move.w  (a0)+,d1                ; x1
+        move.w  (a0)+,d2                ; y1
+        move.w  (a0)+,d3                ; x2
+        move.w  (a0)+,d4                ; y2
+        lea     umf_rect_poly(pc),a1
+        move.w  #4,(a1)
+        move.w  d1,2(a1)
+        move.w  d2,4(a1)
+        move.w  d3,6(a1)
+        move.w  d2,8(a1)
+        move.w  d3,10(a1)
+        move.w  d4,12(a1)
+        move.w  d1,14(a1)
+        move.w  d4,16(a1)
+        bsr.w   draw_polygon_mode
+        bra.w   .um_next
+
+.um_vec:
+        move.w  (a0)+,d0                ; op: 0/1 = bpl1, 2/3 = bpl2
+        move.l  a0,a1
+        bsr.w   draw_polygon_mode
+        moveq   #0,d1
+        move.w  (a0)+,d1                ; liczba wierzcholkow
+        lsl.l   #2,d1
+        add.l   d1,a0
+        bra.w   .um_next
+
+.um_worm:
+        ; Proceduralny "robaczek": 14B opisuje serie steps kwadratow size x size
+        move.w  (a0)+,d0                ; op: 0/1 = bpl1, 2/3 = bpl2
+        move.w  (a0)+,d1                ; x startowy
+        move.w  (a0)+,d2                ; y startowy
+        move.w  (a0)+,d3                ; dx (krok X)
+        move.w  (a0)+,d4                ; dy (krok Y)
+        move.w  (a0)+,d5                ; liczba krokow
+        move.w  (a0)+,d6                ; rozmiar kwadratu
+        subq.w  #1,d5
+        bmi.w   .um_next
+.uw_lp:
+        lea     umf_rect_poly(pc),a1
+        move.w  d1,d7
+        add.w   d6,d7                   ; x2 = x + size
+        move.w  #4,(a1)
+        move.w  d1,2(a1)
+        move.w  d2,4(a1)
+        move.w  d7,6(a1)
+        move.w  d2,8(a1)
+        move.w  d7,10(a1)
+        move.w  d2,d7
+        add.w   d6,d7                   ; y2 = y + size
+        move.w  d7,12(a1)
+        move.w  d1,14(a1)
+        move.w  d7,16(a1)
+        bsr.w   draw_polygon_mode
+        add.w   d3,d1
+        add.w   d4,d2
+        dbf     d5,.uw_lp
+        bra.w   .um_next
+
+.um_done:
+        movem.l (sp)+,d0-d7/a0-a3
+        rts
 
 ; ============================================================================
 ; SILNIK 2: RASTROWY 320x200 @ 25 FPS (R32L, 32 kolory PLANAR + LZ4)
@@ -968,6 +1120,7 @@ bbox_y1:       dc.w 0
 bbox_y2:       dc.w 0
 cur_frame:     dc.w 0
 vec_frame_table: dc.l 0
+umf_rect_poly: ds.w 10
         cnop    0,4
 vbl_int_node:
         dc.l    0,0

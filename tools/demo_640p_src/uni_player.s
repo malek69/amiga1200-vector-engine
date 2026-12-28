@@ -106,8 +106,11 @@ run_vector_engine:
         cmp.l   #'V64L',hdr_buf
         beq.s   .vh_l
         cmp.l   #'V64Q',hdr_buf
+        beq.s   .vh_q
+        cmp.l   #'V64G',hdr_buf
         bne.w   close_pcm
-        move.b  #1,is_v64q
+        bsr.w   init_vec_copper_grad    ; V64G: wlacz 60-paskowy Copper gradient COLOR0!
+.vh_q:  move.b  #1,is_v64q
 .vh_l:  move.b  #1,is_v64l
 .vh_c:  move.b  #1,is_v64c
 .vh_ok:
@@ -145,6 +148,10 @@ run_vector_engine:
 .v_loop:
         bsr.w   poll_paula_dma
         move.l  hw_vbl_cnt(pc),d0
+        btst    #3,hdr_buf+15           ; flags bit 3 = 25 FPS
+        beq.s   .v_50
+        lsr.l   #1,d0
+.v_50:
         cmp.l   frame_count(pc),d0
         bhs.w   vec_shutdown
         move.l  d0,target_frame
@@ -1349,11 +1356,20 @@ play_stream_frame:
 .pl:    move.w  (a0)+,d0
         bpl.s   .dp
         cmp.w   #-2,d0
-        bne.s   .fd
+        bne.s   .not_p2
         move.w  (a0)+,cop_v_c0
         move.w  (a0)+,cop_v_c1
         move.w  (a0)+,cop_v_c2
         move.w  (a0)+,cop_v_c3
+        bra.s   .pl
+.not_p2:
+        cmp.w   #-3,d0                  ; op=-3: 60 slow RGB12 -> gradient Coppera!
+        bne.s   .fd
+        lea     cop_v_grad_ptrs(pc),a1
+        moveq   #59,d2
+.gr_cp: move.l  (a1)+,a2
+        move.w  (a0)+,(a2)
+        dbf     d2,.gr_cp
         bra.s   .pl
 .dp:    move.l  a0,a1
         bsr.w   draw_polygon_mode
@@ -1373,10 +1389,16 @@ decode_v64c:
         move.w  d0,(a1)+
         bpl.s   .dc_c
         cmp.w   #-2,d0
-        bne.s   .dc_d
+        bne.s   .dc_n2
         moveq   #7,d2
 .dc_pl: move.b  (a0)+,(a1)+
         dbf     d2,.dc_pl
+        bra.s   .dc_p
+.dc_n2: cmp.w   #-3,d0                  ; op=-3: skopiuj 120 B (60 x u16 RGB12) gradientu
+        bne.s   .dc_d
+        moveq   #119,d2
+.dc_gr: move.b  (a0)+,(a1)+
+        dbf     d2,.dc_gr
         bra.s   .dc_p
 .dc_c:  move.b  (a0)+,d1
         lsl.w   #8,d1
@@ -1695,6 +1717,39 @@ read_pcm_chunk:
 .rd:    movem.l (sp)+,d0-d3/a0-a1/a6
         rts
 
+; Buduje 60-paskowy gradient Coppera w vec_copper dla V64G i zapisuje
+; wskazniki na kazdy kolor do cop_v_grad_ptrs (szybkie uaktualnienie op=-3!)
+init_vec_copper_grad:
+        movem.l d0-d2/a0-a1,-(sp)
+        lea     cop_v_end,a0
+        lea     cop_v_grad_ptrs(pc),a1
+        move.w  #$2c,d0
+        moveq   #0,d2                   ; did_wrap
+        moveq   #59,d1
+.ig_lp: cmp.w   #$100,d0
+        blo.s   .ig_nw
+        tst.w   d2
+        bne.s   .ig_nw
+        move.l  #$ffdffffe,(a0)+
+        moveq   #1,d2
+.ig_nw: move.w  d0,-(sp)
+        and.w   #$00ff,d0
+        lsl.w   #8,d0
+        or.w    #$0007,d0
+        move.w  d0,(a0)+
+        move.w  #$fffe,(a0)+
+        move.w  #$0180,(a0)+            ; COLOR00
+        move.l  a0,(a1)+                ; zapisz adres wartosci RGB12!
+        move.w  #$0000,(a0)+
+        move.w  (sp)+,d0
+        addq.w  #4,d0
+        dbf     d1,.ig_lp
+        move.l  #$fffffffe,(a0)+
+        movem.l (sp)+,d0-d2/a0-a1
+        rts
+
+        cnop    0,4
+cop_v_grad_ptrs: ds.l 60
 build_paths:
         move.l  arg_ptr(pc),a0
         move.l  arg_len(pc),d0
@@ -1835,7 +1890,9 @@ cop_vb1l: dc.w  0
 cop_vb2h: dc.w  0
         dc.w    $00e6
 cop_vb2l: dc.w  0
-        dc.w    $ffff,$fffe
+cop_v_end:
+        dc.w    $ffff,$fffe             ; dla V64G nadpisywane przez init_vec_copper_grad!
+        ds.l    124                     ; 60 x (WAIT + MOVE COLOR0) + wrap + END
 
         cnop    0,8
 ras_copper:

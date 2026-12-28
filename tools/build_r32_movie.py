@@ -46,6 +46,21 @@ def idx_to_planar5(idx):
     assert len(planes) == RAW_SZ
     return bytes(planes)
 
+def map_to_palette(rgb, pal_rgb):
+    """Mapuje klatke (H,W,3) do podanej palety (32,3) -> (idx (H,W), mean_err)."""
+    # Kwantyzacja przez najblizszego sasiada w pol-rozdzielczosci? Nie - w pelnej 320x200 (tylko 64k px!)
+    px = rgb.reshape(-1, 3).astype(np.float32)
+    # Chunki po 8192 px (malo RAM, szybko w numpy)
+    idx_out = np.empty(px.shape[0], dtype=np.uint8)
+    err_sum = 0.0
+    for i in range(0, px.shape[0], 8192):
+        chunk = px[i:i+8192]
+        d = np.sum((chunk[:, None, :] - pal_rgb[None, :, :]) ** 2, axis=2)
+        lbl = np.argmin(d, axis=1)
+        idx_out[i:i+8192] = lbl
+        err_sum += float(np.sum(np.sqrt(d[np.arange(len(lbl)), lbl])))
+    return idx_out.reshape((H, W)), err_sum / float(px.shape[0])
+
 def convert(video, out_base, fps=25, max_sec=None):
     out_r32 = out_base + ".r32"
     out_pcm = out_base + ".pcm"
@@ -57,7 +72,7 @@ def convert(video, out_base, fps=25, max_sec=None):
                 "-f", "s8", "-ac", "1", "-ar", "14075", out_pcm]
         subprocess.run(cmd, check=True)
 
-    # 2. Wideo -> 320x200 @ 25 FPS
+    # 2. Wideo -> 320x200 @ 25 FPS (paleta zablokowana per scena -> dziala XOR delta!)
     cmd = ["ffmpeg", "-v", "error", "-i", video]
     if max_sec: cmd += ["-t", str(max_sec)]
     cmd += ["-vf", f"scale={W}:{H}:force_original_aspect_ratio=decrease:flags=lanczos,pad={W}:{H}:(ow-iw)/2:(oh-ih)/2:black,fps={fps}",
@@ -69,7 +84,10 @@ def convert(video, out_base, fps=25, max_sec=None):
     prev_rgb = None
     prev_pl = None
     cur_pal = None
+    cur_pal_rgb = None
     uniq = 0
+    xor_cnt = 0
+    pal_chg = 0
     n_fr = 0
     total_bytes = 0
 
@@ -78,7 +96,6 @@ def convert(video, out_base, fps=25, max_sec=None):
         if len(raw) < fb:
             break
         n_fr += 1
-        # Pomin identyczne klatki (lub prawie identyczne - duza oszczednosc w animacji 2D!)
         rgb = np.frombuffer(raw, dtype=np.uint8).reshape((H, W, 3))
         if prev_rgb is not None:
             mae = float(np.mean(np.abs(rgb.astype(np.int16) - prev_rgb.astype(np.int16))))
@@ -87,22 +104,36 @@ def convert(video, out_base, fps=25, max_sec=None):
                 continue
         prev_rgb = rgb
 
-        # Kwantyzacja do 32 kolorow (FASTOCTREE zachowuje male kolorowe detale jak twarz w nocy!)
-        im = Image.fromarray(rgb)
-        qim = im.quantize(colors=32, method=Image.FASTOCTREE, dither=Image.NONE)
-        pal_raw = qim.getpalette()[:96]
-        pal12 = tuple(rgb_to_aga12(pal_raw[i*3], pal_raw[i*3+1], pal_raw[i*3+2]) for i in range(32))
-        idx = np.array(qim, dtype=np.uint8)
-        pl = idx_to_planar5(idx)
+        send_pal = None
+        use_cur = False
+        if cur_pal_rgb is not None:
+            # Szybki test czy obecna paleta dobrze pasuje do klatki (na 64x40)
+            sm = cv2.resize(rgb, (64, 40), interpolation=cv2.INTER_AREA)
+            _, sm_err = map_to_palette(sm, cur_pal_rgb) if False else (None, 0.0)
+            sm_px = sm.reshape(-1, 3).astype(np.float32)
+            sd = np.min(np.sum((sm_px[:, None, :] - cur_pal_rgb[None, :, :]) ** 2, axis=2), axis=1)
+            mean_d = float(np.mean(np.sqrt(sd)))
+            if mean_d < 16.0:
+                use_cur = True
 
-        if prev_pl is not None and pl == prev_pl and pal12 == cur_pal:
+        if use_cur:
+            idx, _ = map_to_palette(rgb, cur_pal_rgb)
+            pal12 = cur_pal
+        else:
+            im = Image.fromarray(rgb)
+            qim = im.quantize(colors=32, method=Image.FASTOCTREE, dither=Image.NONE)
+            pal_raw = qim.getpalette()[:96]
+            pal12 = tuple(rgb_to_aga12(pal_raw[i*3], pal_raw[i*3+1], pal_raw[i*3+2]) for i in range(32))
+            cur_pal = pal12
+            cur_pal_rgb = np.array([(((c>>8)&0xf)*17, ((c>>4)&0xf)*17, (c&0xf)*17) for c in pal12], dtype=np.float32)
+            idx = np.array(qim, dtype=np.uint8)
+            send_pal = pal12
+            pal_chg += 1
+
+        pl = idx_to_planar5(idx)
+        if prev_pl is not None and pl == prev_pl and send_pal is None:
             frames.append((0, None, b""))
             continue
-
-        send_pal = None
-        if cur_pal is None or pal12 != cur_pal:
-            cur_pal = pal12
-            send_pal = pal12
 
         # Porownaj rozmiar pelnej klatki LZ4 vs XOR-delta LZ4 (bit 29!)
         is_raw_i, b_i = lz4_block(pl)
@@ -115,6 +146,7 @@ def convert(video, out_base, fps=25, max_sec=None):
                 use_xor = True
                 best_raw = False
                 best_data = b_p
+                xor_cnt += 1
 
         prev_pl = pl
         if best_raw or len(best_data) >= len(pl):
@@ -131,7 +163,7 @@ def convert(video, out_base, fps=25, max_sec=None):
         total_bytes += 4 + (64 if send_pal else 0) + len(bdata)
         uniq += 1
         if n_fr % 500 == 0:
-            print(f"    {n_fr} kl. (uniq={uniq}, rozmiar={total_bytes/1024/1024:.2f} MB)...", flush=True)
+            print(f"    {n_fr} kl. (uniq={uniq}, xor={xor_cnt}, pal={pal_chg}, rozmiar={total_bytes/1024/1024:.2f} MB)...", flush=True)
     proc.wait()
 
     with open(out_r32, "wb") as f:
@@ -143,7 +175,7 @@ def convert(video, out_base, fps=25, max_sec=None):
             if bdata:
                 f.write(bdata)
     sz = os.path.getsize(out_r32)
-    print(f"DONE {out_r32}: {n_fr} kl. ({n_fr/fps:.1f}s), uniq={uniq}, plik={sz/1024/1024:.2f} MB ({sz/max(n_fr/fps,1)/1024:.1f} KB/s)")
+    print(f"DONE {out_r32}: {n_fr} kl. ({n_fr/fps:.1f}s), uniq={uniq}, xor={xor_cnt}, pal={pal_chg}, plik={sz/1024/1024:.2f} MB ({sz/max(n_fr/fps,1)/1024:.1f} KB/s)")
 
 if __name__ == "__main__":
     convert(sys.argv[1], sys.argv[2])

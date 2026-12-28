@@ -4,9 +4,9 @@
 
 ![Logo](docs/engine_logo_v5.png)
 
-# Amiga 1200 / THEA1200 Unified Vector Engine v2.0.4
+# Amiga 1200 / THEA1200 Unified Vector Engine v2.0.9
 
-**Bare-metal unified 3D AGA vector engine (Gouraud + Phong + 16-bit Z-Buffer + 3D Particles, `640×480` Non-Interlaced AGA @ 50 FPS (MC68040))** (*malek69 & Gemini AI, 2026*)
+**Universal bare-metal AGA vector + raster engine (`UNI_PLAY` `5.3 KB`: `V64P/C/L/Q` `640×480 @ 50 FPS` + `R32L` `320×200 @ 25 FPS` 32-col PLANAR) and 3D core (Gouraud + Phong + 16-bit Z-Buffer + 3D Particles)** (*malek69 & Gemini AI, 2026*)
 
 > **Part of the Aura3D ecosystem (together with *AuraStudio-IDE*)** — works both as an integrated 3D backend for *Aura3D* games and tools (via the bidirectional `"VECT"` IPC protocol) and as a **fully standalone, self-contained AGA vector engine**.
 

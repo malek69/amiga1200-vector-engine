@@ -1,0 +1,1064 @@
+; ============================================================================
+; uni_player.s - UNIWERSALNY ODTWARZACZ DLA AMIGA 1200 / THEA1200
+; Jedna binarka (~6 KB) laczaca oba silniki ze wspolnym audio Paula DMA!
+;   1. Silnik wektorowy 640x480 @ 50 FPS (V64P / V64C / V64L / V64Q + op=-2)
+;   2. Silnik rastrowy  320x200 @ 25 FPS (R32L, 32 kolory PLANAR + LZ4)
+; Autodetekcja po pliku: najpierw <base>.v64, potem <base>.r32!
+; Wywolanie CLI: UNI_PLAY DH0:badapple  lub  UNI_PLAY DH0:hero
+; ============================================================================
+
+        machine 68020
+        section code,code
+
+CUSTOM         equ $dff000
+INTREQR        equ $01e
+INTREQ         equ $09c
+DMACON         equ $096
+CIAAPRA        equ $bfe001
+AUD0LCH        equ $0a0
+AUD0LEN        equ $0a4
+AUD0PER        equ $0a6
+AUD0VOL        equ $0a8
+AUD1LCH        equ $0b0
+AUD1LEN        equ $0b4
+AUD1PER        equ $0b6
+AUD1VOL        equ $0b8
+
+AUDIO_BUF_SIZE equ 8192
+AUDIO_PER      equ 252                  ; 14075 Hz
+STREAM_BUF_SZ  equ 131072
+BPL_SZ_R32     equ 8000
+RAW_SZ_R32     equ 40000
+BPL_SIZE       equ 38400
+
+start:
+        move.l  a0,arg_ptr
+        move.l  d0,arg_len
+        movem.l d0-a6,-(sp)
+
+        move.l  4.w,a6
+        lea     dos_name(pc),a1
+        moveq   #36,d0
+        jsr     -552(a6)
+        move.l  d0,dos_base
+        beq.w   exit_only
+
+        bsr.w   build_paths
+        tst.l   d0
+        beq.w   close_dos
+
+        ; Autodetekcja: 1) sprobuj <base>.v64  2) sprobuj <base>.r32
+        move.l  dos_base(pc),a6
+        move.l  #path_v64,d1
+        move.l  #1005,d2
+        jsr     -30(a6)
+        move.l  d0,fh_data
+        beq.s   .try_r32
+        move.b  #1,play_mode            ; 1 = VECTOR
+        bra.s   .mode_ok
+.try_r32:
+        move.l  #path_r32,d1
+        move.l  #1005,d2
+        jsr     -30(a6)
+        move.l  d0,fh_data
+        beq.w   close_dos
+        move.b  #2,play_mode            ; 2 = RASTER 32c
+
+.mode_ok:
+        ; Odczytaj 16-bajtowy naglowek
+        move.l  fh_data(pc),d1
+        move.l  #hdr_buf,d2
+        moveq   #16,d3
+        jsr     -42(a6)
+        cmp.l   #16,d0
+        bne.w   close_data
+
+        ; Otworz opcjonalne audio <base>.pcm
+        move.l  #path_pcm,d1
+        move.l  #1005,d2
+        jsr     -30(a6)
+        move.l  d0,fh_pcm
+
+        ; Przelacz na odpowiedni silnik
+        cmp.b   #1,play_mode
+        beq.w   run_vector_engine
+        bra.w   run_raster_engine
+
+; ============================================================================
+; SILNIK 1: WEKTOROWY 640x480 @ 50 FPS (V64P / V64C / V64L / V64Q)
+; ============================================================================
+run_vector_engine:
+        clr.b   is_v64c
+        clr.b   is_v64l
+        clr.b   is_v64q
+        cmp.l   #'V64P',hdr_buf
+        beq.s   .vh_ok
+        cmp.l   #'V64C',hdr_buf
+        beq.s   .vh_c
+        cmp.l   #'V64L',hdr_buf
+        beq.s   .vh_l
+        cmp.l   #'V64Q',hdr_buf
+        bne.w   close_pcm
+        move.b  #1,is_v64q
+.vh_l:  move.b  #1,is_v64l
+.vh_c:  move.b  #1,is_v64c
+.vh_ok:
+        move.l  hdr_buf+4,frame_count
+        bsr.w   vec_sys_takeover
+        tst.l   d0
+        beq.w   close_pcm
+
+        ; Jesli V64Q: odczytaj 8 B palety RGB12 do cop_v_c0..c3
+        tst.b   is_v64q
+        beq.s   .no_vpal
+        move.l  dos_base(pc),a6
+        move.l  fh_data(pc),d1
+        move.l  #v_pal_buf,d2
+        moveq   #8,d3
+        jsr     -42(a6)
+        cmp.l   #8,d0
+        bne.s   .no_vpal
+        lea     v_pal_buf(pc),a0
+        move.w  (a0)+,cop_v_c0
+        move.w  (a0)+,cop_v_c1
+        move.w  (a0)+,cop_v_c2
+        move.w  (a0)+,cop_v_c3
+.no_vpal:
+        bsr.w   init_fill_lut
+        bsr.w   stream_reset
+        bsr.w   setup_paula_stream
+        clr.l   hw_vbl_cnt
+        clr.l   stream_fidx
+        clr.l   target_frame
+        clr.b   has_bpl2
+        clr.b   bpl2_dirty
+        clr.b   exit_armed
+
+.v_loop:
+        bsr.w   poll_paula_dma
+        move.l  hw_vbl_cnt(pc),d0
+        cmp.l   frame_count(pc),d0
+        bhs.w   vec_shutdown
+        move.l  d0,target_frame
+.v_catch:
+        move.l  stream_fidx(pc),d0
+        cmp.l   target_frame(pc),d0
+        bhi.s   .v_chk
+        bsr.w   read_next_v64_frame
+        tst.l   d0
+        bmi.w   vec_shutdown
+        beq.s   .v_same
+        bsr.w   vec_clear_fast
+        bsr.w   play_stream_frame
+        bsr.w   vec_copy_fast_to_bpl
+        bsr.w   vec_swap_bpl
+.v_same:
+        addq.l  #1,stream_fidx
+        bra.s   .v_catch
+.v_chk:
+        bsr.w   check_exit_key
+        tst.l   d0
+        beq.s   .v_loop
+
+vec_shutdown:
+        bsr.w   common_sys_restore
+        bra.w   close_pcm
+
+; ============================================================================
+; SILNIK 2: RASTROWY 320x200 @ 25 FPS (R32L, 32 kolory PLANAR + LZ4)
+; ============================================================================
+run_raster_engine:
+        cmp.l   #'R32L',hdr_buf
+        bne.w   close_pcm
+        move.l  hdr_buf+4,frame_count
+        bsr.w   ras_sys_takeover
+        tst.l   d0
+        beq.w   close_pcm
+
+        bsr.w   setup_paula_stream
+        clr.l   hw_vbl_cnt
+        clr.l   cur_r32_fidx
+        clr.b   exit_armed
+
+.r_loop:
+        bsr.w   poll_paula_dma
+        move.l  hw_vbl_cnt(pc),d7
+        lsr.l   #1,d7                   ; 25 FPS
+        cmp.l   frame_count(pc),d7
+        bhs.w   ras_shutdown
+.r_catch:
+        move.l  cur_r32_fidx(pc),d0
+        cmp.l   d7,d0
+        bhi.s   .r_chk
+        bsr.w   r32_next_frame
+        tst.l   d0
+        bmi.w   ras_shutdown
+        addq.l  #1,cur_r32_fidx
+        bra.s   .r_catch
+.r_chk:
+        bsr.w   check_exit_key
+        tst.l   d0
+        beq.s   .r_loop
+
+ras_shutdown:
+        bsr.w   common_sys_restore
+
+close_pcm:
+        move.l  fh_pcm(pc),d1
+        beq.s   close_data
+        move.l  dos_base(pc),a6
+        jsr     -36(a6)
+close_data:
+        move.l  fh_data(pc),d1
+        beq.s   close_dos
+        move.l  dos_base(pc),a6
+        jsr     -36(a6)
+close_dos:
+        move.l  dos_base(pc),a1
+        move.l  4.w,a6
+        jsr     -414(a6)
+exit_only:
+        movem.l (sp)+,d0-a6
+        moveq   #0,d0
+        rts
+
+; ============================================================================
+; Wspolny debounce wyjscia (Fire / LMB / ESC) -> d0=1 jesli wyjsc
+; ============================================================================
+check_exit_key:
+        move.b  CIAAPRA,d0
+        and.b   #$c0,d0
+        cmp.b   #$c0,d0
+        bne.s   .ck_nrel
+        move.b  $bfec01,d1
+        not.b   d1
+        ror.b   #1,d1
+        cmp.b   #$45,d1
+        beq.s   .ck_nrel
+        move.b  #1,exit_armed
+        moveq   #0,d0
+        rts
+.ck_nrel:
+        tst.b   exit_armed
+        beq.s   .ck_no
+        cmp.b   #$c0,d0
+        bne.s   .ck_yes
+        move.b  $bfec01,d1
+        not.b   d1
+        ror.b   #1,d1
+        cmp.b   #$45,d1
+        beq.s   .ck_yes
+.ck_no: moveq   #0,d0
+        rts
+.ck_yes:
+        moveq   #1,d0
+        rts
+
+; ============================================================================
+; Procedury R32L
+; ============================================================================
+r32_next_frame:
+        movem.l d1-d6/a0-a3/a6,-(sp)
+        move.l  dos_base(pc),a6
+        move.l  fh_data(pc),d1
+        move.l  #f_flag,d2
+        moveq   #4,d3
+        jsr     -42(a6)
+        cmp.l   #4,d0
+        bne.w   .rf_eof
+        move.l  f_flag(pc),d4
+        beq.w   .rf_same
+        btst    #30,d4
+        beq.s   .np
+        move.l  fh_data(pc),d1
+        move.l  #r_pal_buf,d2
+        moveq   #64,d3
+        jsr     -42(a6)
+        cmp.l   #64,d0
+        bne.w   .rf_eof
+.np:    move.l  d4,d3
+        and.l   #$1fffffff,d3
+        move.l  fh_data(pc),d1
+        move.l  #lz_comp_buf,d2
+        jsr     -42(a6)
+        move.l  d4,d3
+        and.l   #$1fffffff,d3
+        cmp.l   d3,d0
+        bne.w   .rf_eof
+        btst    #29,d4                  ; bit 29 = XOR delta wzgledem r_disp_ptr!
+        bne.s   .do_xor
+        move.l  r_draw_ptr(pc),a1
+        btst    #31,d4
+        beq.s   .dlz
+        lea     lz_comp_buf,a0
+        move.w  #(RAW_SZ_R32/4)-1,d0
+.rcp:   move.l  (a0)+,(a1)+
+        dbf     d0,.rcp
+        bra.s   .swp
+.dlz:   lea     lz_comp_buf,a0
+        move.l  d3,d1
+        bsr.w   lz4_decompress
+        bra.s   .swp
+.do_xor:
+        ; Dekompresuj roznice XOR do dec_frame_buf (Fast RAM) -> XOR z r_disp_ptr -> r_draw_ptr!
+        lea     lz_comp_buf,a0
+        lea     dec_frame_buf,a1
+        move.l  d3,d1
+        bsr.w   lz4_decompress
+        lea     dec_frame_buf,a0
+        move.l  r_disp_ptr(pc),a2
+        move.l  r_draw_ptr(pc),a1
+        move.w  #(RAW_SZ_R32/4)-1,d0
+.xcp:   move.l  (a0)+,d1
+        move.l  (a2)+,d2
+        eor.l   d2,d1
+        move.l  d1,(a1)+
+        dbf     d0,.xcp
+.swp:   move.l  r_disp_ptr(pc),d0
+        move.l  r_draw_ptr(pc),r_disp_ptr
+        move.l  d0,r_draw_ptr
+        move.l  r_disp_ptr(pc),a0
+        lea     cop_r_bpls,a1
+        moveq   #4,d0
+.sb:    move.l  a0,d1
+        move.w  d1,6(a1)
+        swap    d1
+        move.w  d1,2(a1)
+        addq.l  #8,a1
+        lea     BPL_SZ_R32(a0),a0
+        dbf     d0,.sb
+        btst    #30,d4
+        beq.s   .rf_same
+        lea     r_pal_buf,a0
+        lea     cop_r_pal,a1
+        moveq   #31,d0
+.sp:    move.w  (a0)+,2(a1)
+        addq.l  #4,a1
+        dbf     d0,.sp
+.rf_same:
+        movem.l (sp)+,d1-d6/a0-a3/a6
+        moveq   #0,d0
+        rts
+.rf_eof:
+        movem.l (sp)+,d1-d6/a0-a3/a6
+        moveq   #-1,d0
+        rts
+
+; ============================================================================
+; Wspolny dekoder LZ4 (a0=src, a1=dst, d1=comp_len)
+; ============================================================================
+lz4_decompress:
+        movem.l d0-d3/a0-a3,-(sp)
+        lea     (a0,d1.l),a2
+.tok:   cmp.l   a2,a0
+        bhs.s   .dn
+        moveq   #0,d0
+        move.b  (a0)+,d0
+        move.l  d0,d2
+        lsr.w   #4,d2
+        beq.s   .mat
+        cmp.w   #15,d2
+        bne.s   .lcp
+.ll:    moveq   #0,d3
+        move.b  (a0)+,d3
+        add.l   d3,d2
+        cmp.b   #255,d3
+        beq.s   .ll
+.lcp:   subq.l  #1,d2
+.l1:    move.b  (a0)+,(a1)+
+        subq.l  #1,d2
+        bpl.s   .l1
+.mat:   cmp.l   a2,a0
+        bhs.s   .dn
+        moveq   #0,d3
+        move.b  (a0)+,d3
+        moveq   #0,d2
+        move.b  (a0)+,d2
+        lsl.w   #8,d2
+        or.w    d2,d3
+        move.l  a1,a3
+        sub.l   d3,a3
+        moveq   #15,d2
+        and.l   d0,d2
+        cmp.w   #15,d2
+        bne.s   .m4
+.ml:    moveq   #0,d3
+        move.b  (a0)+,d3
+        add.l   d3,d2
+        cmp.b   #255,d3
+        beq.s   .ml
+.m4:    addq.l  #3,d2
+.m1:    move.b  (a3)+,(a1)+
+        subq.l  #1,d2
+        bpl.s   .m1
+        bra.s   .tok
+.dn:    movem.l (sp)+,d0-d3/a0-a3
+        rts
+
+; ============================================================================
+; Procedury wektorowe (V64P / V64C / V64L / V64Q + op=-2)
+; ============================================================================
+stream_reset:
+        lea     stream_buf,a0
+        move.l  a0,sb_pos
+        move.l  a0,sb_end
+        rts
+
+ensure_bytes:
+        movem.l d1-d6/a0-a2/a6,-(sp)
+        move.l  d0,d4
+        move.l  sb_end(pc),d1
+        sub.l   sb_pos(pc),d1
+        cmp.l   d4,d1
+        bge.w   .eb_ok
+        move.l  sb_pos(pc),a0
+        lea     stream_buf,a1
+        move.l  d1,d2
+        beq.s   .eb_rd
+.eb_mv: move.b  (a0)+,(a1)+
+        subq.l  #1,d2
+        bgt.s   .eb_mv
+.eb_rd: lea     stream_buf,a0
+        move.l  a0,sb_pos
+        move.l  d1,d5
+        tst.b   is_v64l
+        bne.s   .eb_lz4
+        move.l  a0,d2
+        add.l   d1,d2
+        move.l  #STREAM_BUF_SZ,d3
+        sub.l   d1,d3
+        move.l  fh_data(pc),d1
+        move.l  dos_base(pc),a6
+        jsr     -42(a6)
+        tst.l   d0
+        ble.w   .eb_eof
+        add.l   d5,d0
+        lea     stream_buf,a0
+        add.l   d0,a0
+        move.l  a0,sb_end
+        cmp.l   d4,d0
+        blt.w   .eb_eof
+        bra.w   .eb_ok
+.eb_lz4:
+.lz_m:  move.l  fh_data(pc),d1
+        move.l  #lz_blk_hdr,d2
+        moveq   #8,d3
+        move.l  dos_base(pc),a6
+        jsr     -42(a6)
+        cmp.l   #8,d0
+        bne.w   .eb_eof
+        move.l  lz_blk_hdr,d3
+        beq.w   .eb_eof
+        move.l  lz_blk_hdr+4,d6
+        tst.l   d3
+        bmi.s   .lz_raw
+        move.l  fh_data(pc),d1
+        move.l  #lz_comp_buf,d2
+        move.l  dos_base(pc),a6
+        jsr     -42(a6)
+        cmp.l   lz_blk_hdr,d0
+        bne.w   .eb_eof
+        lea     lz_comp_buf,a0
+        lea     stream_buf,a1
+        add.l   d5,a1
+        move.l  d0,d1
+        bsr.w   lz4_decompress
+        add.l   d6,d5
+        bra.s   .lz_chk
+.lz_raw:
+        and.l   #$7fffffff,d3
+        move.l  fh_data(pc),d1
+        lea     stream_buf,a0
+        add.l   d5,a0
+        move.l  a0,d2
+        move.l  dos_base(pc),a6
+        jsr     -42(a6)
+        tst.l   d0
+        ble.w   .eb_eof
+        add.l   d0,d5
+.lz_chk:
+        lea     stream_buf,a0
+        add.l   d5,a0
+        move.l  a0,sb_end
+        cmp.l   d4,d5
+        bge.s   .eb_ok
+        cmp.l   #65536,d5
+        blt.w   .lz_m
+.eb_ok: movem.l (sp)+,d1-d6/a0-a2/a6
+        moveq   #1,d0
+        rts
+.eb_eof:
+        movem.l (sp)+,d1-d6/a0-a2/a6
+        moveq   #0,d0
+        rts
+
+read_next_v64_frame:
+        moveq   #2,d0
+        bsr.w   ensure_bytes
+        tst.l   d0
+        beq.s   .rf_eof
+        move.l  sb_pos(pc),a0
+        moveq   #0,d6
+        move.w  (a0)+,d6
+        move.l  a0,sb_pos
+        tst.w   d6
+        beq.s   .rf_zero
+        move.l  d6,d0
+        bsr.w   ensure_bytes
+        tst.l   d0
+        beq.s   .rf_eof
+        move.l  sb_pos(pc),a0
+        lea     cur_frame_buf,a1
+        move.l  d6,d0
+        lsr.l   #1,d0
+        subq.w  #1,d0
+.rf_cp: move.w  (a0)+,(a1)+
+        dbf     d0,.rf_cp
+        move.l  a0,sb_pos
+        move.l  d6,d0
+        rts
+.rf_zero: moveq #0,d0
+        rts
+.rf_eof: moveq #-1,d0
+        rts
+
+play_stream_frame:
+        movem.l d0-d5/a0-a2,-(sp)
+        tst.b   is_v64c
+        beq.s   .pl
+        lea     cur_frame_buf,a0
+        lea     dec_frame_buf,a1
+        bsr.s   decode_v64c
+        lea     dec_frame_buf,a0
+.pl:    move.w  (a0)+,d0
+        bpl.s   .dp
+        cmp.w   #-2,d0
+        bne.s   .fd
+        move.w  (a0)+,cop_v_c0
+        move.w  (a0)+,cop_v_c1
+        move.w  (a0)+,cop_v_c2
+        move.w  (a0)+,cop_v_c3
+        bra.s   .pl
+.dp:    move.l  a0,a1
+        bsr.w   draw_polygon_mode
+        moveq   #0,d1
+        move.w  (a0)+,d1
+        lsl.l   #2,d1
+        add.l   d1,a0
+        bra.s   .pl
+.fd:    movem.l (sp)+,d0-d5/a0-a2
+        rts
+
+decode_v64c:
+        movem.l d0-d4/a0-a1,-(sp)
+.dc_p:  move.b  (a0)+,d0
+        lsl.w   #8,d0
+        move.b  (a0)+,d0
+        move.w  d0,(a1)+
+        bpl.s   .dc_c
+        cmp.w   #-2,d0
+        bne.s   .dc_d
+        moveq   #7,d2
+.dc_pl: move.b  (a0)+,(a1)+
+        dbf     d2,.dc_pl
+        bra.s   .dc_p
+.dc_c:  move.b  (a0)+,d1
+        lsl.w   #8,d1
+        move.b  (a0)+,d1
+        move.w  d1,(a1)+
+        beq.s   .dc_p
+        move.b  (a0)+,d2
+        lsl.w   #8,d2
+        move.b  (a0)+,d2
+        move.b  (a0)+,d3
+        lsl.w   #8,d3
+        move.b  (a0)+,d3
+        move.w  d2,(a1)+
+        move.w  d3,(a1)+
+        subq.w  #2,d1
+        bmi.s   .dc_p
+.dc_v:  move.b  (a0)+,d0
+        cmp.b   #$80,d0
+        beq.s   .dc_a
+        ext.w   d0
+        add.w   d0,d2
+        move.b  (a0)+,d0
+        ext.w   d0
+        add.w   d0,d3
+        move.w  d2,(a1)+
+        move.w  d3,(a1)+
+        dbf     d1,.dc_v
+        bra.s   .dc_p
+.dc_a:  move.b  (a0)+,d2
+        lsl.w   #8,d2
+        move.b  (a0)+,d2
+        move.b  (a0)+,d3
+        lsl.w   #8,d3
+        move.b  (a0)+,d3
+        move.w  d2,(a1)+
+        move.w  d3,(a1)+
+        dbf     d1,.dc_v
+        bra.s   .dc_p
+.dc_d:  movem.l (sp)+,d0-d4/a0-a1
+        rts
+
+vec_clear_fast:
+        lea     fast_bpl1,a0
+        move.w  #2399,d0
+        moveq   #0,d1
+.c1:    move.l  d1,(a0)+
+        move.l  d1,(a0)+
+        move.l  d1,(a0)+
+        move.l  d1,(a0)+
+        dbf     d0,.c1
+        tst.b   has_bpl2
+        beq.s   .nc
+        lea     fast_bpl2,a0
+        move.w  #2399,d0
+.c2:    move.l  d1,(a0)+
+        move.l  d1,(a0)+
+        move.l  d1,(a0)+
+        move.l  d1,(a0)+
+        dbf     d0,.c2
+        move.b  #1,bpl2_dirty
+        clr.b   has_bpl2
+.nc:    rts
+
+vec_copy_fast_to_bpl:
+        lea     fast_bpl1,a0
+        move.l  draw_bpl1(pc),a1
+        move.w  #2399,d0
+.k1:    move.l  (a0)+,(a1)+
+        move.l  (a0)+,(a1)+
+        move.l  (a0)+,(a1)+
+        move.l  (a0)+,(a1)+
+        dbf     d0,.k1
+        tst.b   has_bpl2
+        bne.s   .kb2
+        tst.b   bpl2_dirty
+        beq.s   .kn
+        clr.b   bpl2_dirty
+.kb2:   lea     fast_bpl2,a0
+        move.l  draw_bpl2(pc),a1
+        move.w  #2399,d0
+.k2:    move.l  (a0)+,(a1)+
+        move.l  (a0)+,(a1)+
+        move.l  (a0)+,(a1)+
+        move.l  (a0)+,(a1)+
+        dbf     d0,.k2
+.kn:    rts
+
+vec_swap_bpl:
+        move.l  v_disp_bpl1(pc),d0
+        move.l  draw_bpl1(pc),v_disp_bpl1
+        move.l  d0,draw_bpl1
+        move.l  v_disp_bpl2(pc),d0
+        move.l  draw_bpl2(pc),v_disp_bpl2
+        move.l  d0,draw_bpl2
+        rts
+
+; ============================================================================
+; Przejecie / oddanie systemu (wspolne!)
+; ============================================================================
+vec_sys_takeover:
+        bsr.w   open_gfx_and_take
+        tst.l   d0
+        beq.w   .vf
+        lea     bpl_shared,a0
+        move.l  #38399,d0
+.vc:    clr.l   (a0)+
+        subq.l  #1,d0
+        bpl.s   .vc
+        move.l  #bpl_shared,v_disp_bpl1
+        move.l  #bpl_shared+38400,v_disp_bpl2
+        move.l  #bpl_shared+76800,draw_bpl1
+        move.l  #bpl_shared+115200,draw_bpl2
+        moveq   #0,d1
+        bsr.w   set_vec_cop_planes
+        lea     CUSTOM,a5
+        move.w  #$0020,$01dc(a5)
+        move.w  #$0180,$009c(a5)
+        move.l  #vec_copper,$0080(a5)
+        move.w  #$83c0,$0096(a5)
+        clr.w   $0088(a5)
+        clr.w   $0110(a5)
+        move.l  #vbl_vec_server,vbl_int_node+18
+        move.l  4.w,a6
+        moveq   #5,d0
+        lea     vbl_int_node,a1
+        jsr     -168(a6)
+        move.b  #1,vbl_srv_on
+        moveq   #1,d0
+.vf:    rts
+
+ras_sys_takeover:
+        bsr.w   open_gfx_and_take
+        tst.l   d0
+        beq.w   .rf
+        lea     bpl_shared,a0
+        move.w  #(RAW_SZ_R32*2/4)-1,d0
+.rc:    clr.l   (a0)+
+        dbf     d0,.rc
+        move.l  #bpl_shared,r_disp_ptr
+        move.l  #bpl_shared+RAW_SZ_R32,r_draw_ptr
+        lea     bpl_shared,a0
+        lea     cop_r_bpls,a1
+        moveq   #4,d0
+.rb:    move.l  a0,d1
+        move.w  d1,6(a1)
+        swap    d1
+        move.w  d1,2(a1)
+        addq.l  #8,a1
+        lea     BPL_SZ_R32(a0),a0
+        dbf     d0,.rb
+        lea     CUSTOM,a5
+        move.w  #$0020,$01dc(a5)
+        move.w  #$0180,$009c(a5)
+        move.l  #ras_copper,$0080(a5)
+        move.w  #$83c0,$0096(a5)
+        clr.w   $0088(a5)
+        clr.w   $0110(a5)
+        move.l  #vbl_ras_server,vbl_int_node+18
+        move.l  4.w,a6
+        moveq   #5,d0
+        lea     vbl_int_node,a1
+        jsr     -168(a6)
+        move.b  #1,vbl_srv_on
+        moveq   #1,d0
+.rf:    rts
+
+open_gfx_and_take:
+        move.l  4.w,a6
+        lea     gfx_name(pc),a1
+        moveq   #39,d0
+        jsr     -552(a6)
+        move.l  d0,gfx_base
+        beq.s   .ogf
+        move.l  d0,a6
+        move.l  34(a6),old_acti_view
+        moveq   #15,d0
+        jsr     -888(a6)
+        sub.l   a1,a1
+        jsr     -222(a6)
+        jsr     -270(a6)
+        jsr     -270(a6)
+        jsr     -456(a6)
+        jsr     -228(a6)
+        move.w  #$01e0,CUSTOM+DMACON
+        move.w  #$0020,CUSTOM+DMACON
+        moveq   #1,d0
+.ogf:   rts
+
+common_sys_restore:
+        movem.l d0-d7/a0-a6,-(sp)
+        tst.b   vbl_srv_on
+        beq.s   .nv
+        move.l  4.w,a6
+        moveq   #5,d0
+        lea     vbl_int_node,a1
+        jsr     -174(a6)
+        clr.b   vbl_srv_on
+.nv:    move.w  #$000f,CUSTOM+DMACON
+        move.l  gfx_base(pc),d0
+        beq.s   .sd
+        move.l  d0,a6
+        move.l  38(a6),CUSTOM+$080
+        clr.w   CUSTOM+$088
+        move.l  old_acti_view(pc),a1
+        jsr     -222(a6)
+        jsr     -270(a6)
+        jsr     -228(a6)
+        jsr     -462(a6)
+        move.l  gfx_base(pc),a1
+        move.l  4.w,a6
+        jsr     -414(a6)
+        clr.l   gfx_base
+.sd:    movem.l (sp)+,d0-d7/a0-a6
+        rts
+
+set_vec_cop_planes:
+        move.l  v_disp_bpl1(pc),d0
+        add.l   d1,d0
+        move.w  d0,cop_vb1l
+        swap    d0
+        move.w  d0,cop_vb1h
+        move.l  v_disp_bpl2(pc),d0
+        add.l   d1,d0
+        move.w  d0,cop_vb2l
+        swap    d0
+        move.w  d0,cop_vb2h
+        rts
+
+vbl_vec_server:
+        movem.l d0-d1,-(sp)
+        addq.l  #1,hw_vbl_cnt
+        move.l  v_disp_bpl1(pc),d0
+        beq.s   .vv_d
+        moveq   #0,d1
+        btst    #7,CUSTOM+$004
+        bne.s   .vv_e
+        moveq   #80,d1
+.vv_e:  bsr.s   set_vec_cop_planes
+.vv_d:  movem.l (sp)+,d0-d1
+        moveq   #0,d0
+        rts
+
+vbl_ras_server:
+        addq.l  #1,hw_vbl_cnt
+        moveq   #0,d0
+        rts
+
+; ============================================================================
+; Paula DMA 14075 Hz double-buffer (wspolne!)
+; ============================================================================
+setup_paula_stream:
+        movem.l d0-d1/a0-a1/a5,-(sp)
+        lea     aud_buf_0,a1
+        bsr.w   read_pcm_chunk
+        lea     aud_buf_1,a1
+        bsr.w   read_pcm_chunk
+        lea     CUSTOM,a5
+        move.w  #$000f,DMACON(a5)
+        move.w  #$0180,INTREQ(a5)
+        move.l  #aud_buf_0,AUD0LCH(a5)
+        move.w  #(AUDIO_BUF_SIZE/2),AUD0LEN(a5)
+        move.w  #AUDIO_PER,AUD0PER(a5)
+        move.w  #64,AUD0VOL(a5)
+        move.l  #aud_buf_0,AUD1LCH(a5)
+        move.w  #(AUDIO_BUF_SIZE/2),AUD1LEN(a5)
+        move.w  #AUDIO_PER,AUD1PER(a5)
+        move.w  #64,AUD1VOL(a5)
+        move.w  #$8203,DMACON(a5)
+        move.w  #1,pcm_buf_idx
+        movem.l (sp)+,d0-d1/a0-a1/a5
+        rts
+
+poll_paula_dma:
+        movem.l d0-d1/a0-a1/a5,-(sp)
+        lea     CUSTOM,a5
+        move.w  INTREQR(a5),d0
+        btst    #7,d0
+        beq.s   .ns
+        move.w  #$0180,INTREQ(a5)
+        move.w  pcm_buf_idx(pc),d0
+        beq.s   .u0
+        lea     aud_buf_1,a1
+        clr.w   pcm_buf_idx
+        bra.s   .go
+.u0:    lea     aud_buf_0,a1
+        move.w  #1,pcm_buf_idx
+.go:    move.l  a1,AUD0LCH(a5)
+        move.l  a1,AUD1LCH(a5)
+        bsr.s   read_pcm_chunk
+.ns:    movem.l (sp)+,d0-d1/a0-a1/a5
+        rts
+
+read_pcm_chunk:
+        movem.l d0-d3/a0-a1/a6,-(sp)
+        move.l  a1,a2
+        move.l  fh_pcm(pc),d1
+        beq.s   .rz
+        move.l  a2,d2
+        move.l  #AUDIO_BUF_SIZE,d3
+        move.l  dos_base(pc),a6
+        jsr     -42(a6)
+        tst.l   d0
+        ble.s   .rz
+        cmp.l   #AUDIO_BUF_SIZE,d0
+        bge.s   .rd
+        lea     (a2,d0.l),a0
+        move.l  #AUDIO_BUF_SIZE,d1
+        sub.l   d0,d1
+.rp:    clr.b   (a0)+
+        subq.l  #1,d1
+        bgt.s   .rp
+        bra.s   .rd
+.rz:    move.w  #(AUDIO_BUF_SIZE/4)-1,d0
+.rzz:   clr.l   (a2)+
+        dbf     d0,.rzz
+.rd:    movem.l (sp)+,d0-d3/a0-a1/a6
+        rts
+
+build_paths:
+        move.l  arg_ptr(pc),a0
+        move.l  arg_len(pc),d0
+        ble.s   .bf
+        lea     path_v64,a1
+        lea     path_r32,a2
+        lea     path_pcm,a3
+.sk:    tst.l   d0
+        ble.s   .bf
+        cmp.b   #' ',(a0)
+        bne.s   .cp
+        addq.l  #1,a0
+        subq.l  #1,d0
+        bra.s   .sk
+.cp:    move.b  (a0)+,d1
+        beq.s   .en
+        cmp.b   #10,d1
+        beq.s   .en
+        cmp.b   #13,d1
+        beq.s   .en
+        cmp.b   #' ',d1
+        beq.s   .en
+        move.b  d1,(a1)+
+        move.b  d1,(a2)+
+        move.b  d1,(a3)+
+        subq.l  #1,d0
+        bgt.s   .cp
+.en:    move.b  #'.',(a1)+
+        move.b  #'v',(a1)+
+        move.b  #'6',(a1)+
+        move.b  #'4',(a1)+
+        clr.b   (a1)
+        move.b  #'.',(a2)+
+        move.b  #'r',(a2)+
+        move.b  #'3',(a2)+
+        move.b  #'2',(a2)+
+        clr.b   (a2)
+        move.b  #'.',(a3)+
+        move.b  #'p',(a3)+
+        move.b  #'c',(a3)+
+        move.b  #'m',(a3)+
+        clr.b   (a3)
+        moveq   #1,d0
+        rts
+.bf:    moveq   #0,d0
+        rts
+
+        include "vec_raster_640p.i"
+
+        cnop    0,4
+arg_ptr:       dc.l 0
+arg_len:       dc.l 0
+dos_base:      dc.l 0
+gfx_base:      dc.l 0
+old_acti_view: dc.l 0
+fh_data:       dc.l 0
+fh_pcm:        dc.l 0
+frame_count:   dc.l 0
+hw_vbl_cnt:    dc.l 0
+stream_fidx:   dc.l 0
+target_frame:  dc.l 0
+cur_r32_fidx:  dc.l 0
+f_flag:        dc.l 0
+sb_pos:        dc.l 0
+sb_end:        dc.l 0
+lz_blk_hdr:    dc.l 0,0
+v_disp_bpl1:   dc.l 0
+v_disp_bpl2:   dc.l 0
+draw_bpl1:     dc.l 0
+draw_bpl2:     dc.l 0
+r_disp_ptr:    dc.l 0
+r_draw_ptr:    dc.l 0
+pcm_buf_idx:   dc.w 0
+v_pal_buf:     dc.w 0,0,0,0
+play_mode:     dc.b 0
+exit_armed:    dc.b 0
+vbl_srv_on:    dc.b 0
+is_v64c:       dc.b 0
+is_v64l:       dc.b 0
+is_v64q:       dc.b 0
+has_bpl2:      dc.b 0
+bpl2_dirty:    dc.b 0
+        cnop    0,2
+bbox_x1:       dc.w 0
+bbox_x2:       dc.w 0
+bbox_y1:       dc.w 0
+bbox_y2:       dc.w 0
+cur_frame:     dc.w 0
+vec_frame_table: dc.l 0
+        cnop    0,4
+vbl_int_node:
+        dc.l    0,0
+        dc.b    2,0
+        dc.l    vbl_name
+        dc.l    0
+        dc.l    vbl_vec_server
+dos_name:      dc.b "dos.library",0
+gfx_name:      dc.b "graphics.library",0
+vbl_name:      dc.b "UniPlay_VBL",0
+hdr_buf:       ds.b 16
+r_pal_buf:     ds.w 32
+path_v64:      ds.b 128
+path_r32:      ds.b 128
+path_pcm:      ds.b 128
+
+        section chip_cop,data_c
+        cnop    0,8
+vec_copper:
+        dc.w    $0100,$a205             ; 2 bpl, HIRES, LACE, PAL
+        dc.w    $0102,$0000
+        dc.w    $0104,$0024
+        dc.w    $0106,$0000
+        dc.w    $01fc,$0003
+        dc.w    $008e,$2c81
+        dc.w    $0090,$1cc1
+        dc.w    $0092,$0038
+        dc.w    $0094,$00c0
+        dc.w    $0108,$0050
+        dc.w    $010a,$0050
+        dc.w    $0180
+cop_v_c0: dc.w  $0eee
+        dc.w    $0182
+cop_v_c1: dc.w  $0111
+        dc.w    $0184
+cop_v_c2: dc.w  $0e11
+        dc.w    $0186
+cop_v_c3: dc.w  $0e11
+        dc.w    $00e0
+cop_vb1h: dc.w  0
+        dc.w    $00e2
+cop_vb1l: dc.w  0
+        dc.w    $00e4
+cop_vb2h: dc.w  0
+        dc.w    $00e6
+cop_vb2l: dc.w  0
+        dc.w    $ffff,$fffe
+
+        cnop    0,8
+ras_copper:
+        dc.w    $0100,$5200             ; 5 bpl (32 kol.), LORES (bez przeplotu!)
+        dc.w    $0102,$0000
+        dc.w    $0104,$0024
+        dc.w    $0106,$0000
+        dc.w    $01fc,$0000
+        dc.w    $008e,$4481
+        dc.w    $0090,$0cc1
+        dc.w    $0092,$0038
+        dc.w    $0094,$00d0
+        dc.w    $0108,$0000
+        dc.w    $010a,$0000
+cop_r_bpls:
+        dc.w    $00e0,0,$00e2,0
+        dc.w    $00e4,0,$00e6,0
+        dc.w    $00e8,0,$00ea,0
+        dc.w    $00ec,0,$00ee,0
+        dc.w    $00f0,0,$00f2,0
+cop_r_pal:
+        dc.w    $0180,0,$0182,0,$0184,0,$0186,0,$0188,0,$018a,0,$018c,0,$018e,0
+        dc.w    $0190,0,$0192,0,$0194,0,$0196,0,$0198,0,$019a,0,$019c,0,$019e,0
+        dc.w    $01a0,0,$01a2,0,$01a4,0,$01a6,0,$01a8,0,$01aa,0,$01ac,0,$01ae,0
+        dc.w    $01b0,0,$01b2,0,$01b4,0,$01b6,0,$01b8,0,$01ba,0,$01bc,0,$01be,0
+        dc.w    $ffff,$fffe
+
+        section chip_bpl,bss_c
+        cnop    0,8
+bpl_shared: ds.b 153600                 ; wystarcza dla 2x76800 (vec) i 2x40000 (ras)!
+
+        section audio_chip,bss_c
+        cnop    0,8
+aud_buf_0: ds.b AUDIO_BUF_SIZE
+aud_buf_1: ds.b AUDIO_BUF_SIZE
+
+        section vec_fast,bss_p
+        cnop    0,4
+stream_buf:    ds.b STREAM_BUF_SZ
+lz_comp_buf:   ds.b 72000
+cur_frame_buf: ds.b 65536
+dec_frame_buf: ds.b 65536
+edge_buf:      ds.b 38400
+fast_bpl1:     ds.b 38400
+fast_bpl2:     ds.b 38400
+fill_lut:      ds.l 131072
+        end

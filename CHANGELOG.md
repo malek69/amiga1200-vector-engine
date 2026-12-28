@@ -1,3 +1,11 @@
+## v2.0.9 — 2026-12-28 (Uniwersalny Player `UNI_PLAY`, Dynamiczna Paleta `V64Q`, Raster `R32L` 32-kol. & `VectorPlayer_640_THEA1200.hdf`)
+
+* **Uniwersalny odtwarzacz [`UNI_PLAY`](tools/demo_640p_src/uni_player.s) (`5.3 KB`):** jedna binarka z autodetekcją formatu łącząca silnik wektorowy `640×480 @ 50 FPS` (`V64P/C/L/Q`) oraz rastrowy `320×200 @ 25 FPS` (`R32L`, 32 kolory PLANAR + `LZ4` wprost do Chip RAM, zero C2P), ze wspólnym audio Paula DMA `14.075 kHz` i wspólnym debounce wyjścia (`Fire`/`LMB`/`ESC`).
+* **Format `V64Q` (Delta + `LZ4 -9` + dynamiczna paleta Coppera `op = -2` + VFR według ruchu):** `tools/vectorize_dynpal_640p.py` automatycznie przełącza 4-kolorową paletę AGA per scena (np. szarości + czerwone słońce w *Median*, żywa kolorowa końcówka w *Intrinsic Gravity*).
+* **Format `R32L` (`tools/build_r32_movie.py`):** 5-bitplanowe (32 kolory) klatki planarne kompresowane `LZ4 -9` z opcją **XOR delta** między klatkami (`frame ^ prev_frame`) dla radykalnie mniejszych plików animacji 2D (*HERO — Blender Studio*).
+* **Tryb `Astral Frontier v2.0.9` na THEA1200 (`gfx_astral_2bpl.i` / `gfx_astral_4bpl.i`):** standardowy PAL HIRES LACE + `LOF` (`BEAMCON0=$0020`, `FMODE=$0003`) — zero pasków na Amiberry Lite 5.8.10.
+* **`DEMO_MENU` v3.0 (`tools/build_scenowy_hdf.py`):** ostra czcionka bitmapowa `cp850-8x8`, 16-kolorowe miniaturki `192×120`, panel `INFO`/credits oraz bezpośrednie uruchamianie przez `dos.library Execute()` (`S/startup-sequence` = `DEMO_MENU`, zero zewnętrznego `C:Delete`).
+
 ## v2.0.4 — 2026-12-26 (Standard Wiki & Gotowość pod Bare-Metal THEA1200)
 
 * **Dokumentacja & Wiki:** dodano linki do `docs/wiki/Home.md` w `README.md` i `README_EN.md` oraz odświeżono Wiki dla pełnej spójności z ekosystemem `AuraStudio-IDE` / `Aura3D v2.0.4` / *Astral Frontier v2.0.4*.

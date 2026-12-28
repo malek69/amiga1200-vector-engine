@@ -22,6 +22,10 @@
 
 ### Dema w paczce (`640×480 @ 50 FPS`)
 
+| Bad Apple!! | Median | Intrinsic Gravity | Fluke Tribute | Fluke II 3D |
+| :---: | :---: | :---: | :---: | :---: |
+| ![Bad Apple!!](docs/preview.png) | ![Median](docs/preview_median.png) | ![Intrinsic Gravity](docs/preview_ig.png) | ![Fluke Tribute](screenshots/fluke1.png) | ![Fluke II 3D](screenshots/fluke2.png) |
+
 | # | Demo | Autor | Format | Rozmiar |
 | :---: | :--- | :--- | :--- | :---: |
 | 1 | **Bad Apple!!** | ZUN / Anira (Touhou) | `V64L` (2 kol. + `LZ4`, `14.1 kHz`) | `2.57 MB` |

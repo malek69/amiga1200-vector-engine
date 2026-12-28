@@ -110,6 +110,7 @@ run_vector_engine:
         cmp.l   #'V64G',hdr_buf
         bne.w   close_pcm
         bsr.w   init_vec_copper_grad    ; V64G: wlacz 60-paskowy Copper gradient COLOR0!
+        bra.s   .vh_l                   ; bez 8B naglowka palety V64Q (idzie w op=-2!)
 .vh_q:  move.b  #1,is_v64q
 .vh_l:  move.b  #1,is_v64l
 .vh_c:  move.b  #1,is_v64c

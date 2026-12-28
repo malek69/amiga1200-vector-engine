@@ -58,6 +58,7 @@ Jedna binarka (`7.6 KB`, `6 479 B` kodu M68k) z autodetekcją formatu (`UNI_PLAY
 
 ## Dokumentacja techniczna
 
+* [docs/wiki/Home.md](docs/wiki/Home.md) — kompletna Wiki projektu (9 stron, 485 procedur API)
 * [docs/CODECS.md](docs/CODECS.md) — pełna specyfikacja bajtowa formatów `UMFL` / `UMF2` (`VQ`, `GMC`, `MV`), `AXV1`, `UMF1`, `V64*` i `R32L`
 * [THEA1200_TECHNICAL_NOTES.md](THEA1200_TECHNICAL_NOTES.md) — sprzęt i konfiguracja THEA1200
 * [WHDLOAD_AND_EMULATORS_NOTES.md](WHDLOAD_AND_EMULATORS_NOTES.md) — WHDLoad, Amiberry, FS-UAE, WinUAE

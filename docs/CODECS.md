@@ -110,12 +110,13 @@ Każda płaszczyzna `640×480` = `40 × 30 = 1200` makrobloków `16×16` (`1` s�
 
 | Skrypt | Przeznaczenie |
 | :--- | :--- |
-| `tools/encode_umf2.py` | Główny koder **`UMF2`** (`--demo` lub `input.mp4 out.v64`) |
-| `tools/encode_axv.py` | Koder makroblokowy `AXV1` (`16×16` + `MV` `1 px`, `--demo` osiąga `42×` kompresji) |
-| `tools/encode_rdo_umf.py` | Analizator/prototyp **RDO** (wybór najtańszego narzędzia `SKIP` / `VEC` / `AXV` / `XOR_LZ` i liczby bitplanów `1/2/4/8 bpl`) |
-| `tools/build_umf_demo.py` | Generator testowego dema `UMF1` |
-| `tools/auto_pack_yt.py` | Automatyczny analizator i paker filmów YouTube/MP4 (`V64` vs `R32L`) |
+| `tools/auto_pack_yt.py` | Automatyczny analizator i paker filmów YouTube/MP4 (`V64Q` vs `R32L`) |
+| `tools/vectorize_dynpal_640p.py` | Konwerter wideo `640×480` → `V64Q` (dynamiczna paleta `op = -2`, VFR) |
+| `tools/build_r32_movie.py` | Konwerter wideo `320×200` → `R32L` (32 kolory planar, *scene-locked palette* + `XOR delta`) |
+| `tools/v64c_to_v64l.py` | Pakowanie blokowe `V64C → V64L` (`LZ4 -9`) |
 | `tools/demo_640p_src/uni_player.s` | Źródło asemblerowe **`UNI_PLAY`** (`vasmm68k_mot -m68020 -Fhunkexe -kick1hunks -nosym`) |
+
+*(Eksperymentalne skrypty `encode_umf2.py`, `encode_axv.py`, `encode_rdo_umf.py`, `build_umf_demo.py`, `build_r256_movie.py` oraz `r256_player.s` zostały usunięte z `tools/` — ich historia pozostaje w gicie).*
 
 ---
 

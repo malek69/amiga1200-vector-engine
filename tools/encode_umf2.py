@@ -33,6 +33,7 @@ from encode_axv import (
     encode_plane_idx,
     star_poly,
 )
+from v64c_to_v64l import extract_lz4_blocks_from_frame
 
 XVD_END = 0
 XVD_PAL4 = 1
@@ -43,6 +44,9 @@ XVD_RECT = 5
 XVD_WORM = 6
 XVD_BPLCON = 7
 XVD_PAL_ENTRY = 8
+UMF_VQ_LOAD = 9
+UMF_GMC = 10
+UMF_VEC_C = 11
 
 BPLCON_1BPL = 0x9205
 BPLCON_2BPL = 0xA205
@@ -171,13 +175,60 @@ def build_xvid_demo(out_path: Path, frames: int = 200) -> None:
     print(f"  Klatki: {frames} @ 50 FPS ({len(data)/frames:.1f} B/klatke)")
 
 
-def encode_mp4_xvid(src: Path, out_path: Path, start_s: int, seconds: int, fps: int = 25) -> None:
-    """Koduje fragment MP4 do XVD1 (640x480, 2 bpl, K-means PAL4 + RDO: SKIP/VEC/AXV)."""
+def op_vec_c(op: int, pts: list[tuple[int, int]]) -> bytes:
+    """Wielokat z kompresja delta int8 (esc $80 = pelny i16), wyrownany do slowa."""
+    clamped = [(max(0, min(W - 1, int(x))), max(0, min(H - 1, int(y)))) for x, y in pts]
+    out = bytearray(struct.pack(">3H", UMF_VEC_C, op, len(clamped)))
+    if not clamped:
+        return bytes(out)
+    px, py = clamped[0]
+    out.extend(struct.pack(">2h", px, py))
+    for x, y in clamped[1:]:
+        dx = x - px
+        dy = y - py
+        if -127 <= dx <= 127 and -128 <= dy <= 127:
+            out.append(dx & 0xFF)
+            out.append(dy & 0xFF)
+        else:
+            out.append(0x80)
+            out.extend(struct.pack(">2h", x, y))
+        px, py = x, y
+    if len(out) % 2 == 1:
+        out.append(0)
+    return bytes(out)
+
+
+def pack_umfl(frames: int, payload_stream: bytes, audio_hz: int = 0, flags: int = 0) -> bytes:
+    """Pakuje strumien ramek UMF2 w bloki LZ4 zgodne z ensure_bytes() w UNI_PLAY."""
+    out = bytearray(struct.pack(">4sIII", b"UMFL", frames, audio_hz, flags))
+    chunk_sz = 65536
+    for pos in range(0, len(payload_stream), chunk_sz):
+        chunk = payload_stream[pos : pos + chunk_sz]
+        lz_frame = subprocess.check_output(
+            ["lz4", "-9", "-B4", "-c"], input=chunk, stderr=subprocess.DEVNULL
+        )
+        blocks = extract_lz4_blocks_from_frame(lz_frame)
+        offset = 0
+        for is_raw, bdata in blocks:
+            raw_len = len(chunk) - offset if len(blocks) == 1 else min(65536, len(chunk) - offset)
+            if is_raw:
+                out.extend(struct.pack(">II", 0x80000000 | len(bdata), raw_len))
+            else:
+                out.extend(struct.pack(">II", len(bdata), raw_len))
+            out.extend(bdata)
+            offset += raw_len
+    out.extend(struct.pack(">II", 0, 0))
+    return bytes(out)
+
+
+def encode_mp4_xvid(src: Path, out_path: Path, start_s: int, seconds: int, fps: int = 25, use_lz4: bool = True) -> None:
+    """Koduje MP4 do UMFL (UMF2 + delta int8 UMF_VEC_C + paleta per scena + LZ4 -9)."""
     import cv2
     import numpy as np
 
     cmd = [
-        "ffmpeg", "-v", "error", "-ss", str(start_s), "-t", str(seconds),
+        "ffmpeg", "-v", "error", "-ss", str(start_s),
+        *(["-t", str(seconds)] if seconds > 0 else []),
         "-i", str(src),
         "-vf", f"fps={fps},scale={W}:{H}:force_original_aspect_ratio=decrease,pad={W}:{H}:(ow-iw)/2:(oh-ih)/2",
         "-f", "rawvideo", "-pix_fmt", "bgr24", "-",
@@ -188,36 +239,52 @@ def encode_mp4_xvid(src: Path, out_path: Path, start_s: int, seconds: int, fps: 
     if nf == 0:
         raise RuntimeError("Brak klatek w podanym zakresie")
 
-    # Paleta K-means 4 kolory dla sceny
-    mid = np.frombuffer(raw, dtype=np.uint8, count=fsz, offset=(nf // 2) * fsz).reshape(H, W, 3)
-    sm = cv2.resize(mid, (80, 60), interpolation=cv2.INTER_AREA)
-    rgb_sm = cv2.cvtColor(sm, cv2.COLOR_BGR2RGB).reshape(-1, 3).astype(np.float32)
-    _, _, centers = cv2.kmeans(
-        rgb_sm, 4, None, (cv2.TERM_CRITERIA_EPS + cv2.TERM_CRITERIA_MAX_ITER, 10, 2.0), 1, cv2.KMEANS_PP_CENTERS
-    )
-    lum = centers[:, 0] * 0.299 + centers[:, 1] * 0.587 + centers[:, 2] * 0.114
-    pal = np.clip(centers[np.argsort(lum)], 0, 255).astype(np.uint8)
-    pal12 = [rgb12(c[0] / 255.0, c[1] / 255.0, c[2] / 255.0) for c in pal]
+    def compute_pal(frame_bgr: np.ndarray) -> tuple[np.ndarray, list[int]]:
+        sm = cv2.resize(frame_bgr, (80, 60), interpolation=cv2.INTER_AREA)
+        rgb_sm = cv2.cvtColor(sm, cv2.COLOR_BGR2RGB).reshape(-1, 3).astype(np.float32)
+        _, _, centers = cv2.kmeans(
+            rgb_sm, 4, None, (cv2.TERM_CRITERIA_EPS + cv2.TERM_CRITERIA_MAX_ITER, 10, 2.0), 1, cv2.KMEANS_PP_CENTERS
+        )
+        lum = centers[:, 0] * 0.299 + centers[:, 1] * 0.587 + centers[:, 2] * 0.114
+        pal_arr = np.clip(centers[np.argsort(lum)], 0, 255).astype(np.uint8)
+        return pal_arr, [rgb12(c[0] / 255.0, c[1] / 255.0, c[2] / 255.0) for c in pal_arr]
 
-    chunks = [struct.pack(">4sIII", b"UMF2", nf, 0, 0)]
-    ref1 = bytearray(STRIDE * H)
-    ref2 = bytearray(STRIDE * H)
-    p16 = pal.astype(np.int16)
+    stream_chunks: list[bytes] = []
+    prev_small = None
+    prev_sig = None
+    pal = None
+    p16 = None
+    pal_switches = 0
+    skipped = 0
 
     for i in range(nf):
         arr = np.frombuffer(raw, dtype=np.uint8, count=fsz, offset=i * fsz).reshape(H, W, 3)
+        sm64 = cv2.resize(arr, (64, 48), interpolation=cv2.INTER_AREA)
+
+        # Pomijaj tylko naprawde identyczne klatki (0 bajtow payloadu!)
+        if prev_small is not None and float(np.mean(np.abs(sm64.astype(np.int16) - prev_small.astype(np.int16)))) < 0.4:
+            stream_chunks.append(struct.pack(">H", 0))
+            skipped += 1
+            continue
+
+        # Wykryj zmiane sceny -> nowa paleta K-means 4 kolory RGB12!
+        scene_cut = prev_small is None or float(np.mean(np.abs(sm64.astype(np.int16) - prev_small.astype(np.int16)))) > 28.0
+        ops: list[bytes] = []
+        if i == 0:
+            ops.append(op_bplcon(BPLCON_2BPL))
+        if scene_cut:
+            pal, pal12 = compute_pal(arr)
+            p16 = pal.astype(np.int16)
+            ops.append(op_pal4(*pal12))
+            pal_switches += 1
+        prev_small = sm64
+
         rgb = cv2.cvtColor(arr, cv2.COLOR_BGR2RGB).astype(np.int16)
         idx = np.argmin(np.sum((rgb[:, :, None, :] - p16[None, None, :, :]) ** 2, axis=3), axis=2).astype(np.uint8)
         m1 = ((idx & 1) * 255).astype(np.uint8)
         m2 = (((idx >> 1) & 1) * 255).astype(np.uint8)
 
-        ops: list[bytes] = []
-        if i == 0:
-            ops.append(op_bplcon(BPLCON_2BPL))
-            ops.append(op_pal4(*pal12))
         ops.append(op_clear())
-
-        # Koduj obie plaszczyzny jako wielokaty XVD_VEC (najtansze dla ostrych konturow!)
         for plane_op, mask in ((0, m1), (2, m2)):
             cnts, _ = cv2.findContours(mask, cv2.RETR_LIST, cv2.CHAIN_APPROX_SIMPLE)
             for c in cnts:
@@ -226,35 +293,48 @@ def encode_mp4_xvid(src: Path, out_path: Path, start_s: int, seconds: int, fps: 
                 ap = cv2.approxPolyDP(c, 1.8, True)
                 if len(ap) >= 3:
                     pts = [(int(p[0][0]), int(p[0][1])) for p in ap]
-                    ops.append(op_vec(plane_op, pts))
+                    ops.append(op_vec_c(plane_op, pts))
 
         ops.append(op_end())
         payload = b"".join(ops)
         if len(payload) >= 65536:
-            # Zabezpieczenie bufora 64KB -> zachowaj poprzednia klatke
-            chunks.append(struct.pack(">H", 0))
+            stream_chunks.append(struct.pack(">H", 0))
+            skipped += 1
             continue
-        chunks.append(struct.pack(">H", len(payload)))
-        chunks.append(payload)
+        stream_chunks.append(struct.pack(">H", len(payload)))
+        stream_chunks.append(payload)
 
-    data = b"".join(chunks)
+    raw_stream = b"".join(stream_chunks)
+    flags = 0x08 if fps == 25 else 0
+    if use_lz4:
+        data = pack_umfl(nf, raw_stream, flags=flags)
+    else:
+        data = struct.pack(">4sIII", b"UMF2", nf, 0, flags) + raw_stream
+
     out_path.parent.mkdir(parents=True, exist_ok=True)
     out_path.write_bytes(data)
-    print(f"Zapisano {out_path} ({len(data):,} B, {nf} klatek @ {fps} FPS, {len(data)/nf:.1f} B/klatke)")
+    tag = "UMFL (LZ4 -9)" if use_lz4 else "UMF2 (raw)"
+    print(
+        f"Zapisano {out_path} [{tag}]: {len(data):,} B ({len(data)/1e6:.2f} MB) "
+        f"| raw={len(raw_stream)/1e6:.2f} MB | {nf} kl. (skip={skipped}, pal={pal_switches}) "
+        f"| {len(data)/nf:.1f} B/kl."
+    )
 
 
 def main() -> None:
-    ap = argparse.ArgumentParser(description="Zunifikowany koder UMF2 (Universal Modular Frame v2 AGA)")
-    ap.add_argument("--demo", action="store_true", help="Generuj showcase wszystkich modulow XVD1")
+    ap = argparse.ArgumentParser(description="Zunifikowany koder UMF2/UMFL (Universal Modular Frame v2 AGA)")
+    ap.add_argument("--demo", action="store_true", help="Generuj showcase wszystkich modulow UMF2")
     ap.add_argument("--frames", type=int, default=200)
-    ap.add_argument("--start", type=int, default=35)
-    ap.add_argument("--seconds", type=int, default=10)
+    ap.add_argument("--start", type=int, default=0)
+    ap.add_argument("--seconds", type=int, default=0, help="0 = caly film")
+    ap.add_argument("--fps", type=int, default=25)
+    ap.add_argument("--no-lz4", action="store_true")
     ap.add_argument("args", nargs="+", help="[input.mp4] output.v64")
     a = ap.parse_args()
     if a.demo:
         build_xvid_demo(Path(a.args[0]), a.frames)
     else:
-        encode_mp4_xvid(Path(a.args[0]), Path(a.args[1]), a.start, a.seconds)
+        encode_mp4_xvid(Path(a.args[0]), Path(a.args[1]), a.start, a.seconds, a.fps, not a.no_lz4)
 
 
 if __name__ == "__main__":

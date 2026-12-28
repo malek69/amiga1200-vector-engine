@@ -79,7 +79,9 @@ start:
         jsr     -30(a6)
         move.l  d0,fh_pcm
 
-        ; Przelacz na odpowiedni silnik (UMF2 glowny + zgodnosc V64*/R32L/UMF1/AXV1)
+        ; Przelacz na odpowiedni silnik (UMF2/UMFL glowny + zgodnosc V64*/R32L/UMF1/AXV1)
+        cmp.l   #'UMFL',hdr_buf
+        beq.w   run_umf2_engine
         cmp.l   #'UMF2',hdr_buf
         beq.w   run_umf2_engine
         cmp.l   #'UMF1',hdr_buf
@@ -332,6 +334,13 @@ exec_umf_frame:
 ; ============================================================================
 run_umf2_engine:
 run_axv_engine:
+        clr.b   is_v64c
+        clr.b   is_v64l
+        clr.b   is_v64q
+        cmp.l   #'UMFL',hdr_buf
+        bne.s   .no_ul
+        move.b  #1,is_v64l              ; UMFL = UMF2 + blokowy LZ4!
+.no_ul:
         move.l  hdr_buf+4,frame_count
         bsr.w   vec_sys_takeover
         tst.l   d0
@@ -350,6 +359,10 @@ run_axv_engine:
 .ax_loop:
         bsr.w   poll_paula_dma
         move.l  hw_vbl_cnt(pc),d0
+        btst    #3,hdr_buf+15           ; flags bit 3 (0x08) = 25 FPS (polowa 50 Hz)
+        beq.s   .ax_50
+        lsr.l   #1,d0
+.ax_50:
         cmp.l   frame_count(pc),d0
         bhs.w   vec_shutdown
         move.l  d0,target_frame
@@ -444,6 +457,8 @@ exec_axv_frame:
         beq.w   .ax_vql
         cmp.w   #10,d0
         beq.w   .ax_gmc
+        cmp.w   #11,d0
+        beq.w   .ax_vecc
         bra.w   .ax_done
 
 .ax_pal4:
@@ -462,7 +477,7 @@ exec_axv_frame:
 .ax_pln:
         move.w  (a0)+,d0                ; 0 = bpl1, 1 = bpl2
         bsr.w   axv_decode_plane
-        bra.s   .ax_next
+        bra.w   .ax_next
 
 .ax_vec:
         move.w  (a0)+,d0
@@ -571,6 +586,52 @@ exec_axv_frame:
         move.b  (a0)+,d0
         ext.w   d0
         move.w  d0,gmc_dy
+        bra.w   .ax_next
+
+.ax_vecc:
+        ; UMF_VEC_C: op.i16, cnt.u16, x0.i16, y0.i16, potem delty int8 (esc $80 = i16)
+        ; Dekoduje do dec_frame_buf i rysuje przez draw_polygon_mode
+        move.w  (a0)+,d0                ; op: 0/1 = bpl1, 2/3 = bpl2
+        lea     dec_frame_buf,a1
+        move.w  (a0)+,d1                ; liczba wierzcholkow
+        move.w  d1,(a1)+
+        beq.w   .ax_next
+        move.w  (a0)+,d2                ; x0
+        move.w  (a0)+,d3                ; y0
+        move.w  d2,(a1)+
+        move.w  d3,(a1)+
+        subq.w  #2,d1
+        bmi.s   .vc_drw
+.vc_lp: move.b  (a0)+,d4
+        cmp.b   #$80,d4
+        beq.s   .vc_abs
+        ext.w   d4
+        add.w   d4,d2
+        move.b  (a0)+,d4
+        ext.w   d4
+        add.w   d4,d3
+        move.w  d2,(a1)+
+        move.w  d3,(a1)+
+        dbf     d1,.vc_lp
+        bra.s   .vc_drw
+.vc_abs:
+        move.b  (a0)+,d2
+        lsl.w   #8,d2
+        move.b  (a0)+,d2
+        move.b  (a0)+,d3
+        lsl.w   #8,d3
+        move.b  (a0)+,d3
+        move.w  d2,(a1)+
+        move.w  d3,(a1)+
+        dbf     d1,.vc_lp
+.vc_drw:
+        ; Wyrownaj a0 do parzystego adresu przed kolejnym opcode'em
+        move.l  a0,d4
+        btst    #0,d4
+        beq.s   .vc_al
+        addq.l  #1,a0
+.vc_al: lea     dec_frame_buf,a1
+        bsr.w   draw_polygon_mode
         bra.w   .ax_next
 
 .ax_done:

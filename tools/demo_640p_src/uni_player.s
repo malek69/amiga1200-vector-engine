@@ -1352,10 +1352,10 @@ play_stream_frame:
         beq.s   .pl
         lea     cur_frame_buf,a0
         lea     dec_frame_buf,a1
-        bsr.s   decode_v64c
+        bsr.w   decode_v64c
         lea     dec_frame_buf,a0
 .pl:    move.w  (a0)+,d0
-        bpl.s   .dp
+        bpl.w   .dp
         cmp.w   #-2,d0
         bne.s   .not_p2
         move.w  (a0)+,cop_v_c0
@@ -1365,20 +1365,43 @@ play_stream_frame:
         bra.s   .pl
 .not_p2:
         cmp.w   #-3,d0                  ; op=-3: 60 slow RGB12 -> gradient Coppera!
-        bne.s   .fd
+        bne.s   .not_p3
         lea     cop_v_grad_ptrs(pc),a1
         moveq   #59,d2
 .gr_cp: move.l  (a1)+,a2
         move.w  (a0)+,(a2)
         dbf     d2,.gr_cp
-        bra.s   .pl
+        bra.w   .pl
+.not_p3:
+        cmp.w   #-4,d0                  ; op=-4: pozycja sprita SPR0 (x.u16, y.u16)
+        bne.s   .not_p4
+        move.w  (a0)+,d2                ; HSTART (9-bit)
+        move.w  (a0)+,d3                ; VSTART
+        bsr.w   v_set_spr0_pos
+        bra.w   .pl
+.not_p4:
+        cmp.w   #-5,d0                  ; op=-5: paleta (3xu16) + 64B obrazu SPR0 (16x16)
+        bne.s   .not_p5
+        move.w  (a0)+,cop_v_s1
+        move.w  (a0)+,cop_v_s2
+        move.w  (a0)+,cop_v_s3
+        lea     v_spr0_data+4,a1
+        moveq   #15,d2
+.s5_cp: move.l  (a0)+,(a1)+
+        dbf     d2,.s5_cp
+        bra.w   .pl
+.not_p5:
+        cmp.w   #-6,d0                  ; op=-6: 24-bit paleta AGA (4 x [R,G,B] = 12 B)
+        bne.w   .fd
+        bsr.w   v_apply_pal24
+        bra.w   .pl
 .dp:    move.l  a0,a1
         bsr.w   draw_polygon_mode
         moveq   #0,d1
         move.w  (a0)+,d1
         lsl.l   #2,d1
         add.l   d1,a0
-        bra.s   .pl
+        bra.w   .pl
 .fd:    movem.l (sp)+,d0-d5/a0-a2
         rts
 
@@ -1396,10 +1419,28 @@ decode_v64c:
         dbf     d2,.dc_pl
         bra.s   .dc_p
 .dc_n2: cmp.w   #-3,d0                  ; op=-3: skopiuj 120 B (60 x u16 RGB12) gradientu
-        bne.s   .dc_d
+        bne.s   .dc_n3
         moveq   #119,d2
 .dc_gr: move.b  (a0)+,(a1)+
         dbf     d2,.dc_gr
+        bra.s   .dc_p
+.dc_n3: cmp.w   #-4,d0                  ; op=-4: skopiuj 4 B pozycji sprita SPR0
+        bne.s   .dc_n4
+        moveq   #3,d2
+.dc_s4: move.b  (a0)+,(a1)+
+        dbf     d2,.dc_s4
+        bra.s   .dc_p
+.dc_n4: cmp.w   #-5,d0                  ; op=-5: skopiuj 70 B (3xu16 col + 64B SPR0 16x16)
+        bne.s   .dc_n5
+        moveq   #69,d2
+.dc_s5: move.b  (a0)+,(a1)+
+        dbf     d2,.dc_s5
+        bra.s   .dc_p
+.dc_n5: cmp.w   #-6,d0                  ; op=-6: skopiuj 12 B palety 24-bit AGA
+        bne.s   .dc_d
+        moveq   #11,d2
+.dc_s6: move.b  (a0)+,(a1)+
+        dbf     d2,.dc_s6
         bra.s   .dc_p
 .dc_c:  move.b  (a0)+,d1
         lsl.w   #8,d1
@@ -1427,7 +1468,7 @@ decode_v64c:
         move.w  d2,(a1)+
         move.w  d3,(a1)+
         dbf     d1,.dc_v
-        bra.s   .dc_p
+        bra.w   .dc_p
 .dc_a:  move.b  (a0)+,d2
         lsl.w   #8,d2
         move.b  (a0)+,d2
@@ -1437,7 +1478,7 @@ decode_v64c:
         move.w  d2,(a1)+
         move.w  d3,(a1)+
         dbf     d1,.dc_v
-        bra.s   .dc_p
+        bra.w   .dc_p
 .dc_d:  movem.l (sp)+,d0-d4/a0-a1
         rts
 
@@ -1515,10 +1556,11 @@ vec_sys_takeover:
         moveq   #0,d1
         bsr.w   set_vec_cop_planes
         lea     CUSTOM,a5
+        bsr.w   v_init_spr_ptrs
         move.w  #$0020,$01dc(a5)
         move.w  #$0180,$009c(a5)
         move.l  #vec_copper,$0080(a5)
-        move.w  #$83c0,$0096(a5)
+        move.w  #$83e0,$0096(a5)         ; MASTER+BPL+COP+BLT+SPRITE!
         clr.w   $0088(a5)
         clr.w   $0110(a5)
         move.l  #vbl_vec_server,vbl_int_node+18
@@ -1751,6 +1793,99 @@ init_vec_copper_grad:
 
         cnop    0,4
 cop_v_grad_ptrs: ds.l 60
+
+; Ustawia wskazniki SPR0 -> v_spr0_data, SPR1..7 -> v_spr_empty
+v_init_spr_ptrs:
+        movem.l d0/d7/a0,-(sp)
+        lea     cop_v_spr_ptrs,a0
+        move.l  #v_spr0_data,d0
+        move.w  d0,6(a0)
+        swap    d0
+        move.w  d0,2(a0)
+        addq.l  #8,a0
+        moveq   #6,d7
+.is_l:  move.l  #v_spr_empty,d0
+        move.w  d0,6(a0)
+        swap    d0
+        move.w  d0,2(a0)
+        addq.l  #8,a0
+        dbf     d7,.is_l
+        movem.l (sp)+,d0/d7/a0
+        rts
+
+; Pozycja sprita SPR0: d2 = HSTART (9-bit), d3 = VSTART
+v_set_spr0_pos:
+        movem.l d0-d5/a1,-(sp)
+        lea     v_spr0_data,a1
+        move.w  d3,d0
+        move.w  d3,d1
+        add.w   #16,d1                  ; VSTOP (wysokosc 16 linii)
+        move.w  d2,d4
+        move.w  d0,d5
+        lsl.w   #8,d5
+        lsr.w   #1,d4
+        or.w    d4,d5
+        move.w  d5,(a1)
+        move.w  d1,d5
+        lsl.w   #8,d5
+        btst    #8,d0
+        beq.s   .sp1
+        bset    #2,d5
+.sp1:   btst    #8,d1
+        beq.s   .sp2
+        bset    #1,d5
+.sp2:   btst    #0,d2
+        beq.s   .sp3
+        bset    #0,d5
+.sp3:   move.w  d5,2(a1)
+        movem.l (sp)+,d0-d5/a1
+        rts
+
+; Zapisuje 4 kolory 24-bit RGB (12 B w [a0]) do COLOR0..3 AGA (BPLCON3 LOCT=0/1)
+v_apply_pal24:
+        movem.l d0-d3/a1-a3,-(sp)
+        lea     $dff000,a2
+        move.l  a0,a3                   ; zachowaj start 12 B dla Pass 1
+        ; Pass 0: wysokie nibble (LOCT = 0) -> cop_v_c0..c3 i $DFF180..186
+        move.w  #$0000,$106(a2)
+        lea     cop_v_c0,a1
+        moveq   #3,d0
+.p24h:  moveq   #0,d1
+        moveq   #0,d2
+        move.b  (a0)+,d1                ; R
+        lsr.b   #4,d1
+        lsl.w   #8,d1
+        move.b  (a0)+,d2                ; G
+        and.b   #$f0,d2
+        or.w    d2,d1
+        move.b  (a0)+,d2                ; B
+        lsr.b   #4,d2
+        or.w    d2,d1
+        move.w  d1,(a1)
+        addq.l  #4,a1                   ; nastepny kolor w Copperze
+        dbf     d0,.p24h
+        ; Pass 1: niskie nibble (LOCT = 1 = $0200) -> $DFF180..186
+        move.w  #$0200,$106(a2)
+        lea     $180(a2),a1
+        moveq   #3,d0
+.p24l:  moveq   #0,d1
+        moveq   #0,d2
+        move.b  (a3)+,d1                ; R
+        and.b   #$0f,d1
+        lsl.w   #8,d1
+        move.b  (a3)+,d2                ; G
+        and.b   #$0f,d2
+        lsl.w   #4,d2
+        or.w    d2,d1
+        move.b  (a3)+,d2                ; B
+        and.b   #$0f,d2
+        or.w    d2,d1
+        move.w  d1,(a1)+
+        dbf     d0,.p24l
+        move.w  #$0000,$106(a2)
+        movem.l (sp)+,d0-d3/a1-a3
+        rts
+
 build_paths:
         move.l  arg_ptr(pc),a0
         move.l  arg_len(pc),d0
@@ -1866,7 +2001,7 @@ vec_copper:
 cop_v_bplcon0:
         dc.w    $a205                   ; 2 bpl, HIRES, LACE, PAL (dynamiczne!)
         dc.w    $0102,$0000
-        dc.w    $0104,$0024
+        dc.w    $0104,$0000             ; BPLCON2: sprity SPR0..7 NAD bitplanami!
         dc.w    $0106,$0000
         dc.w    $01fc,$0003
         dc.w    $008e,$2c81
@@ -1883,6 +2018,21 @@ cop_v_c1: dc.w  $0111
 cop_v_c2: dc.w  $0e11
         dc.w    $0186
 cop_v_c3: dc.w  $0e11
+        dc.w    $01a2
+cop_v_s1: dc.w  $0ff0
+        dc.w    $01a4
+cop_v_s2: dc.w  $0f60
+        dc.w    $01a6
+cop_v_s3: dc.w  $0fff
+cop_v_spr_ptrs:
+        dc.w    $0120,0,$0122,0
+        dc.w    $0124,0,$0126,0
+        dc.w    $0128,0,$012a,0
+        dc.w    $012c,0,$012e,0
+        dc.w    $0130,0,$0132,0
+        dc.w    $0134,0,$0136,0
+        dc.w    $0138,0,$013a,0
+        dc.w    $013c,0,$013e,0
         dc.w    $00e0
 cop_vb1h: dc.w  0
         dc.w    $00e2
@@ -1896,10 +2046,18 @@ cop_v_end:
         ds.l    124                     ; 60 x (WAIT + MOVE COLOR0) + wrap + END
 
         cnop    0,8
+v_spr0_data:
+        dc.w    $0000,$0000             ; SPR0POS / SPR0CTL (domyslnie ukryty)
+        ds.l    16                      ; obraz 16x16 (64 B)
+        dc.w    $0000,$0000             ; terminator sprita
+v_spr_empty:
+        dc.w    $0000,$0000
+
+        cnop    0,8
 ras_copper:
         dc.w    $0100,$5200             ; 5 bpl (32 kol.), LORES (bez przeplotu!)
         dc.w    $0102,$0000
-        dc.w    $0104,$0024
+        dc.w    $0104,$0000             ; BPLCON2: sprity SPR0..7 NAD bitplanami!
         dc.w    $0106,$0000
         dc.w    $01fc,$0000
         dc.w    $008e,$4481

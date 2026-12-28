@@ -1,6 +1,6 @@
 # Dokumentacja koderów i dekoderów — `UNI_PLAY` (AGA / THEA1200)
 
-Kompletna specyfikacja wszystkich formatów wideo/wektorowych obsługiwanych przez uniwersalny odtwarzacz **`UNI_PLAY`** (`tools/demo_640p_src/uni_player.s`, ~`7,4 KB`, `code = 6 311 B`) oraz narzędzi koderów po stronie PC (`tools/`).
+Kompletna specyfikacja wszystkich formatów wideo/wektorowych obsługiwanych przez uniwersalny odtwarzacz **`UNI_PLAY`** (`tools/demo_640p_src/uni_player.s`, ~`9,1 KB`, `code = 7 259 B`) oraz narzędzi koderów po stronie PC (`tools/`).
 
 ---
 
@@ -89,11 +89,17 @@ Każda płaszczyzna `640×480` = `40 × 30 = 1200` makrobloków `16×16` (`1` s�
 
 ## 4. Pozostałe obsługiwane formaty (zgodność wsteczna)
 
-### `V64P` / `V64C` / `V64L` / `V64Q` (`640×480 @ 50 FPS`, wektory)
+### `V64P` / `V64C` / `V64L` / `V64Q` / `V64G` (`640×480 @ 25/50 FPS`, wektory + AGA)
 - **`V64P`** — surowe wielokąty (`op.i16`, `cnt.u16`, współrzędne `i16`).
 - **`V64C`** — kompresja delta wierzchołków (`int8 dx, dy`, escape `$80` dla pełnych `i16`).
 - **`V64L`** — `V64C` w blokach skompresowanych **LZ4**.
 - **`V64Q`** — jak `V64L` + `8 B` nagłówka palety RGB12 + dynamiczna zmiana palety w środku strumienia przez opcode **`op = -2`** (`4× u16` RGB12).
+- **`V64G`** — jak `V64L` (bez `8 B` nagłówka palety) + flaga `25 FPS` (`flags bit 3 = 0x08`) + **sprzętowe rozszerzenia AGA**:
+  - **`op = -2`** (`8 B`): paleta `COLOR0..COLOR3` RGB12.
+  - **`op = -3`** (`120 B`): **`60`-paskowy gradient Coppera `COLOR0`** co `4` linie (`0%` bitplanów, `0%` CPU).
+  - **`op = -4`** (`4 B`): pozycja sprzętowego sprita **`SPR0`** (`HSTART.u16, VSTART.u16`).
+  - **`op = -5`** (`70 B`): paleta (`COLOR17..19`, `3× u16`) + obraz **`SPR0` `16×16`** (`64 B`).
+  - **`op = -6`** (`12 B`): **`24-bit` paleta AGA** (`4 × [R, G, B]`, zapisywana przez `BPLCON3` `LOCT=0/1`).
 - Najlepszy dla: ostrych konturów i demosceny (*Bad Apple!!*: `2,57 MB`, *Median*: `3,85 MB`, *Intrinsic Gravity*: `9,70 MB`).
 
 ### `R32L` (`320×200 @ 25 FPS`, 32 kolory PLANAR + LZ4)

@@ -79,7 +79,9 @@ start:
         jsr     -30(a6)
         move.l  d0,fh_pcm
 
-        ; Przelacz na odpowiedni silnik (V64* / R32L / UMF1 / AXV1)
+        ; Przelacz na odpowiedni silnik (UMF2 glowny + zgodnosc V64*/R32L/UMF1/AXV1)
+        cmp.l   #'UMF2',hdr_buf
+        beq.w   run_umf2_engine
         cmp.l   #'UMF1',hdr_buf
         beq.w   run_umf_engine
         cmp.l   #'AXV1',hdr_buf
@@ -328,6 +330,7 @@ exec_umf_frame:
 ;   3 = AXV_PLANE        (plane.u16 [0/1] + RLE/MV blokow 16x16 dla 1200 blokow)
 ;   4 = AXV_VEC          (op.i16, cnt.u16, x0.i16, y0.i16, ... -> warstwa wekt.)
 ; ============================================================================
+run_umf2_engine:
 run_axv_engine:
         move.l  hdr_buf+4,frame_count
         bsr.w   vec_sys_takeover
@@ -429,6 +432,14 @@ exec_axv_frame:
         beq.s   .ax_pln
         cmp.w   #4,d0
         beq.s   .ax_vec
+        cmp.w   #5,d0
+        beq.s   .ax_rect
+        cmp.w   #6,d0
+        beq.w   .ax_worm
+        cmp.w   #7,d0
+        beq.w   .ax_bplcon
+        cmp.w   #8,d0
+        beq.w   .ax_pale
         bra.w   .ax_done
 
 .ax_pal4:
@@ -446,7 +457,7 @@ exec_axv_frame:
 
 .ax_pln:
         move.w  (a0)+,d0                ; 0 = bpl1, 1 = bpl2
-        bsr.s   axv_decode_plane
+        bsr.w   axv_decode_plane
         bra.s   .ax_next
 
 .ax_vec:
@@ -458,6 +469,78 @@ exec_axv_frame:
         lsl.l   #2,d1
         add.l   d1,a0
         bra.s   .ax_next
+
+.ax_rect:
+        move.w  (a0)+,d0
+        move.w  (a0)+,d1
+        move.w  (a0)+,d2
+        move.w  (a0)+,d3
+        move.w  (a0)+,d4
+        lea     umf_rect_poly(pc),a1
+        move.w  #4,(a1)
+        move.w  d1,2(a1)
+        move.w  d2,4(a1)
+        move.w  d3,6(a1)
+        move.w  d2,8(a1)
+        move.w  d3,10(a1)
+        move.w  d4,12(a1)
+        move.w  d1,14(a1)
+        move.w  d4,16(a1)
+        bsr.w   draw_polygon_mode
+        bra.w   .ax_next
+
+.ax_worm:
+        move.w  (a0)+,d0
+        move.w  (a0)+,d1
+        move.w  (a0)+,d2
+        move.w  (a0)+,d3
+        move.w  (a0)+,d4
+        move.w  (a0)+,d5
+        move.w  (a0)+,d6
+        subq.w  #1,d5
+        bmi.w   .ax_next
+.axw_lp:
+        lea     umf_rect_poly(pc),a1
+        move.w  d1,d7
+        add.w   d6,d7
+        move.w  #4,(a1)
+        move.w  d1,2(a1)
+        move.w  d2,4(a1)
+        move.w  d7,6(a1)
+        move.w  d2,8(a1)
+        move.w  d7,10(a1)
+        move.w  d2,d7
+        add.w   d6,d7
+        move.w  d7,12(a1)
+        move.w  d1,14(a1)
+        move.w  d7,16(a1)
+        bsr.w   draw_polygon_mode
+        add.w   d3,d1
+        add.w   d4,d2
+        dbf     d5,.axw_lp
+        bra.w   .ax_next
+
+.ax_bplcon:
+        move.w  (a0)+,cop_v_bplcon0
+        bra.w   .ax_next
+
+.ax_pale:
+        move.w  (a0)+,d0                ; idx 0..3
+        move.w  (a0)+,d1                ; RGB12
+        cmp.w   #0,d0
+        bne.s   .pe1
+        move.w  d1,cop_v_c0
+        bra.w   .ax_next
+.pe1:   cmp.w   #1,d0
+        bne.s   .pe2
+        move.w  d1,cop_v_c1
+        bra.w   .ax_next
+.pe2:   cmp.w   #2,d0
+        bne.s   .pe3
+        move.w  d1,cop_v_c2
+        bra.w   .ax_next
+.pe3:   move.w  d1,cop_v_c3
+        bra.w   .ax_next
 
 .ax_done:
         movem.l (sp)+,d0-d7/a0-a6
@@ -1569,7 +1652,9 @@ path_pcm:      ds.b 128
         section chip_cop,data_c
         cnop    0,8
 vec_copper:
-        dc.w    $0100,$a205             ; 2 bpl, HIRES, LACE, PAL
+        dc.w    $0100
+cop_v_bplcon0:
+        dc.w    $a205                   ; 2 bpl, HIRES, LACE, PAL (dynamiczne!)
         dc.w    $0102,$0000
         dc.w    $0104,$0024
         dc.w    $0106,$0000

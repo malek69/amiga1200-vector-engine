@@ -79,9 +79,11 @@ start:
         jsr     -30(a6)
         move.l  d0,fh_pcm
 
-        ; Przelacz na odpowiedni silnik (V64* / R32L / UMF1)
+        ; Przelacz na odpowiedni silnik (V64* / R32L / UMF1 / AXV1)
         cmp.l   #'UMF1',hdr_buf
         beq.w   run_umf_engine
+        cmp.l   #'AXV1',hdr_buf
+        beq.w   run_axv_engine
         cmp.b   #1,play_mode
         beq.w   run_vector_engine
         bra.w   run_raster_engine
@@ -315,6 +317,433 @@ exec_umf_frame:
 .um_done:
         movem.l (sp)+,d0-d7/a0-a3
         rts
+
+; ============================================================================
+; SILNIK 4: AXV1 ("Amiga-Xvid") 640x480 @ 50 FPS (makrobloki 16x16 + MV!)
+; Naglowek 16B: 'AXV1', frame_count.l, audio_hz.l, flags.l
+; Kazda klatka: frame_len.u16 (0 = bez zmian) + strumien opcode'ow (u16 BE):
+;   0 = AXV_END          (koniec klatki -> kopiuj do ref, ekranu & swap)
+;   1 = AXV_PAL4         (4 slowa RGB12 -> cop_v_c0..c3)
+;   2 = AXV_CLEAR        (wyczysc fast_bpl1 + fast_bpl2)
+;   3 = AXV_PLANE        (plane.u16 [0/1] + RLE/MV blokow 16x16 dla 1200 blokow)
+;   4 = AXV_VEC          (op.i16, cnt.u16, x0.i16, y0.i16, ... -> warstwa wekt.)
+; ============================================================================
+run_axv_engine:
+        move.l  hdr_buf+4,frame_count
+        bsr.w   vec_sys_takeover
+        tst.l   d0
+        beq.w   close_pcm
+        bsr.w   init_fill_lut
+        bsr.w   stream_reset
+        bsr.w   setup_paula_stream
+        bsr.w   axv_clear_all
+        clr.l   hw_vbl_cnt
+        clr.l   stream_fidx
+        clr.l   target_frame
+        clr.b   has_bpl2
+        clr.b   bpl2_dirty
+        clr.b   exit_armed
+
+.ax_loop:
+        bsr.w   poll_paula_dma
+        move.l  hw_vbl_cnt(pc),d0
+        cmp.l   frame_count(pc),d0
+        bhs.w   vec_shutdown
+        move.l  d0,target_frame
+.ax_catch:
+        move.l  stream_fidx(pc),d0
+        cmp.l   target_frame(pc),d0
+        bhi.s   .ax_chk
+        bsr.w   read_next_v64_frame
+        tst.l   d0
+        bmi.w   vec_shutdown
+        beq.s   .ax_same
+        bsr.w   exec_axv_frame
+        bsr.w   axv_copy_fast_to_ref
+        bsr.w   vec_copy_fast_to_bpl
+        bsr.w   vec_swap_bpl
+.ax_same:
+        addq.l  #1,stream_fidx
+        bra.s   .ax_catch
+.ax_chk:
+        bsr.w   check_exit_key
+        tst.l   d0
+        beq.s   .ax_loop
+        bra.w   vec_shutdown
+
+axv_clear_all:
+        lea     fast_bpl1,a0
+        move.w  #9599,d0
+        moveq   #0,d1
+.ac1:   move.l  d1,(a0)+
+        dbf     d0,.ac1
+        lea     fast_bpl2,a0
+        move.w  #9599,d0
+.ac2:   move.l  d1,(a0)+
+        dbf     d0,.ac2
+        lea     axv_ref1,a0
+        move.w  #9599,d0
+.ar1:   move.l  d1,(a0)+
+        dbf     d0,.ar1
+        lea     axv_ref2,a0
+        move.w  #9599,d0
+.ar2:   move.l  d1,(a0)+
+        dbf     d0,.ar2
+        rts
+
+axv_copy_fast_to_ref:
+        lea     fast_bpl1,a0
+        lea     axv_ref1,a1
+        move.w  #2399,d0
+.cr1:   move.l  (a0)+,(a1)+
+        move.l  (a0)+,(a1)+
+        move.l  (a0)+,(a1)+
+        move.l  (a0)+,(a1)+
+        dbf     d0,.cr1
+        tst.b   has_bpl2
+        bne.s   .cr2_go
+        tst.b   bpl2_dirty
+        beq.s   .cr_dn
+.cr2_go:
+        lea     fast_bpl2,a0
+        lea     axv_ref2,a1
+        move.w  #2399,d0
+.cr2:   move.l  (a0)+,(a1)+
+        move.l  (a0)+,(a1)+
+        move.l  (a0)+,(a1)+
+        move.l  (a0)+,(a1)+
+        dbf     d0,.cr2
+.cr_dn: rts
+
+exec_axv_frame:
+        movem.l d0-d7/a0-a6,-(sp)
+        lea     cur_frame_buf,a0
+.ax_next:
+        move.w  (a0)+,d0
+        beq.w   .ax_done                ; 0 = AXV_END
+        cmp.w   #1,d0
+        beq.s   .ax_pal4
+        cmp.w   #2,d0
+        beq.s   .ax_clr
+        cmp.w   #3,d0
+        beq.s   .ax_pln
+        cmp.w   #4,d0
+        beq.s   .ax_vec
+        bra.w   .ax_done
+
+.ax_pal4:
+        move.w  (a0)+,cop_v_c0
+        move.w  (a0)+,cop_v_c1
+        move.w  (a0)+,cop_v_c2
+        move.w  (a0)+,cop_v_c3
+        bra.s   .ax_next
+
+.ax_clr:
+        move.l  a0,-(sp)
+        bsr.w   vec_clear_fast
+        move.l  (sp)+,a0
+        bra.s   .ax_next
+
+.ax_pln:
+        move.w  (a0)+,d0                ; 0 = bpl1, 1 = bpl2
+        bsr.s   axv_decode_plane
+        bra.s   .ax_next
+
+.ax_vec:
+        move.w  (a0)+,d0
+        move.l  a0,a1
+        bsr.w   draw_polygon_mode
+        moveq   #0,d1
+        move.w  (a0)+,d1
+        lsl.l   #2,d1
+        add.l   d1,a0
+        bra.s   .ax_next
+
+.ax_done:
+        movem.l (sp)+,d0-d7/a0-a6
+        rts
+
+; Dekoduje 1200 makroblokow 16x16 dla jednej plaszczyzny (d0: 0=bpl1, 1=bpl2)
+; Tagi bajtowe:
+;   0x00..0x7F: SKIP (tag+1) blokow (kopiuj z ref w to samo miejsce)
+;   0x80: FILL_ZERO (1 blok)
+;   0x81: FILL_ONE  (1 blok)
+;   0x82: FILL_RUN_ZERO (+ cnt.u8)
+;   0x83: FILL_RUN_ONE  (+ cnt.u8)
+;   0x84: MV     (+ dx.i8, dy.i8) — kompensacja ruchu z precyzja 1 px!
+;   0x85: MV_XOR (+ dx.i8, dy.i8, 32B resztki) — MV + residual XOR!
+;   0x86: RAW    (32B)
+;   0x87: XOR_REF (32B)
+;   0x88: MV_FAST_RUN (+ dx.i8, dy.i8, cnt.u8) — ten sam wektor dla cnt+1 blokow
+axv_decode_plane:
+        tst.w   d0
+        beq.s   .ap_b1
+        lea     fast_bpl2,a2
+        lea     axv_ref2,a3
+        move.b  #1,has_bpl2
+        bra.s   .ap_go
+.ap_b1:
+        lea     fast_bpl1,a2
+        lea     axv_ref1,a3
+.ap_go:
+        move.l  a3,a5                   ; a5 = ref_base
+        moveq   #0,d2                   ; bx (0..39)
+        moveq   #0,d3                   ; by (0..29)
+        move.w  #1200,d7                ; pozostale bloki
+
+.ap_lp:
+        tst.w   d7
+        ble.w   .ap_align
+        moveq   #0,d0
+        move.b  (a0)+,d0
+        bpl.s   .ap_skip                ; 0x00..0x7F
+        cmp.b   #$80,d0
+        beq.s   .ap_fz
+        cmp.b   #$81,d0
+        beq.s   .ap_fo
+        cmp.b   #$82,d0
+        beq.w   .ap_fzx
+        cmp.b   #$83,d0
+        beq.w   .ap_fox
+        cmp.b   #$84,d0
+        beq.w   .ap_mv
+        cmp.b   #$85,d0
+        beq.w   .ap_mvx
+        cmp.b   #$86,d0
+        beq.w   .ap_raw
+        cmp.b   #$87,d0
+        beq.w   .ap_xr
+        cmp.b   #$88,d0
+        beq.w   .ap_mvr
+        bra.w   .ap_align
+
+; --- SKIP (tag+1 blokow) ---
+.ap_skip:
+        addq.w  #1,d0
+.sk_l:  move.l  a2,a1
+        move.l  a3,a4
+        moveq   #15,d1
+.sk_y:  move.w  (a4),(a1)
+        lea     80(a1),a1
+        lea     80(a4),a4
+        dbf     d1,.sk_y
+        bsr.w   .ap_step
+        subq.w  #1,d7
+        ble.w   .ap_align
+        subq.w  #1,d0
+        bgt.s   .sk_l
+        bra.w   .ap_lp
+
+; --- FILL_ZERO (1) ---
+.ap_fz: moveq   #0,d4
+        bsr.s   .do_fill
+        bsr.w   .ap_step
+        subq.w  #1,d7
+        bra.w   .ap_lp
+
+; --- FILL_ONE (1) ---
+.ap_fo: moveq   #-1,d4
+        bsr.s   .do_fill
+        bsr.w   .ap_step
+        subq.w  #1,d7
+        bra.w   .ap_lp
+
+; --- FILL_RUN_ZERO (cnt+1) ---
+.ap_fzx:
+        moveq   #0,d0
+        move.b  (a0)+,d0
+        addq.w  #1,d0
+        moveq   #0,d4
+.fzx_l: bsr.s   .do_fill
+        bsr.w   .ap_step
+        subq.w  #1,d7
+        ble.w   .ap_align
+        subq.w  #1,d0
+        bgt.s   .fzx_l
+        bra.w   .ap_lp
+
+; --- FILL_RUN_ONE (cnt+1) ---
+.ap_fox:
+        moveq   #0,d0
+        move.b  (a0)+,d0
+        addq.w  #1,d0
+        moveq   #-1,d4
+.fox_l: bsr.s   .do_fill
+        bsr.w   .ap_step
+        subq.w  #1,d7
+        ble.w   .ap_align
+        subq.w  #1,d0
+        bgt.s   .fox_l
+        bra.w   .ap_lp
+
+.do_fill:
+        move.l  a2,a1
+        moveq   #15,d1
+.df_y:  move.w  d4,(a1)
+        lea     80(a1),a1
+        dbf     d1,.df_y
+        rts
+
+; --- RAW (32B) ---
+.ap_raw:
+        move.l  a2,a1
+        moveq   #15,d1
+.rw_y:  move.b  (a0)+,d4
+        lsl.w   #8,d4
+        move.b  (a0)+,d4
+        move.w  d4,(a1)
+        lea     80(a1),a1
+        dbf     d1,.rw_y
+        bsr.w   .ap_step
+        subq.w  #1,d7
+        bra.w   .ap_lp
+
+; --- XOR_REF (32B) ---
+.ap_xr:
+        move.l  a2,a1
+        move.l  a3,a4
+        moveq   #15,d1
+.xr_y:  move.b  (a0)+,d4
+        lsl.w   #8,d4
+        move.b  (a0)+,d4
+        move.w  (a4),d5
+        eor.w   d4,d5
+        move.w  d5,(a1)
+        lea     80(a1),a1
+        lea     80(a4),a4
+        dbf     d1,.xr_y
+        bsr.w   .ap_step
+        subq.w  #1,d7
+        bra.w   .ap_lp
+
+; --- MV (+ dx.i8, dy.i8) ---
+.ap_mv:
+        move.b  (a0)+,d4
+        ext.w   d4                      ; dx
+        move.b  (a0)+,d5
+        ext.w   d5                      ; dy
+        bsr.s   .do_mv
+        bsr.w   .ap_step
+        subq.w  #1,d7
+        bra.w   .ap_lp
+
+; --- MV_XOR (+ dx.i8, dy.i8, 32B resztki) ---
+.ap_mvx:
+        move.b  (a0)+,d4
+        ext.w   d4
+        move.b  (a0)+,d5
+        ext.w   d5
+        bsr.s   .do_mv
+        move.l  a2,a1
+        moveq   #15,d1
+.mx_y:  move.b  (a0)+,d6
+        lsl.w   #8,d6
+        move.b  (a0)+,d6
+        eor.w   d6,(a1)
+        lea     80(a1),a1
+        dbf     d1,.mx_y
+        bsr.w   .ap_step
+        subq.w  #1,d7
+        bra.w   .ap_lp
+
+; --- MV_FAST_RUN (+ dx.i8, dy.i8, cnt.u8) ---
+.ap_mvr:
+        move.b  (a0)+,d4
+        ext.w   d4
+        move.b  (a0)+,d5
+        ext.w   d5
+        moveq   #0,d0
+        move.b  (a0)+,d0
+        addq.w  #1,d0
+.mvr_l: bsr.s   .do_mv
+        bsr.w   .ap_step
+        subq.w  #1,d7
+        ble.w   .ap_align
+        subq.w  #1,d0
+        bgt.s   .mvr_l
+        bra.w   .ap_lp
+
+; Kopiuje 16x16 z ref_base z przesunieciem (d4=dx, d5=dy) z precyzja 1 px!
+.do_mv:
+        movem.l d0-d5,-(sp)
+        move.w  d2,d0
+        lsl.w   #4,d0
+        add.w   d4,d0                   ; src_x
+        bpl.s   .sx_ok
+        moveq   #0,d0
+.sx_ok: cmp.w   #624,d0
+        ble.s   .sx_o2
+        move.w  #624,d0
+.sx_o2: move.w  d3,d1
+        lsl.w   #4,d1
+        add.w   d5,d1                   ; src_y
+        bpl.s   .sy_ok
+        moveq   #0,d1
+.sy_ok: cmp.w   #464,d1
+        ble.s   .sy_o2
+        move.w  #464,d1
+.sy_o2: mulu.w  #80,d1                  ; y_off
+        move.w  d0,d4
+        lsr.w   #4,d4                   ; word_x (0..39)
+        and.w   #15,d0                  ; shift (0..15)
+        add.w   d4,d4                   ; word_off = word_x * 2
+        ext.l   d4
+        add.l   d4,d1
+        move.l  a5,a4
+        add.l   d1,a4                   ; src ptr w ref
+        move.l  a2,a1                   ; dst ptr w fast_bpl
+        tst.w   d0
+        bne.s   .mv_sh
+        ; Przypadek szybki: przesuniecie wielokrotnoscia 16 px!
+        moveq   #15,d1
+.mv_al: move.w  (a4),(a1)
+        lea     80(a4),a4
+        lea     80(a1),a1
+        dbf     d1,.mv_al
+        bra.s   .mv_dn
+.mv_sh:
+        ; Przesuniecie z precyzja 1 piksela przez 32-bit shift!
+        moveq   #15,d1
+        cmp.w   #78,d4                  ; czy ostatnie slowo w linii?
+        beq.s   .mv_ed
+.mv_sl: move.l  (a4),d6
+        lsl.l   d0,d6
+        swap    d6
+        move.w  d6,(a1)
+        lea     80(a4),a4
+        lea     80(a1),a1
+        dbf     d1,.mv_sl
+        bra.s   .mv_dn
+.mv_ed: move.w  (a4),d6
+        swap    d6
+        clr.w   d6
+        lsl.l   d0,d6
+        swap    d6
+        move.w  d6,(a1)
+        lea     80(a4),a4
+        lea     80(a1),a1
+        dbf     d1,.mv_ed
+.mv_dn: movem.l (sp)+,d0-d5
+        rts
+
+.ap_step:
+        addq.w  #1,d2
+        addq.l  #2,a2
+        addq.l  #2,a3
+        cmp.w   #40,d2
+        blo.s   .st_ok
+        moveq   #0,d2
+        addq.w  #1,d3
+        lea     1200(a2),a2
+        lea     1200(a3),a3
+.st_ok: rts
+
+.ap_align:
+        move.l  a0,d0
+        btst    #0,d0
+        beq.s   .aa_ok
+        addq.l  #1,a0
+.aa_ok: rts
 
 ; ============================================================================
 ; SILNIK 2: RASTROWY 320x200 @ 25 FPS (R32L, 32 kolory PLANAR + LZ4)
@@ -1213,5 +1642,7 @@ dec_frame_buf: ds.b 65536
 edge_buf:      ds.b 38400
 fast_bpl1:     ds.b 38400
 fast_bpl2:     ds.b 38400
+axv_ref1:      ds.b 38400
+axv_ref2:      ds.b 38400
 fill_lut:      ds.l 131072
         end

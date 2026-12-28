@@ -1,0 +1,24 @@
+**Wiki:** [Home](Home.md) | [Architektura](Architecture.md) | [Kodeki](Codecs-and-Formats.md) | [Mapa Pamięci](Memory-Map.md) | [AGA & Paula](Hardware-AGA-Paula.md) | [WHDLoad & THEA1200](WHDLoad-and-THEA1200.md) | [Narzędzia](Tools-and-Pipeline.md) | [Struktura](Structure.md) | [API](API-Reference.md)
+
+---
+
+# Kodeki i formaty wideo (`UNI_PLAY`)
+
+Pełna specyfikacja bajtowa wszystkich nagłówków, opcode'ów i tagów makrobloków znajduje się w **[docs/CODECS.md](../CODECS.md)**.
+
+## Przegląd formatów w `UNI_PLAY` (`7,6 KB`)
+
+| Format | Rozdzielczość / FPS | Kolory | Technika kompresji | Najlepsze zastosowanie |
+| :--- | :---: | :---: | :--- | :--- |
+| **`V64P`** | `640×480 @ 50` | `2–4` (`2 bpl`) | Surowe wielokąty XOR | Debugowanie i testy |
+| **`V64C`** | `640×480 @ 50` | `2–4` (`2 bpl`) | Delta wierzchołków `int8` (esc `$80`) | Proste wektory |
+| **`V64L`** | `640×480 @ 50` | `2` (`2 bpl`) | `V64C` + blokowe **`LZ4 -9`** | Ostre czarno-białe dema (*Bad Apple!!*: **`2,57 MB`**) |
+| **`V64Q`** | `640×480 @ 50` | `4` (`2 bpl`) | `V64L` + dyn. paleta **`op = -2`** + VFR | Kolorowa demoscena (*Median*: **`3,85 MB`**, *Intrinsic Gravity*: **`9,70 MB`**) |
+| **`R32L`** | `320×200 @ 25` | **`32`** (`5 bpl`) | Planar + *scene-locked palette* + `XOR delta` + **`LZ4 -9`** | Animacje 3D i kolorowe filmy (*HERO*: **`22,86 MB`**) |
+| **`UMF1`** | `640×480 @ 50` | `4` (`2 bpl`) | Modularne opcode'y (`PAL4`, `CLEAR`, `RECT`, `VEC`, `WORM`) | Lekkie sceny proceduralne |
+| **`AXV1` / `UMF2` / `UMFL`** | `640×480 @ 25/50` | `2–4` (`1–2 bpl`) | Hybryda: makrobloki `16×16` (`MV 1 px`, `VQ 8 KB`, `GMC`) + `UMF_VEC_C` + `LZ4 -9` | Eksperymentalne strumienie hybrydowe |
+
+## Wnioski z benchmarków (uczciwie)
+* **Wektory `V64L / V64Q` miażdżą formaty blokowe** na klasycznej demoscenie (*Bad Apple!!*, *Median*, *Intrinsic Gravity*) — są **4×–20× mniejsze** od czystych bloków `16×16`.
+* **`R32L` (`32` kol. `320×200`)** daje najlepszy stosunek jakości kolorów do rozmiaru na animacjach 3D (*HERO*: zamrożenie palety per scena obniżyło rozmiar z `28,81 MB` do **`22,86 MB`**).
+* **Eksperyment `R256` (`640×480×256` `8 bpl`)** został usunięty z `tools/` — dawał zbyt duże pliki (`~105 MB` za `2:43`) i wymagał ładowania palety `BPLCON3` w VBL.

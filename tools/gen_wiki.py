@@ -5,7 +5,7 @@ def generate():
     root = pathlib.Path(__file__).resolve().parent.parent
     wiki = root / "docs" / "wiki"
     wiki.mkdir(parents=True, exist_ok=True)
-    nav = "**Wiki:** [Home](Home.md) | [Architektura](Architecture.md) | [Mapa Pamieci](Memory-Map.md) | [AGA & Paula](Hardware-AGA-Paula.md) | [WHDLoad](WHDLoad-HAL.md) | [API](API-Reference.md)\n\n---\n\n"
+    nav = "**Wiki:** [Home](Home.md) | [Architektura](Architecture.md) | [Kodeki](Codecs-and-Formats.md) | [Mapa Pamięci](Memory-Map.md) | [AGA & Paula](Hardware-AGA-Paula.md) | [WHDLoad & THEA1200](WHDLoad-and-THEA1200.md) | [Narzędzia](Tools-and-Pipeline.md) | [Struktura](Structure.md) | [API](API-Reference.md)\n\n---\n\n"
     skip = {".git", "__pycache__", "releases", "build"}
     cat, tot = {}, 0
     for p in sorted(root.rglob("*")):

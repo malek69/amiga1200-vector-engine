@@ -1,8 +1,8 @@
-**Wiki:** [Home](Home.md) | [Architektura](Architecture.md) | [Mapa Pamieci](Memory-Map.md) | [AGA & Paula](Hardware-AGA-Paula.md) | [WHDLoad](WHDLoad-HAL.md) | [API](API-Reference.md)
+**Wiki:** [Home](Home.md) | [Architektura](Architecture.md) | [Kodeki](Codecs-and-Formats.md) | [Mapa Pamięci](Memory-Map.md) | [AGA & Paula](Hardware-AGA-Paula.md) | [WHDLoad & THEA1200](WHDLoad-and-THEA1200.md) | [Narzędzia](Tools-and-Pipeline.md) | [Struktura](Structure.md) | [API](API-Reference.md)
 
 ---
 
-# Indeks Funkcji API (220)
+# Indeks Funkcji API (485)
 
 ## amiga1200-vector-engine/src/whdload_slave.s (3)
 
@@ -11,6 +11,108 @@
 | [4](code://amiga1200-vector-engine/src/whdload_slave.s:4) | **ws** | Procedura modulu |
 | [27](code://amiga1200-vector-engine/src/whdload_slave.s:27) | **_start** | Procedura modulu |
 | [140](code://amiga1200-vector-engine/src/whdload_slave.s:140) | **ws_end** | Procedura modulu |
+
+## archive/legacy_players/audio_640p.i (3)
+
+| Linia | Funkcja | Opis |
+|---:|---|---|
+| [14](code://archive/legacy_players/audio_640p.i:14) | **setup_paula** | Procedura modulu |
+| [56](code://archive/legacy_players/audio_640p.i:56) | **poll_paula_dma** | Procedura modulu |
+| [88](code://archive/legacy_players/audio_640p.i:88) | **fill_pcm_chunk** | Procedura modulu |
+
+## archive/legacy_players/gfx_640p.i (5)
+
+| Linia | Funkcja | Opis |
+|---:|---|---|
+| [5](code://archive/legacy_players/gfx_640p.i:5) | **sys_takeover** | Procedura modulu |
+| [71](code://archive/legacy_players/gfx_640p.i:71) | **sys_restore** | Procedura modulu |
+| [95](code://archive/legacy_players/gfx_640p.i:95) | **wait_vbl** | Procedura modulu |
+| [109](code://archive/legacy_players/gfx_640p.i:109) | **swap_buffers** | Procedura modulu |
+| [137](code://archive/legacy_players/gfx_640p.i:137) | **copper_list** | Procedura modulu |
+
+## archive/legacy_players/gfx_640p_4bpl.i (10)
+
+| Linia | Funkcja | Opis |
+|---:|---|---|
+| [20](code://archive/legacy_players/gfx_640p_4bpl.i:20) | **sys_takeover** | Procedura modulu |
+| [90](code://archive/legacy_players/gfx_640p_4bpl.i:90) | **sys_restore** | Procedura modulu |
+| [115](code://archive/legacy_players/gfx_640p_4bpl.i:115) | **load_fluke_pal16** | Procedura modulu |
+| [159](code://archive/legacy_players/gfx_640p_4bpl.i:159) | **wait_vbl** | Procedura modulu |
+| [172](code://archive/legacy_players/gfx_640p_4bpl.i:172) | **swap_buffers** | Procedura modulu |
+| [192](code://archive/legacy_players/gfx_640p_4bpl.i:192) | **c2p_640x480_4bpl** | Procedura modulu |
+| [357](code://archive/legacy_players/gfx_640p_4bpl.i:357) | **copper_list** | Procedura modulu |
+| [370](code://archive/legacy_players/gfx_640p_4bpl.i:370) | **cop_bpls** | Procedura modulu |
+| [377](code://archive/legacy_players/gfx_640p_4bpl.i:377) | **cop_pal_hi** | Procedura modulu |
+| [381](code://archive/legacy_players/gfx_640p_4bpl.i:381) | **cop_pal_lo** | Procedura modulu |
+
+## archive/legacy_players/main_640p.s (6)
+
+| Linia | Funkcja | Opis |
+|---:|---|---|
+| [22](code://archive/legacy_players/main_640p.s:22) | **start** | Procedura modulu |
+| [35](code://archive/legacy_players/main_640p.s:35) | **mainloop** | Procedura modulu |
+| [72](code://archive/legacy_players/main_640p.s:72) | **shutdown** | Procedura modulu |
+| [74](code://archive/legacy_players/main_640p.s:74) | **exit_program** | Procedura modulu |
+| [106](code://archive/legacy_players/main_640p.s:106) | **pcm_start** | Procedura modulu |
+| [108](code://archive/legacy_players/main_640p.s:108) | **pcm_end** | Procedura modulu |
+
+## archive/legacy_players/main_astral_2bpl.s (6)
+
+| Linia | Funkcja | Opis |
+|---:|---|---|
+| [9](code://archive/legacy_players/main_astral_2bpl.s:9) | **start** | Procedura modulu |
+| [22](code://archive/legacy_players/main_astral_2bpl.s:22) | **mainloop** | Procedura modulu |
+| [58](code://archive/legacy_players/main_astral_2bpl.s:58) | **shutdown** | Procedura modulu |
+| [60](code://archive/legacy_players/main_astral_2bpl.s:60) | **exit_program** | Procedura modulu |
+| [92](code://archive/legacy_players/main_astral_2bpl.s:92) | **pcm_start** | Procedura modulu |
+| [94](code://archive/legacy_players/main_astral_2bpl.s:94) | **pcm_end** | Procedura modulu |
+
+## archive/legacy_players/raster_player_32c.s (20)
+
+| Linia | Funkcja | Opis |
+|---:|---|---|
+| [31](code://archive/legacy_players/raster_player_32c.s:31) | **start** | Procedura modulu |
+| [78](code://archive/legacy_players/raster_player_32c.s:78) | **mainloop** | Procedura modulu |
+| [119](code://archive/legacy_players/raster_player_32c.s:119) | **shutdown** | Procedura modulu |
+| [121](code://archive/legacy_players/raster_player_32c.s:121) | **close_pcm** | Procedura modulu |
+| [126](code://archive/legacy_players/raster_player_32c.s:126) | **close_r32** | Procedura modulu |
+| [131](code://archive/legacy_players/raster_player_32c.s:131) | **close_dos** | Procedura modulu |
+| [135](code://archive/legacy_players/raster_player_32c.s:135) | **exit_only** | Procedura modulu |
+| [143](code://archive/legacy_players/raster_player_32c.s:143) | **read_and_show_frame** | Procedura modulu |
+| [223](code://archive/legacy_players/raster_player_32c.s:223) | **lz4_decompress** | Procedura modulu |
+| [274](code://archive/legacy_players/raster_player_32c.s:274) | **sys_takeover** | Procedura modulu |
+| [330](code://archive/legacy_players/raster_player_32c.s:330) | **sys_restore** | Procedura modulu |
+| [357](code://archive/legacy_players/raster_player_32c.s:357) | **vbl_server** | Procedura modulu |
+| [365](code://archive/legacy_players/raster_player_32c.s:365) | **setup_paula_stream** | Procedura modulu |
+| [387](code://archive/legacy_players/raster_player_32c.s:387) | **poll_paula_dma** | Procedura modulu |
+| [407](code://archive/legacy_players/raster_player_32c.s:407) | **read_pcm_chunk** | Procedura modulu |
+| [433](code://archive/legacy_players/raster_player_32c.s:433) | **build_paths** | Procedura modulu |
+| [491](code://archive/legacy_players/raster_player_32c.s:491) | **vbl_int_node** | Procedura modulu |
+| [507](code://archive/legacy_players/raster_player_32c.s:507) | **copper_list** | Procedura modulu |
+| [519](code://archive/legacy_players/raster_player_32c.s:519) | **cop_bpls** | Procedura modulu |
+| [525](code://archive/legacy_players/raster_player_32c.s:525) | **cop_pal** | Procedura modulu |
+
+## archive/legacy_players/stream_player_astral.s (17)
+
+| Linia | Funkcja | Opis |
+|---:|---|---|
+| [27](code://archive/legacy_players/stream_player_astral.s:27) | **start** | Procedura modulu |
+| [122](code://archive/legacy_players/stream_player_astral.s:122) | **mainloop** | Procedura modulu |
+| [179](code://archive/legacy_players/stream_player_astral.s:179) | **shutdown** | Procedura modulu |
+| [181](code://archive/legacy_players/stream_player_astral.s:181) | **close_pcm** | Procedura modulu |
+| [187](code://archive/legacy_players/stream_player_astral.s:187) | **close_v64** | Procedura modulu |
+| [193](code://archive/legacy_players/stream_player_astral.s:193) | **close_dos** | Procedura modulu |
+| [200](code://archive/legacy_players/stream_player_astral.s:200) | **exit_only** | Procedura modulu |
+| [208](code://archive/legacy_players/stream_player_astral.s:208) | **build_paths** | Procedura modulu |
+| [254](code://archive/legacy_players/stream_player_astral.s:254) | **stream_reset** | Procedura modulu |
+| [261](code://archive/legacy_players/stream_player_astral.s:261) | **ensure_bytes** | Procedura modulu |
+| [357](code://archive/legacy_players/stream_player_astral.s:357) | **lz4_decompress** | Procedura modulu |
+| [408](code://archive/legacy_players/stream_player_astral.s:408) | **read_next_v64_frame** | Procedura modulu |
+| [443](code://archive/legacy_players/stream_player_astral.s:443) | **play_stream_frame** | Procedura modulu |
+| [476](code://archive/legacy_players/stream_player_astral.s:476) | **decode_v64c** | Procedura modulu |
+| [538](code://archive/legacy_players/stream_player_astral.s:538) | **setup_paula_stream** | Procedura modulu |
+| [576](code://archive/legacy_players/stream_player_astral.s:576) | **poll_paula_dma** | Procedura modulu |
+| [599](code://archive/legacy_players/stream_player_astral.s:599) | **read_pcm_chunk** | Procedura modulu |
 
 ## archive/tools/_legacy/build_median_640x480.py (1)
 
@@ -341,11 +443,76 @@
 |---:|---|---|
 | [6](code://tools/audio_conv.py:6) | **prepare_audio** | Procedura modulu |
 
+## tools/auto_pack_yt.py (5)
+
+| Linia | Funkcja | Opis |
+|---:|---|---|
+| [5](code://tools/auto_pack_yt.py:5) | **Uzycie** | Procedura modulu |
+| [24](code://tools/auto_pack_yt.py:24) | **download_yt** | Procedura modulu |
+| [32](code://tools/auto_pack_yt.py:32) | **analyze_video** | Procedura modulu |
+| [90](code://tools/auto_pack_yt.py:90) | **extract_pcm** | Procedura modulu |
+| [103](code://tools/auto_pack_yt.py:103) | **main** | Procedura modulu |
+
+## tools/build_640p_demos.py (7)
+
+| Linia | Funkcja | Opis |
+|---:|---|---|
+| [13](code://tools/build_640p_demos.py:13) | **mk_ico** | Procedura modulu |
+| [26](code://tools/build_640p_demos.py:26) | **mk_lha** | Procedura modulu |
+| [31](code://tools/build_640p_demos.py:31) | **mk_zip** | Procedura modulu |
+| [40](code://tools/build_640p_demos.py:40) | **parse_hunks** | Procedura modulu |
+| [71](code://tools/build_640p_demos.py:71) | **extract_and_scale** | Procedura modulu |
+| [146](code://tools/build_640p_demos.py:146) | **write_scene_data** | Procedura modulu |
+| [295](code://tools/build_640p_demos.py:295) | **build_one** | Procedura modulu |
+
+## tools/build_astral_hdf.py (22)
+
+| Linia | Funkcja | Opis |
+|---:|---|---|
+| [21](code://tools/build_astral_hdf.py:21) | **gen_font_8x8_asm** | Procedura modulu |
+| [59](code://tools/build_astral_hdf.py:59) | **start** | Procedura modulu |
+| [185](code://tools/build_astral_hdf.py:185) | **draw_menu** | Procedura modulu |
+| [286](code://tools/build_astral_hdf.py:286) | **fill_rect** | Procedura modulu |
+| [305](code://tools/build_astral_hdf.py:305) | **draw_str_2x** | Procedura modulu |
+| [363](code://tools/build_astral_hdf.py:363) | **menu_pal16** | Procedura modulu |
+| [385](code://tools/build_astral_hdf.py:385) | **item_ptrs** | Procedura modulu |
+| [424](code://tools/build_astral_hdf.py:424) | **start** | Procedura modulu |
+| [435](code://tools/build_astral_hdf.py:435) | **mainloop** | Procedura modulu |
+| [472](code://tools/build_astral_hdf.py:472) | **shutdown** | Procedura modulu |
+| [474](code://tools/build_astral_hdf.py:474) | **exit_program** | Procedura modulu |
+| [479](code://tools/build_astral_hdf.py:479) | **setup_paula_stereo** | Procedura modulu |
+| [527](code://tools/build_astral_hdf.py:527) | **pcm_left_start** | Procedura modulu |
+| [529](code://tools/build_astral_hdf.py:529) | **pcm_left_end** | Procedura modulu |
+| [531](code://tools/build_astral_hdf.py:531) | **pcm_right_start** | Procedura modulu |
+| [533](code://tools/build_astral_hdf.py:533) | **pcm_right_end** | Procedura modulu |
+| [542](code://tools/build_astral_hdf.py:542) | **init_recip_asm** | Procedura modulu |
+| [549](code://tools/build_astral_hdf.py:549) | **build_vec_demo** | Procedura modulu |
+| [563](code://tools/build_astral_hdf.py:563) | **build_fluke_demo** | Procedura modulu |
+| [599](code://tools/build_astral_hdf.py:599) | **build_menu** | Procedura modulu |
+| [609](code://tools/build_astral_hdf.py:609) | **pack_hdf** | Procedura modulu |
+| [660](code://tools/build_astral_hdf.py:660) | **main** | Procedura modulu |
+
 ## tools/build_engine.py (1)
 
 | Linia | Funkcja | Opis |
 |---:|---|---|
 | [8](code://tools/build_engine.py:8) | **main** | Procedura modulu |
+
+## tools/build_flukes_640p.py (11)
+
+| Linia | Funkcja | Opis |
+|---:|---|---|
+| [23](code://tools/build_flukes_640p.py:23) | **start** | Procedura modulu |
+| [34](code://tools/build_flukes_640p.py:34) | **mainloop** | Procedura modulu |
+| [73](code://tools/build_flukes_640p.py:73) | **shutdown** | Procedura modulu |
+| [76](code://tools/build_flukes_640p.py:76) | **exit_program** | Procedura modulu |
+| [81](code://tools/build_flukes_640p.py:81) | **setup_paula_stereo** | Procedura modulu |
+| [129](code://tools/build_flukes_640p.py:129) | **pcm_left_start** | Procedura modulu |
+| [131](code://tools/build_flukes_640p.py:131) | **pcm_left_end** | Procedura modulu |
+| [133](code://tools/build_flukes_640p.py:133) | **pcm_right_start** | Procedura modulu |
+| [135](code://tools/build_flukes_640p.py:135) | **pcm_right_end** | Procedura modulu |
+| [270](code://tools/build_flukes_640p.py:270) | **init_recip_asm** | Procedura modulu |
+| [277](code://tools/build_flukes_640p.py:277) | **build_fluke** | Procedura modulu |
 
 ## tools/build_highpoly_scenes.py (8)
 
@@ -359,6 +526,84 @@
 | [144](code://tools/build_highpoly_scenes.py:144) | **build_lucifer_hp** | Procedura modulu |
 | [192](code://tools/build_highpoly_scenes.py:192) | **export_hp_mesh** | Procedura modulu |
 | [206](code://tools/build_highpoly_scenes.py:206) | **build_tunnel_hp** | Procedura modulu |
+
+## tools/build_hypercube_640p.py (20)
+
+| Linia | Funkcja | Opis |
+|---:|---|---|
+| [16](code://tools/build_hypercube_640p.py:16) | **gen_sincos_asm** | Procedura modulu |
+| [23](code://tools/build_hypercube_640p.py:23) | **gen_fib_sphere_asm** | Procedura modulu |
+| [38](code://tools/build_hypercube_640p.py:38) | **gen_stars_asm** | Procedura modulu |
+| [66](code://tools/build_hypercube_640p.py:66) | **pal_asm** | Procedura modulu |
+| [69](code://tools/build_hypercube_640p.py:69) | **main** | Procedura modulu |
+| [76](code://tools/build_hypercube_640p.py:76) | **start** | Procedura modulu |
+| [88](code://tools/build_hypercube_640p.py:88) | **main_loop** | Procedura modulu |
+| [157](code://tools/build_hypercube_640p.py:157) | **do_exit** | Procedura modulu |
+| [159](code://tools/build_hypercube_640p.py:159) | **exit_fail** | Procedura modulu |
+| [169](code://tools/build_hypercube_640p.py:169) | **rot_proj_3d** | Procedura modulu |
+| [262](code://tools/build_hypercube_640p.py:262) | **act_cube** | Procedura modulu |
+| [327](code://tools/build_hypercube_640p.py:327) | **act_octa** | Procedura modulu |
+| [360](code://tools/build_hypercube_640p.py:360) | **act_sphere** | Procedura modulu |
+| [387](code://tools/build_hypercube_640p.py:387) | **act_starfield** | Procedura modulu |
+| [422](code://tools/build_hypercube_640p.py:422) | **draw_dot_4x4** | Procedura modulu |
+| [449](code://tools/build_hypercube_640p.py:449) | **draw_line_2px** | Procedura modulu |
+| [536](code://tools/build_hypercube_640p.py:536) | **cube_verts** | Procedura modulu |
+| [539](code://tools/build_hypercube_640p.py:539) | **cube_edges** | Procedura modulu |
+| [542](code://tools/build_hypercube_640p.py:542) | **octa_verts** | Procedura modulu |
+| [544](code://tools/build_hypercube_640p.py:544) | **octa_edges** | Procedura modulu |
+
+## tools/build_r32_movie.py (5)
+
+| Linia | Funkcja | Opis |
+|---:|---|---|
+| [26](code://tools/build_r32_movie.py:26) | **lz4_block** | Procedura modulu |
+| [34](code://tools/build_r32_movie.py:34) | **rgb_to_aga12** | Procedura modulu |
+| [37](code://tools/build_r32_movie.py:37) | **idx_to_planar5** | Procedura modulu |
+| [49](code://tools/build_r32_movie.py:49) | **map_to_palette** | Procedura modulu |
+| [64](code://tools/build_r32_movie.py:64) | **convert** | Procedura modulu |
+
+## tools/build_scenowy_hdf.py (19)
+
+| Linia | Funkcja | Opis |
+|---:|---|---|
+| [47](code://tools/build_scenowy_hdf.py:47) | **grab_thumb_4bit** | Procedura modulu |
+| [84](code://tools/build_scenowy_hdf.py:84) | **gen_font_8x8_asm** | Procedura modulu |
+| [103](code://tools/build_scenowy_hdf.py:103) | **build_menu_v2** | Procedura modulu |
+| [136](code://tools/build_scenowy_hdf.py:136) | **start** | Procedura modulu |
+| [153](code://tools/build_scenowy_hdf.py:153) | **menu_loop** | Procedura modulu |
+| [215](code://tools/build_scenowy_hdf.py:215) | **move_up** | Procedura modulu |
+| [224](code://tools/build_scenowy_hdf.py:224) | **move_dn** | Procedura modulu |
+| [234](code://tools/build_scenowy_hdf.py:234) | **confirm** | Procedura modulu |
+| [261](code://tools/build_scenowy_hdf.py:261) | **exit_dos** | Procedura modulu |
+| [263](code://tools/build_scenowy_hdf.py:263) | **done_exit** | Procedura modulu |
+| [273](code://tools/build_scenowy_hdf.py:273) | **fail_ret** | Procedura modulu |
+| [279](code://tools/build_scenowy_hdf.py:279) | **exec_demo_cmd** | Procedura modulu |
+| [303](code://tools/build_scenowy_hdf.py:303) | **draw_menu** | Procedura modulu |
+| [463](code://tools/build_scenowy_hdf.py:463) | **draw_thumb_4bit** | Procedura modulu |
+| [482](code://tools/build_scenowy_hdf.py:482) | **fill_rect** | Procedura modulu |
+| [501](code://tools/build_scenowy_hdf.py:501) | **draw_str_2x** | Procedura modulu |
+| [544](code://tools/build_scenowy_hdf.py:544) | **draw_str_1x** | Procedura modulu |
+| [599](code://tools/build_scenowy_hdf.py:599) | **menu_pal16** | Procedura modulu |
+| [638](code://tools/build_scenowy_hdf.py:638) | **pack_hdf** | Procedura modulu |
+
+## tools/build_still_math_640p.py (14)
+
+| Linia | Funkcja | Opis |
+|---:|---|---|
+| [15](code://tools/build_still_math_640p.py:15) | **gen_sincos_asm** | Procedura modulu |
+| [48](code://tools/build_still_math_640p.py:48) | **pal_asm** | Procedura modulu |
+| [51](code://tools/build_still_math_640p.py:51) | **main** | Procedura modulu |
+| [58](code://tools/build_still_math_640p.py:58) | **start** | Procedura modulu |
+| [71](code://tools/build_still_math_640p.py:71) | **main_loop** | Procedura modulu |
+| [139](code://tools/build_still_math_640p.py:139) | **do_exit** | Procedura modulu |
+| [141](code://tools/build_still_math_640p.py:141) | **exit_fail** | Procedura modulu |
+| [149](code://tools/build_still_math_640p.py:149) | **act_square_tunnel** | Procedura modulu |
+| [204](code://tools/build_still_math_640p.py:204) | **act_malewitsch** | Procedura modulu |
+| [286](code://tools/build_still_math_640p.py:286) | **act_orbital** | Procedura modulu |
+| [333](code://tools/build_still_math_640p.py:333) | **act_spiral** | Procedura modulu |
+| [383](code://tools/build_still_math_640p.py:383) | **get_sin** | Procedura modulu |
+| [389](code://tools/build_still_math_640p.py:389) | **draw_rect_outline** | Procedura modulu |
+| [427](code://tools/build_still_math_640p.py:427) | **fill_rect_clip** | Procedura modulu |
 
 ## tools/demo_2d_src/audio_player.i (4)
 
@@ -404,6 +649,95 @@
 |---:|---|---|
 | [1](code://tools/demo_2d_src/vec3d_engine.i:1) | **init_fill_lut** | Procedura modulu |
 | [31](code://tools/demo_2d_src/vec3d_engine.i:31) | **draw_polygon_mode** | Procedura modulu |
+
+## tools/demo_640p_src/gfx_astral_2bpl.i (7)
+
+| Linia | Funkcja | Opis |
+|---:|---|---|
+| [20](code://tools/demo_640p_src/gfx_astral_2bpl.i:20) | **sys_takeover** | Procedura modulu |
+| [84](code://tools/demo_640p_src/gfx_astral_2bpl.i:84) | **sys_restore** | Procedura modulu |
+| [114](code://tools/demo_640p_src/gfx_astral_2bpl.i:114) | **set_cop_planes_off** | Procedura modulu |
+| [128](code://tools/demo_640p_src/gfx_astral_2bpl.i:128) | **wait_vbl** | Procedura modulu |
+| [159](code://tools/demo_640p_src/gfx_astral_2bpl.i:159) | **vbl_lof_server** | Procedura modulu |
+| [181](code://tools/demo_640p_src/gfx_astral_2bpl.i:181) | **vbl_int_node** | Procedura modulu |
+| [193](code://tools/demo_640p_src/gfx_astral_2bpl.i:193) | **copper_list** | Procedura modulu |
+
+## tools/demo_640p_src/gfx_astral_4bpl.i (12)
+
+| Linia | Funkcja | Opis |
+|---:|---|---|
+| [17](code://tools/demo_640p_src/gfx_astral_4bpl.i:17) | **sys_takeover** | Procedura modulu |
+| [81](code://tools/demo_640p_src/gfx_astral_4bpl.i:81) | **sys_restore** | Procedura modulu |
+| [111](code://tools/demo_640p_src/gfx_astral_4bpl.i:111) | **load_fluke_pal16** | Procedura modulu |
+| [153](code://tools/demo_640p_src/gfx_astral_4bpl.i:153) | **set_cop_planes_off** | Procedura modulu |
+| [168](code://tools/demo_640p_src/gfx_astral_4bpl.i:168) | **wait_vbl** | Procedura modulu |
+| [198](code://tools/demo_640p_src/gfx_astral_4bpl.i:198) | **vbl_lof_server** | Procedura modulu |
+| [212](code://tools/demo_640p_src/gfx_astral_4bpl.i:212) | **c2p_640x480_4bpl** | Procedura modulu |
+| [359](code://tools/demo_640p_src/gfx_astral_4bpl.i:359) | **vbl_int_node** | Procedura modulu |
+| [371](code://tools/demo_640p_src/gfx_astral_4bpl.i:371) | **copper_list** | Procedura modulu |
+| [383](code://tools/demo_640p_src/gfx_astral_4bpl.i:383) | **cop_bpls** | Procedura modulu |
+| [389](code://tools/demo_640p_src/gfx_astral_4bpl.i:389) | **cop_pal_hi** | Procedura modulu |
+| [393](code://tools/demo_640p_src/gfx_astral_4bpl.i:393) | **cop_pal_lo** | Procedura modulu |
+
+## tools/demo_640p_src/uni_player.s (45)
+
+| Linia | Funkcja | Opis |
+|---:|---|---|
+| [34](code://tools/demo_640p_src/uni_player.s:34) | **start** | Procedura modulu |
+| [98](code://tools/demo_640p_src/uni_player.s:98) | **run_vector_engine** | Procedura modulu |
+| [171](code://tools/demo_640p_src/uni_player.s:171) | **vec_shutdown** | Procedura modulu |
+| [186](code://tools/demo_640p_src/uni_player.s:186) | **run_umf_engine** | Procedura modulu |
+| [227](code://tools/demo_640p_src/uni_player.s:227) | **exec_umf_frame** | Procedura modulu |
+| [335](code://tools/demo_640p_src/uni_player.s:335) | **run_umf2_engine** | Procedura modulu |
+| [336](code://tools/demo_640p_src/uni_player.s:336) | **run_axv_engine** | Procedura modulu |
+| [390](code://tools/demo_640p_src/uni_player.s:390) | **axv_clear_all** | Procedura modulu |
+| [410](code://tools/demo_640p_src/uni_player.s:410) | **axv_copy_fast_to_ref** | Procedura modulu |
+| [434](code://tools/demo_640p_src/uni_player.s:434) | **exec_axv_frame** | Procedura modulu |
+| [653](code://tools/demo_640p_src/uni_player.s:653) | **axv_decode_plane** | Procedura modulu |
+| [986](code://tools/demo_640p_src/uni_player.s:986) | **run_raster_engine** | Procedura modulu |
+| [1019](code://tools/demo_640p_src/uni_player.s:1019) | **ras_shutdown** | Procedura modulu |
+| [1022](code://tools/demo_640p_src/uni_player.s:1022) | **close_pcm** | Procedura modulu |
+| [1027](code://tools/demo_640p_src/uni_player.s:1027) | **close_data** | Procedura modulu |
+| [1032](code://tools/demo_640p_src/uni_player.s:1032) | **close_dos** | Procedura modulu |
+| [1036](code://tools/demo_640p_src/uni_player.s:1036) | **exit_only** | Procedura modulu |
+| [1044](code://tools/demo_640p_src/uni_player.s:1044) | **check_exit_key** | Procedura modulu |
+| [1076](code://tools/demo_640p_src/uni_player.s:1076) | **r32_next_frame** | Procedura modulu |
+| [1166](code://tools/demo_640p_src/uni_player.s:1166) | **lz4_decompress** | Procedura modulu |
+| [1217](code://tools/demo_640p_src/uni_player.s:1217) | **stream_reset** | Procedura modulu |
+| [1223](code://tools/demo_640p_src/uni_player.s:1223) | **ensure_bytes** | Procedura modulu |
+| [1311](code://tools/demo_640p_src/uni_player.s:1311) | **read_next_v64_frame** | Procedura modulu |
+| [1341](code://tools/demo_640p_src/uni_player.s:1341) | **play_stream_frame** | Procedura modulu |
+| [1368](code://tools/demo_640p_src/uni_player.s:1368) | **decode_v64c** | Procedura modulu |
+| [1421](code://tools/demo_640p_src/uni_player.s:1421) | **vec_clear_fast** | Procedura modulu |
+| [1443](code://tools/demo_640p_src/uni_player.s:1443) | **vec_copy_fast_to_bpl** | Procedura modulu |
+| [1467](code://tools/demo_640p_src/uni_player.s:1467) | **vec_swap_bpl** | Procedura modulu |
+| [1479](code://tools/demo_640p_src/uni_player.s:1479) | **vec_sys_takeover** | Procedura modulu |
+| [1510](code://tools/demo_640p_src/uni_player.s:1510) | **ras_sys_takeover** | Procedura modulu |
+| [1546](code://tools/demo_640p_src/uni_player.s:1546) | **open_gfx_and_take** | Procedura modulu |
+| [1568](code://tools/demo_640p_src/uni_player.s:1568) | **common_sys_restore** | Procedura modulu |
+| [1595](code://tools/demo_640p_src/uni_player.s:1595) | **set_vec_cop_planes** | Procedura modulu |
+| [1608](code://tools/demo_640p_src/uni_player.s:1608) | **vbl_vec_server** | Procedura modulu |
+| [1622](code://tools/demo_640p_src/uni_player.s:1622) | **vbl_ras_server** | Procedura modulu |
+| [1630](code://tools/demo_640p_src/uni_player.s:1630) | **setup_paula_stream** | Procedura modulu |
+| [1652](code://tools/demo_640p_src/uni_player.s:1652) | **poll_paula_dma** | Procedura modulu |
+| [1672](code://tools/demo_640p_src/uni_player.s:1672) | **read_pcm_chunk** | Procedura modulu |
+| [1698](code://tools/demo_640p_src/uni_player.s:1698) | **build_paths** | Procedura modulu |
+| [1791](code://tools/demo_640p_src/uni_player.s:1791) | **vbl_int_node** | Procedura modulu |
+| [1808](code://tools/demo_640p_src/uni_player.s:1808) | **vec_copper** | Procedura modulu |
+| [1810](code://tools/demo_640p_src/uni_player.s:1810) | **cop_v_bplcon0** | Procedura modulu |
+| [1841](code://tools/demo_640p_src/uni_player.s:1841) | **ras_copper** | Procedura modulu |
+| [1853](code://tools/demo_640p_src/uni_player.s:1853) | **cop_r_bpls** | Procedura modulu |
+| [1859](code://tools/demo_640p_src/uni_player.s:1859) | **cop_r_pal** | Procedura modulu |
+
+## tools/demo_640p_src/vec_raster_640p.i (5)
+
+| Linia | Funkcja | Opis |
+|---:|---|---|
+| [5](code://tools/demo_640p_src/vec_raster_640p.i:5) | **play_vector_frame** | Procedura modulu |
+| [26](code://tools/demo_640p_src/vec_raster_640p.i:26) | **init_fill_lut** | Procedura modulu |
+| [56](code://tools/demo_640p_src/vec_raster_640p.i:56) | **draw_polygon_mode** | Procedura modulu |
+| [285](code://tools/demo_640p_src/vec_raster_640p.i:285) | **clear_fast_buffers** | Procedura modulu |
+| [311](code://tools/demo_640p_src/vec_raster_640p.i:311) | **copy_fast_to_chip** | Procedura modulu |
 
 ## tools/gen_phong_lut.py (1)
 
@@ -469,6 +803,14 @@
 | [17](code://tools/rebuild_105_pack.py:17) | **mk_lha** | Procedura modulu |
 | [21](code://tools/rebuild_105_pack.py:21) | **main** | Procedura modulu |
 
+## tools/v64c_to_v64l.py (3)
+
+| Linia | Funkcja | Opis |
+|---:|---|---|
+| [16](code://tools/v64c_to_v64l.py:16) | **extract_lz4_blocks_from_frame** | Procedura modulu |
+| [35](code://tools/v64c_to_v64l.py:35) | **lz4_block_decompress** | Procedura modulu |
+| [62](code://tools/v64c_to_v64l.py:62) | **compress_file** | Procedura modulu |
+
 ## tools/vec_cli.py (5)
 
 | Linia | Funkcja | Opis |
@@ -478,4 +820,42 @@
 | [22](code://tools/vec_cli.py:22) | **cmd_obj** | Procedura modulu |
 | [44](code://tools/vec_cli.py:44) | **cmd_build** | Procedura modulu |
 | [57](code://tools/vec_cli.py:57) | **cmd_sync** | Procedura modulu |
+
+## tools/vectorize_4col_640p.py (9)
+
+| Linia | Funkcja | Opis |
+|---:|---|---|
+| [6](code://tools/vectorize_4col_640p.py:6) | **Tryby** | Procedura modulu |
+| [20](code://tools/vectorize_4col_640p.py:20) | **rgb_to_aga12** | Procedura modulu |
+| [76](code://tools/vectorize_4col_640p.py:76) | **make_masks** | Procedura modulu |
+| [122](code://tools/vectorize_4col_640p.py:122) | **mask_to_polys** | Procedura modulu |
+| [166](code://tools/vectorize_4col_640p.py:166) | **encode_polys** | Procedura modulu |
+| [175](code://tools/vectorize_4col_640p.py:175) | **render_preview** | Procedura modulu |
+| [207](code://tools/vectorize_4col_640p.py:207) | **encode_polys_delta** | Procedura modulu |
+| [229](code://tools/vectorize_4col_640p.py:229) | **extract_lz4_block** | Procedura modulu |
+| [239](code://tools/vectorize_4col_640p.py:239) | **encode_demo** | Procedura modulu |
+
+## tools/vectorize_dynpal_640p.py (11)
+
+| Linia | Funkcja | Opis |
+|---:|---|---|
+| [18](code://tools/vectorize_dynpal_640p.py:18) | **rgb_to_aga12** | Procedura modulu |
+| [21](code://tools/vectorize_dynpal_640p.py:21) | **aga12_to_rgb** | Procedura modulu |
+| [27](code://tools/vectorize_dynpal_640p.py:27) | **pick_scene_pal_and_masks** | Procedura modulu |
+| [109](code://tools/vectorize_dynpal_640p.py:109) | **kmeans4_vivid_pal_masks** | Procedura modulu |
+| [163](code://tools/vectorize_dynpal_640p.py:163) | **kmeans4_pal_masks** | Procedura modulu |
+| [198](code://tools/vectorize_dynpal_640p.py:198) | **mask_to_polys** | Procedura modulu |
+| [240](code://tools/vectorize_dynpal_640p.py:240) | **encode_polys_delta** | Procedura modulu |
+| [262](code://tools/vectorize_dynpal_640p.py:262) | **extract_lz4_block** | Procedura modulu |
+| [283](code://tools/vectorize_dynpal_640p.py:283) | **render_previews** | Procedura modulu |
+| [326](code://tools/vectorize_dynpal_640p.py:326) | **encode_demo** | Procedura modulu |
+| [444](code://tools/vectorize_dynpal_640p.py:444) | **mode_strict** | Procedura modulu |
+
+## tools/vectorize_stream_640p.py (3)
+
+| Linia | Funkcja | Opis |
+|---:|---|---|
+| [24](code://tools/vectorize_stream_640p.py:24) | **encode_polys** | Procedura modulu |
+| [34](code://tools/vectorize_stream_640p.py:34) | **vectorize_frame** | Procedura modulu |
+| [97](code://tools/vectorize_stream_640p.py:97) | **main** | Procedura modulu |
 

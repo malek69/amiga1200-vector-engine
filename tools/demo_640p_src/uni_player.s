@@ -440,6 +440,10 @@ exec_axv_frame:
         beq.w   .ax_bplcon
         cmp.w   #8,d0
         beq.w   .ax_pale
+        cmp.w   #9,d0
+        beq.w   .ax_vql
+        cmp.w   #10,d0
+        beq.w   .ax_gmc
         bra.w   .ax_done
 
 .ax_pal4:
@@ -468,7 +472,7 @@ exec_axv_frame:
         move.w  (a0)+,d1
         lsl.l   #2,d1
         add.l   d1,a0
-        bra.s   .ax_next
+        bra.w   .ax_next
 
 .ax_rect:
         move.w  (a0)+,d0
@@ -542,6 +546,33 @@ exec_axv_frame:
 .pe3:   move.w  d1,cop_v_c3
         bra.w   .ax_next
 
+.ax_vql:
+        ; UMF_VQ_LOAD: count.u16, start_idx.u16, count * 32B -> vq_codebook
+        moveq   #0,d0
+        move.w  (a0)+,d0                ; liczba wzorcow
+        moveq   #0,d1
+        move.w  (a0)+,d1                ; indeks poczatkowy
+        lsl.l   #5,d1                   ; * 32 bajty
+        lea     vq_codebook,a1
+        add.l   d1,a1
+        subq.w  #1,d0
+        bmi.w   .ax_next
+.vql_l: moveq   #7,d2
+.vql_w: move.l  (a0)+,(a1)+
+        dbf     d2,.vql_w
+        dbf     d0,.vql_l
+        bra.w   .ax_next
+
+.ax_gmc:
+        ; UMF_GMC: 1-punktowy globalny wektor ruchu (dx.i8, dy.i8)
+        move.b  (a0)+,d0
+        ext.w   d0
+        move.w  d0,gmc_dx
+        move.b  (a0)+,d0
+        ext.w   d0
+        move.w  d0,gmc_dy
+        bra.w   .ax_next
+
 .ax_done:
         movem.l (sp)+,d0-d7/a0-a6
         rts
@@ -581,9 +612,9 @@ axv_decode_plane:
         move.b  (a0)+,d0
         bpl.s   .ap_skip                ; 0x00..0x7F
         cmp.b   #$80,d0
-        beq.s   .ap_fz
+        beq.w   .ap_fz
         cmp.b   #$81,d0
-        beq.s   .ap_fo
+        beq.w   .ap_fo
         cmp.b   #$82,d0
         beq.w   .ap_fzx
         cmp.b   #$83,d0
@@ -598,6 +629,12 @@ axv_decode_plane:
         beq.w   .ap_xr
         cmp.b   #$88,d0
         beq.w   .ap_mvr
+        cmp.b   #$89,d0
+        beq.w   .ap_vq
+        cmp.b   #$8a,d0
+        beq.w   .ap_vqr
+        cmp.b   #$8b,d0
+        beq.w   .ap_gmc_sk
         bra.w   .ap_align
 
 ; --- SKIP (tag+1 blokow) ---
@@ -705,7 +742,7 @@ axv_decode_plane:
         ext.w   d4                      ; dx
         move.b  (a0)+,d5
         ext.w   d5                      ; dy
-        bsr.s   .do_mv
+        bsr.w   .do_mv
         bsr.w   .ap_step
         subq.w  #1,d7
         bra.w   .ap_lp
@@ -716,7 +753,7 @@ axv_decode_plane:
         ext.w   d4
         move.b  (a0)+,d5
         ext.w   d5
-        bsr.s   .do_mv
+        bsr.w   .do_mv
         move.l  a2,a1
         moveq   #15,d1
 .mx_y:  move.b  (a0)+,d6
@@ -738,12 +775,66 @@ axv_decode_plane:
         moveq   #0,d0
         move.b  (a0)+,d0
         addq.w  #1,d0
-.mvr_l: bsr.s   .do_mv
+.mvr_l: bsr.w   .do_mv
         bsr.w   .ap_step
         subq.w  #1,d7
         ble.w   .ap_align
         subq.w  #1,d0
         bgt.s   .mvr_l
+        bra.w   .ap_lp
+
+; --- VQ (1 bajt idx -> 32B z vq_codebook!) ---
+.ap_vq:
+        moveq   #0,d0
+        move.b  (a0)+,d0
+        lsl.l   #5,d0
+        lea     vq_codebook,a4
+        add.l   d0,a4
+        move.l  a2,a1
+        moveq   #15,d1
+.vq_y:  move.w  (a4)+,(a1)
+        lea     80(a1),a1
+        dbf     d1,.vq_y
+        bsr.w   .ap_step
+        subq.w  #1,d7
+        bra.w   .ap_lp
+
+; --- VQ_RUN (idx.u8, cnt.u8) ---
+.ap_vqr:
+        moveq   #0,d4
+        move.b  (a0)+,d4
+        lsl.l   #5,d4
+        lea     vq_codebook,a4
+        add.l   d4,a4
+        moveq   #0,d0
+        move.b  (a0)+,d0
+        addq.w  #1,d0
+.vqr_l: move.l  a4,a6
+        move.l  a2,a1
+        moveq   #15,d1
+.vqr_y: move.w  (a6)+,(a1)
+        lea     80(a1),a1
+        dbf     d1,.vqr_y
+        bsr.w   .ap_step
+        subq.w  #1,d7
+        ble.w   .ap_align
+        subq.w  #1,d0
+        bgt.s   .vqr_l
+        bra.w   .ap_lp
+
+; --- GMC_SKIP (cnt.u8 -> uzywa globalnego gmc_dx/gmc_dy!) ---
+.ap_gmc_sk:
+        move.w  gmc_dx(pc),d4
+        move.w  gmc_dy(pc),d5
+        moveq   #0,d0
+        move.b  (a0)+,d0
+        addq.w  #1,d0
+.gmc_l: bsr.s   .do_mv
+        bsr.w   .ap_step
+        subq.w  #1,d7
+        ble.w   .ap_align
+        subq.w  #1,d0
+        bgt.s   .gmc_l
         bra.w   .ap_lp
 
 ; Kopiuje 16x16 z ref_base z przesunieciem (d4=dx, d5=dy) z precyzja 1 px!
@@ -1633,6 +1724,8 @@ bbox_y2:       dc.w 0
 cur_frame:     dc.w 0
 vec_frame_table: dc.l 0
 umf_rect_poly: ds.w 10
+gmc_dx:        dc.w 0
+gmc_dy:        dc.w 0
         cnop    0,4
 vbl_int_node:
         dc.l    0,0
@@ -1729,5 +1822,6 @@ fast_bpl1:     ds.b 38400
 fast_bpl2:     ds.b 38400
 axv_ref1:      ds.b 38400
 axv_ref2:      ds.b 38400
+vq_codebook:   ds.b 8192
 fill_lut:      ds.l 131072
         end

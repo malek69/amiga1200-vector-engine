@@ -1,6 +1,6 @@
 # Dokumentacja koderów i dekoderów — `UNI_PLAY` (AGA / THEA1200)
 
-Kompletna specyfikacja wszystkich formatów wideo/wektorowych obsługiwanych przez uniwersalny odtwarzacz **`UNI_PLAY`** (`tools/demo_640p_src/uni_player.s`, ~`7,2 KB`, `code = 6 067 B`) oraz narzędzi koderów po stronie PC (`tools/`).
+Kompletna specyfikacja wszystkich formatów wideo/wektorowych obsługiwanych przez uniwersalny odtwarzacz **`UNI_PLAY`** (`tools/demo_640p_src/uni_player.s`, ~`7,4 KB`, `code = 6 311 B`) oraz narzędzi koderów po stronie PC (`tools/`).
 
 ---
 
@@ -14,7 +14,7 @@ Kompletna specyfikacja wszystkich formatów wideo/wektorowych obsługiwanych prz
 | **Tryb `640×480` PAL** | `BEAMCON0=$0020`, `FMODE=$0003`, `DIWSTRT=$2C81`, `DIWSTOP=$1CC1`, `DDFSTRT=$0038`, `DDFSTOP=$00C0`, `BPL1MOD=BPL2MOD=$0050`, `LOF` w VBL IRQ |
 | **Tryb `320×200` LORES (`R32L`)** | `FMODE=$0000`, `BPLCON0=$5200`, `DIWSTRT=$4481`, `DIWSTOP=$0CC1`, `DDFSTRT=$0038`, `DDFSTOP=$00D0` |
 | **Audio Paula DMA** | `8-bit signed PCM` mono (`<nazwa>.pcm`), podwójny bufor `16 KB` w Chip RAM (`0%` obciążenia CPU) |
-| **Rozmiar sekcji `UNI_PLAY`** | `code: 6 067 B`, `chip_cop: 296 B`, `chip_bpl: 153 600 B`, `audio_chip: 16 384 B`, `vec_fast: 1 050 432 B` |
+| **Rozmiar sekcji `UNI_PLAY`** | `code: 6 311 B`, `chip_cop: 296 B`, `chip_bpl: 153 600 B`, `audio_chip: 16 384 B`, `vec_fast: 1 058 624 B` |
 
 ---
 
@@ -63,6 +63,8 @@ payload[frame_len] (strumień opcode'ów u16 BE)
 | `6` | `UMF_WORM` | `op.u16, x.i16, y.i16, dx.i16, dy.i16, steps.u16, size.u16` | Proceduralny „robaczek” (`14 B` → `steps` kwadratów XOR `size×size` co `(dx, dy)`) |
 | `7` | `UMF_BPLCON` | `val.u16` | Dynamiczna zmiana `BPLCON0` w Copper liście (np. `$9205` = `1 bpl` / `$a205` = `2 bpl`) |
 | `8` | `UMF_PAL_ENTRY` | `idx.u16 (0..3), rgb12.u16` | Zmiana pojedynczego koloru w Copperze |
+| `9` | `UMF_VQ_LOAD` | `count.u16, start_idx.u16, count × 32 B` | Ładuje wzorce `16×16` do słownika **Vector Quantization (`vq_codebook`, `256 × 32 B = 8 KB`)** |
+| `10` | `UMF_GMC` | `dx.i8, dy.i8` | Ustawia **1-punktowy globalny wektor ruchu** (`gmc_dx`, `gmc_dy`) dla całej klatki |
 
 ### Tagi bajtowe makrobloków wewnątrz `UMF_AXV_PLANE` (`AXV1` / `UMF2`)
 Każda płaszczyzna `640×480` = `40 × 30 = 1200` makrobloków `16×16` (`1` słowo `u16` × `16` linii, `stride = 80 B`):
@@ -79,6 +81,9 @@ Każda płaszczyzna `640×480` = `40 × 30 = 1200` makrobloków `16×16` (`1` s�
 | `0x86` | `RAW` | `raw[32]` | Zapisuje `16` słów wprost do `fast_bpl` |
 | `0x87` | `XOR_REF` | `raw[32]` | `axv_ref ^ raw` bez przesunięcia |
 | `0x88` | `MV_FAST_RUN` | `dx.i8, dy.i8, cnt.u8` | Ten sam wektor ruchu `(dx, dy)` dla `cnt + 1` kolejnych bloków |
+| `0x89` | `VQ` | `idx.u8` | Kopiuje `1` blok `16×16` ze słownika `vq_codebook[idx]` (**1 B zamiast 32 B!**) |
+| `0x8A` | `VQ_RUN` | `idx.u8, cnt.u8` | Powtarza kafelek `vq_codebook[idx]` dla `cnt + 1` bloków |
+| `0x8B` | `GMC_SKIP` | `cnt.u8` | Kopiuje `cnt + 1` bloków z `axv_ref` przesuniętych o globalny wektor `(gmc_dx, gmc_dy)` |
 
 ---
 

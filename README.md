@@ -1,4 +1,4 @@
-> **Dokumentacja techniczna Wiki:** [docs/wiki/Home.md](docs/wiki/Home.md) | [Architektura](docs/wiki/Architecture.md) | [Moduły](docs/wiki/Modules.md) | [API Reference](docs/wiki/API-Reference.md)
+> **Dokumentacja techniczna Wiki:** [docs/wiki/Home.md](docs/wiki/Home.md) | [Architektura](docs/wiki/Architecture.md) | [Kodeki](docs/wiki/Codecs-and-Formats.md) | [Narzędzia](docs/wiki/Tools-and-Pipeline.md) | [API Reference](docs/wiki/API-Reference.md)
 
 [**Polski**](README.md) | [English](README_EN.md) | [Historia Zmian (PL)](CHANGELOG.md) | [Changelog (EN)](CHANGELOG_EN.md)
 
@@ -6,17 +6,17 @@
 
 # Amiga 1200 / THEA1200 Unified Vector Engine `v2.0.9`
 
-**Uniwersalny bare-metalowy odtwarzacz AGA (`UNI_PLAY` `5.3 KB`: `V64P/C/L/Q` `640×480 @ 50 FPS` + `R32L` `320×200 @ 25 FPS` 32 kol. PLANAR) oraz pakiet dem dla Amiga 1200 / THEA1200.** (*malek69 & Gemini AI, 2026*)
+**Uniwersalny bare-metalowy odtwarzacz AGA (`UNI_PLAY` `7.6 KB`: `V64P/C/L/Q` `640×480 @ 50 FPS` + `R32L` `320×200 @ 25 FPS` 32 kol. PLANAR) oraz pakiet dem dla Amiga 1200 / THEA1200.** (*malek69 & Gemini AI, 2026*)
 
 > **Podział ekosystemu:** **`aura3d-aga-engine`** to główny silnik gier 3D w czasie rzeczywistym, natomiast **`amiga1200-vector-engine`** dostarcza lekki, uniwersalny moduł **`UNI_PLAY`** do cutscenek, intra/outra oraz dem scenowych (kompatybilny z protokołem IPC `"VECT"`).
 
 ---
 
-## Pobierz — Release `v2.0.9` (`32 MB` Bootable RDB `.hdf`)
+## Pobierz — Release `v2.0.9` (`20.64 MB` `.zip`, po rozpakowaniu `32 MB` Bootable RDB `.hdf`)
 
 **[→ Pobierz z GitHub Releases `v2.0.9`](https://github.com/malek69/amiga1200-vector-engine/releases/tag/v2.0.9)**
 
-* **`VectorEngine_v2.0.9_Demos_THEA1200.hdf`** (`32 MB`) + **`VectorEngine_v2.0.9_Demos_THEA1200.cfg`** (`2.6 KB`)
+* **`VectorEngine_v2.0.9_Demos_THEA1200.zip`** (`20.64 MB`) — zawiera gotowe **`VectorEngine_v2.0.9_Demos_THEA1200.hdf`** (`32 MB`) + **`VectorEngine_v2.0.9_Demos_THEA1200.cfg`** (`2.6 KB`)
 * Tryb graficzny zgodny z *Astral Frontier: Solaris AGA v2.0.9* (**PAL HIRES LACE + `LOF`**, `BEAMCON0=$0020`, `FMODE=$0003`) — zero pasków na **THEA1200** (Amiberry Lite 5.8.10).
 * Menu **`DEMO_MENU`** z ostrą czcionką `cp850-8x8`, 16-kolorowymi miniaturkami `192×120`, panelem `INFO` i bezpośrednim `dos.library Execute()` (`S/startup-sequence` = `DEMO_MENU`, bez zewnętrznego `C:Delete`).
 

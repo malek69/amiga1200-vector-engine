@@ -1,19 +1,18 @@
-## Aktualny stan (v2.0.4 — Integracja Wiki & AuraStudio-IDE)
-- [x] **Wiki (`docs/wiki/`) z linkami w `README.md` / `README_EN.md`**
-- [ ] **Przeniesienie bare-metal `bm_copper` + 32-bit Kalms C2P z `Aura3D v2.0.4`**
+# Roadmap — Amiga 1200 / THEA1200 Unified Vector Engine
 
-# Roadmap — Amiga 1200 / THEA1200 Unified Vector Engine (Aura3D)
+## Aktualny stan (`v2.0.9`)
+- [x] **Uniwersalny bare-metalowy odtwarzacz AGA `UNI_PLAY` (`7.6 KB`, `code = 6 479 B`):** autodetekcja `V64P/C/L/Q` (`640×480 @ 50 FPS`), `R32L` (`320×200 @ 25 FPS`, 32 kol. planar), `UMF1`, `AXV1`, `UMF2`/`UMFL` + wspólne audio **Paula DMA**.
+- [x] **Bootowalny obraz RDB `.hdf` z `DEMO_MENU` (spakowany release `v2.0.9` `.zip`, `20.64 MB`):** 5 pełnych dem w `640×480 @ 50 FPS`, tryb PAL HIRES LACE + `LOF` (*Astral Frontier*), bezpośrednie `dos.library Execute()`.
+- [x] **Kompletna polska Wiki (`docs/wiki/`, 9 stron, 0 martwych linków, `485` procedur API)** oraz specyfikacja bajtowa **[docs/CODECS.md](docs/CODECS.md)**.
+- [x] **Porządek w repozytorium:** usunięte nieudane eksperymenty z `tools/`, odrzucone `.mp4` z `demos/`, stare playery przeniesione do `archive/legacy_players/`.
 
-## Ukończone kamienie milowe (v2.0.3 & THEA1200 v1.0.5)
-- [x] **Natywny potok `640×480` Non-Interlaced AGA (256 kolorów):** podwójne buforowanie ekranu, 16-bitowy Z-Bufor oraz cieniowanie Gouraud + Phong (`v2.0.0`–`v2.0.3`).
-- [x] **Bezprzerwaniowe audio Paula DMA (`28 kHz`) & ProTracker `.MOD` (`50 Hz VBL`):** odtwarzanie muzyki i efektów SFX bez konfliktów IRQ.
-- [x] **Izolacja rdzenia i protokół IPC `"VECT"` (`ABI v2.0`):** współpraca z ekosystemem **Aura3D** (*AuraStudio-IDE*) oraz samodzielna praca jako autonomiczny silnik 3D.
-- [x] **Paczka 5 zweryfikowanych dem AGA dla THEA1200 Firmware v1.0.5 & FS-UAE:** wydanie `thea1200-stock-v1.0.5-pack` z automatycznymi wpisami SHA-1 `whdload_db_append.xml`.
-- [x] **Zamrożenie czystych źródeł `VectorEngine3D v2.0.3`:** uporządkowanie repozytorium (`src/`, `archive/`) i kompletna dokumentacja techniczna THEA1200 v1.0.5.
+## Ukończone wcześniejsze kamienie milowe (`v2.0.3` & THEA1200 `v1.0.5`)
+- [x] **Natywny potok `640×480` AGA (`256` kolorów):** podwójne buforowanie ekranu, 16-bitowy Z-Bufor oraz cieniowanie Gouraud + Phong (`v2.0.0`–`v2.0.3`).
+- [x] **Bezprzerwaniowe audio Paula DMA & ProTracker `.MOD` (`50 Hz VBL`).**
+- [x] **Izolacja rdzenia i protokół IPC `"VECT"` (`ABI v2.0`)** dla współpracy z `aura3d-aga-engine`.
+- [x] **Paczka 5 zweryfikowanych dem AGA dla THEA1200 Firmware `v1.0.5` & FS-UAE** (`thea1200-stock-v1.0.5-pack`, linkowana z `THEA1200_TECHNICAL_NOTES.md`).
 
-## Następne kroki (v2.1.0)
-- [ ] **Wersja `.LHA` techdema `VectorEngine3D` pod WHDLoad (w toku — audyt hunków ukończony):**
-  * Zweryfikowano strukturę 7 hunków (`974 568 B` łącznie, `ws_ExpMem = $00780000`) i wymogi nagłówka `WHDLOADS` v17 (`ws_config` na `+$32`, brak `HUNK_RELOC32`/`movec`).
-  * Kolejny krok: separacja sekcji `bpl_chip` (`614 400 B`) jako dedykowanego hunku `MEMF_CHIP` (`$00040000+`) oraz czyste wyjście `resload_Abort` (`jmp 4(a2)`).
-- [ ] **Optymalizacja C2P i rasteryzatora trójkątów na MC68040:** dalsze przyspieszenie wypełniania wielokątów Gouraud/Phong oraz czyszczenia Z-Bufora w `640×480`.
-- [ ] **Rozszerzenie integracji z grami Aura3D:** pełny streaming dużych scen `.hp3d` i przerywników filmowych dla projektów *Aether Falcon* oraz *Solaris / Astral Frontier*.
+## Następne kroki (`v2.1.0`)
+- [ ] **Wersja `.LHA` techdema `VectorEngine3D` pod WHDLoad:** separacja `bpl_chip` jako dedykowanego hunku `MEMF_CHIP` (`$00040000+`) oraz czyste wyjście `resload_Abort` (`jmp 4(a2)`).
+- [ ] **Optymalizacja C2P i rasteryzatora trójkątów na MC68040.**
+- [ ] **Rozszerzenie integracji `UNI_PLAY` z grami `aura3d-aga-engine`** (streaming cutscenek `.v64` / `.r32`).

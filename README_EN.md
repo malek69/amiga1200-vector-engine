@@ -1,4 +1,4 @@
-> **Technical Wiki Documentation:** [docs/wiki/Home.md](docs/wiki/Home.md) | [Architecture](docs/wiki/Architecture.md) | [Modules](docs/wiki/Modules.md) | [API Reference](docs/wiki/API-Reference.md)
+> **Technical Wiki Documentation:** [docs/wiki/Home.md](docs/wiki/Home.md) | [Architecture](docs/wiki/Architecture.md) | [Codecs](docs/wiki/Codecs-and-Formats.md) | [Tools](docs/wiki/Tools-and-Pipeline.md) | [API Reference](docs/wiki/API-Reference.md)
 
 [Polski](README.md) | [**English**](README_EN.md) | [Historia Zmian (PL)](CHANGELOG.md) | [Changelog (EN)](CHANGELOG_EN.md)
 
@@ -6,17 +6,17 @@
 
 # Amiga 1200 / THEA1200 Unified Vector Engine `v2.0.9`
 
-**Universal bare-metal AGA player (`UNI_PLAY` `5.3 KB`: `V64P/C/L/Q` `640×480 @ 50 FPS` + `R32L` `320×200 @ 25 FPS` 32-col PLANAR) and demo pack for Amiga 1200 / THEA1200.** (*malek69 & Gemini AI, 2026*)
+**Universal bare-metal AGA player (`UNI_PLAY` `7.6 KB`: `V64P/C/L/Q` `640×480 @ 50 FPS` + `R32L` `320×200 @ 25 FPS` 32-col PLANAR) and demo pack for Amiga 1200 / THEA1200.** (*malek69 & Gemini AI, 2026*)
 
 > **Ecosystem split:** **`aura3d-aga-engine`** is the primary real-time 3D game engine, while **`amiga1200-vector-engine`** provides the lightweight **`UNI_PLAY`** module for cutscenes, intros/outros, and demoscene packs (IPC `"VECT"` compatible).
 
 ---
 
-## Download — Release `v2.0.9` (`32 MB` Bootable RDB `.hdf`)
+## Download — Release `v2.0.9` (`20.64 MB` `.zip`, unpacks to `32 MB` Bootable RDB `.hdf`)
 
 **[→ Download from GitHub Releases `v2.0.9`](https://github.com/malek69/amiga1200-vector-engine/releases/tag/v2.0.9)**
 
-* **`VectorEngine_v2.0.9_Demos_THEA1200.hdf`** (`32 MB`) + **`VectorEngine_v2.0.9_Demos_THEA1200.cfg`** (`2.6 KB`)
+* **`VectorEngine_v2.0.9_Demos_THEA1200.zip`** (`20.64 MB`) — contains ready-to-use **`VectorEngine_v2.0.9_Demos_THEA1200.hdf`** (`32 MB`) + **`VectorEngine_v2.0.9_Demos_THEA1200.cfg`** (`2.6 KB`)
 * Display mode aligned with *Astral Frontier: Solaris AGA v2.0.9* (**PAL HIRES LACE + `LOF`**, `BEAMCON0=$0020`, `FMODE=$0003`) — zero stripes on **THEA1200** (Amiberry Lite 5.8.10).
 * **`DEMO_MENU`** with crisp `cp850-8x8` bitmap font, 16-color `192×120` thumbnails, `INFO` panel, and direct `dos.library Execute()` launching (`S/startup-sequence` = `DEMO_MENU`, zero external `C:Delete`).
 

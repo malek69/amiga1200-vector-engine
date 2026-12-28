@@ -247,6 +247,11 @@ def encode_mp4_xvid(src: Path, out_path: Path, start_s: int, seconds: int, fps: 
         )
         lum = centers[:, 0] * 0.299 + centers[:, 1] * 0.587 + centers[:, 2] * 0.114
         pal_arr = np.clip(centers[np.argsort(lum)], 0, 255).astype(np.uint8)
+        # Jesli klatka ma duzo czarnego tla / letterboxu (>=12%), wymus pal[0] = czysta czern!
+        # Zapobiega to jasnym pasom letterboxu i miganiu tla w trybie XOR.
+        dark_ratio = float(np.mean(np.max(rgb_sm, axis=1) < 28))
+        if dark_ratio >= 0.12:
+            pal_arr[0] = np.array([0, 0, 0], dtype=np.uint8)
         return pal_arr, [rgb12(c[0] / 255.0, c[1] / 255.0, c[2] / 255.0) for c in pal_arr]
 
     stream_chunks: list[bytes] = []
@@ -268,7 +273,7 @@ def encode_mp4_xvid(src: Path, out_path: Path, start_s: int, seconds: int, fps: 
             continue
 
         # Wykryj zmiane sceny -> nowa paleta K-means 4 kolory RGB12!
-        scene_cut = prev_small is None or float(np.mean(np.abs(sm64.astype(np.int16) - prev_small.astype(np.int16)))) > 28.0
+        scene_cut = prev_small is None or float(np.mean(np.abs(sm64.astype(np.int16) - prev_small.astype(np.int16)))) > 30.0
         ops: list[bytes] = []
         if i == 0:
             ops.append(op_bplcon(BPLCON_2BPL))
@@ -281,14 +286,22 @@ def encode_mp4_xvid(src: Path, out_path: Path, start_s: int, seconds: int, fps: 
 
         rgb = cv2.cvtColor(arr, cv2.COLOR_BGR2RGB).astype(np.int16)
         idx = np.argmin(np.sum((rgb[:, :, None, :] - p16[None, None, :, :]) ** 2, axis=3), axis=2).astype(np.uint8)
-        m1 = ((idx & 1) * 255).astype(np.uint8)
-        m2 = (((idx >> 1) & 1) * 255).astype(np.uint8)
+        # Lekkie otwarcie morfologiczne usuwa pojedynczy szum H.264 przed wektoryzacja XOR
+        k3 = np.ones((3, 3), dtype=np.uint8)
+        m1 = cv2.morphologyEx(((idx & 1) * 255).astype(np.uint8), cv2.MORPH_OPEN, k3)
+        m2 = cv2.morphologyEx((((idx >> 1) & 1) * 255).astype(np.uint8), cv2.MORPH_OPEN, k3)
 
         ops.append(op_clear())
         for plane_op, mask in ((0, m1), (2, m2)):
+            # Wyzeruj ramke 1px — kazdy kontur jest domkniety wewnatrz ekranu,
+            # wiec wypelniacz scanline XOR nigdy nie odwraca parzystosci linii!
+            mask[0, :] = 0
+            mask[-1, :] = 0
+            mask[:, 0] = 0
+            mask[:, -1] = 0
             cnts, _ = cv2.findContours(mask, cv2.RETR_LIST, cv2.CHAIN_APPROX_SIMPLE)
             for c in cnts:
-                if cv2.contourArea(c) < 28.0:
+                if cv2.contourArea(c) < 32.0:
                     continue
                 ap = cv2.approxPolyDP(c, 1.8, True)
                 if len(ap) >= 3:

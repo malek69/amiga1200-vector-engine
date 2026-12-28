@@ -40,15 +40,19 @@
 
 ## Uniwersalny odtwarzacz **`UNI_PLAY`** (`tools/demo_640p_src/uni_player.s`)
 
-Jedna binarka (`5.3 KB`, `4 347 B` kodu M68k) z autodetekcją formatu (`UNI_PLAY DH0:<nazwa>`):
+Jedna binarka (`7.6 KB`, `6 479 B` kodu M68k) z autodetekcją formatu (`UNI_PLAY DH0:<nazwa>`):
+* **`UMFL` / `UMF2`** — **główny zunifikowany silnik hybrydowy AGA `640×480 @ 25/50 FPS`** łączący w jednej klatce: makrobloki `16×16` z kompensacją ruchu `MV 1 px`, **Vector Quantization (`VQ` codebook `8 KB`)**, **`1-point GMC`**, wielokąty delta **`UMF_VEC_C`**, proceduralne `UMF_WORM`, dynamiczne `BPLCON0` / paletę Coppera i blokowe **`LZ4 -9`**.
 * **`V64P` / `V64C` / `V64L` / `V64Q`** — silnik wektorowy `640×480 @ 50 FPS` (`2 bpl`, Delta `dx/dy`, blokowe `LZ4 -9`, dynamiczna paleta Coppera `op = -2`, VFR według ruchu).
 * **`R32L`** — silnik rastrowy `320×200 @ 25 FPS` (`5 bpl`, **32 kolory PLANAR** bez przeplotu, `LZ4 -9` wprost do Chip RAM + `XOR delta` z zamrożoną paletą per scena).
-* **Wspólne zasoby:** jeden dekoder `LZ4`, współdzielony bufor Chip RAM (`153 KB`), audio **Paula DMA `14 075 Hz`** oraz debounce wyjścia.
+* **Wspólne zasoby:** jeden dekoder `LZ4`, współdzielony bufor Chip RAM (`153 KB`), audio **Paula DMA** oraz debounce wyjścia.
 
 ---
 
 ## Narzędzia (`tools/`)
 
+* **`tools/encode_umf2.py`** — **koder `UMFL` / `UMF2`** (`640×480 @ 25/50 FPS`: delta `int8` `UMF_VEC_C`, `K-means 4` per scena, wymuszanie czarnego letterboxu, `MORPH_OPEN`, blokowe `LZ4 -9`).
+* **`tools/encode_rdo_umf.py`** — analizator hybrydowy **RDO** (`SKIP` / `VEC` / `AXV` / `XOR_LZ` i dobór bitplanów AGA).
+* **`tools/encode_axv.py`** — koder makroblokowy `16×16` z kompensacją ruchu `MV 1 px`.
 * **`tools/auto_pack_yt.py`** — **automat YT/MP4 → `UNI_PLAY`**: pobiera film, analizuje sceny (nasycenie, histogram, cięcia, kolory AGA) i sam wybiera najlepszy silnik (`V64Q` wektory vs `R32L` 32-kol. raster) + generuje audio `14 075 Hz`.
 * **`tools/vectorize_dynpal_640p.py`** — konwerter wideo → `V64Q` (4 kolory AGA, dynamiczna paleta `op = -2`, VFR).
 * **`tools/build_r32_movie.py`** — konwerter wideo → `R32L` (32 kolory PLANAR, zamrożona paleta per scena + `XOR delta`).
@@ -57,6 +61,7 @@ Jedna binarka (`5.3 KB`, `4 347 B` kodu M68k) z autodetekcją formatu (`UNI_PLAY
 
 ## Dokumentacja techniczna
 
+* [docs/CODECS.md](docs/CODECS.md) — pełna specyfikacja bajtowa formatów `UMFL` / `UMF2` (`VQ`, `GMC`, `MV`), `AXV1`, `UMF1`, `V64*` i `R32L`
 * [THEA1200_TECHNICAL_NOTES.md](THEA1200_TECHNICAL_NOTES.md) — sprzęt i konfiguracja THEA1200
 * [WHDLOAD_AND_EMULATORS_NOTES.md](WHDLOAD_AND_EMULATORS_NOTES.md) — WHDLoad, Amiberry, FS-UAE, WinUAE
 * [docs/AMIGA_THEA1200_GURU_BOOK.md](docs/AMIGA_THEA1200_GURU_BOOK.md) — złote zasady AmigaOS HUNK, WHDLoad i THEA1200

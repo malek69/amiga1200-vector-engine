@@ -49,6 +49,7 @@ Single binary (`5.3 KB`, `4 347 B` M68k code) with format auto-detection (`UNI_P
 
 ## Tools (`tools/`)
 
+* **`tools/auto_pack_yt.py`** — **automatic YT/MP4 → `UNI_PLAY` pipeline**: downloads video, analyzes scenes (saturation, histogram, cuts, AGA color count), auto-selects the best engine (`V64Q` vectors vs `R32L` 32-col raster), and extracts `14 075 Hz` audio.
 * **`tools/vectorize_dynpal_640p.py`** — video → `V64Q` converter (4-color AGA, dynamic palette `op = -2`, VFR).
 * **`tools/build_r32_movie.py`** — video → `R32L` converter (32-color PLANAR, scene-locked palette + `XOR delta`).
 * **`tools/build_scenowy_hdf.py`** — `DEMO_MENU` & bootable RDB `.hdf` builder (`xdftool` + `rdbtool`).

@@ -49,6 +49,7 @@ Jedna binarka (`5.3 KB`, `4 347 B` kodu M68k) z autodetekcją formatu (`UNI_PLAY
 
 ## Narzędzia (`tools/`)
 
+* **`tools/auto_pack_yt.py`** — **automat YT/MP4 → `UNI_PLAY`**: pobiera film, analizuje sceny (nasycenie, histogram, cięcia, kolory AGA) i sam wybiera najlepszy silnik (`V64Q` wektory vs `R32L` 32-kol. raster) + generuje audio `14 075 Hz`.
 * **`tools/vectorize_dynpal_640p.py`** — konwerter wideo → `V64Q` (4 kolory AGA, dynamiczna paleta `op = -2`, VFR).
 * **`tools/build_r32_movie.py`** — konwerter wideo → `R32L` (32 kolory PLANAR, zamrożona paleta per scena + `XOR delta`).
 * **`tools/build_scenowy_hdf.py`** — generator `DEMO_MENU` i bootowalnych obrazów RDB `.hdf` (`xdftool` + `rdbtool`).

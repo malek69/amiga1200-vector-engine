@@ -45,10 +45,14 @@ Aby THEA1200 automatycznie rozpoznał i uruchomił archiwum `.lha` przez WHDBoot
 
 ## 3. Tryby graficzne AGA (`640×480` vs `320×256`) i wypełniacz wektorowy
 * **Dema bitmapowe / copperowe (`Fluke`, `Fluke 2`):** muszą działać w natywnym **`320×256` AGA** oraz z profilem **`CPU=68020` / `JIT=FALSE`** w `whdload_db.xml` (skalowanie ich do `640×480` lub zbyt szybki zegar `68040 JIT` rozjeżdża blitter i listy Coppera).
-* **Dema wektorowe `640×480` Non-Interlaced AGA (`Bad Apple!!`, `Median`, `Intrinsic Gravity`):**
-  * Pod WHDLoad (bez `intuition.library`) ekran 15 kHz PAL ma `256` widocznych linii. Aby wyświetlić wszystkie `480` linii bez przeplotu i bez ucinania dołu, używamy `BPL1MOD = $0050` i `BPL2MOD = $0050` wraz z `DIWSTOP = $1cc1` (`240 × 160 B = 38 400 B` — dokładnie tyle, ile wynosi rozmiar 1 bitplanu `80 × 480`, co zapobiega wyjściu poza bufor i artefaktom u dołu ekranu).
+* **Dema wektorowe i strumienie `640×480` AGA (`v2.0.9` — `UNI_PLAY`):**
+  * **Zalecany tryb na THEA1200 (zgodny z *Astral Frontier: Solaris AGA v2.0.9*):** standardowy **PAL HIRES LACE + `LOF` w VBL IRQ** (`BEAMCON0=$0020`, `FMODE=$0003`, `DIWSTRT=$2C81`, `DIWSTOP=$1CC1`, `DDFSTRT=$0038`, `DDFSTOP=$00C0`, `BPL1MOD=BPL2MOD=$0050`) — **bez `VARBEAMEN` i bez `SHRES`**, które na THEA1200 (Amiberry Lite 5.8.10) dają paski i obcięty ekran.
+  * **Starsze paczki `.lha` (`v1.0.5` WHDLoad, `Bad Apple!!`, `Median`, `Intrinsic Gravity`):** używały `640×480` z `BPL1MOD = BPL2MOD = $0050`, `DIWSTOP = $1CC1` (`240 × 160 B = 38 400 B` na bitplan).
   * W procedurze kopiującej `copy_fast_to_chip` przy rozmiarze `38 400 B` (`38400 % 48 == 0`) należy unikać nadmiarowego 16-bajtowego zapisu przed początek bufora.
   * Wektoryzacja czarno-białych dem (`Median`): twarde progowanie binarne, otwarcie morfologiczne `MORPH_OPEN` oraz eliminacja samoprzecięć krawędzi po zaokrągleniu do siatki pikseli zapobiegają „wypływaniu” czerni w wypełniaczu scanline XOR (`bchg`).
+* **Tryb bootowalny RDB `.hdf` (`v2.0.9`, obok `.lha` WHDLoad):**
+  * Paczka `v2.0.9` (`VectorEngine_v2.0.9_Demos_THEA1200.zip`, `20.64 MB`) używa **bootowalnego obrazu `.hdf` RDB** z własnym `.cfg` (`fastmem_size=8`, `chipmem_size=4`, `68040` JIT) — **nie obowiązują tu limity `.slave` ani `ws_ExpMem <= 7.5 MB` z WHDLoad** (wymagany jest nadal Kickstart 3.1 `40.68`, `2 MB` Chip RAM oraz standardowy PAL).
+  * Na Kickstarcie 3.1 bez katalogu `C/` plik `S/startup-sequence` zawiera wyłącznie `DEMO_MENU`, a wybór dema uruchamia **`UNI_PLAY` (`7.6 KB`)** bezpośrednio przez **`dos.library Execute()` (`-222(a6)`)** (zero zależności od `C:Execute` czy `C:Delete`).
 
 ---
 

@@ -57,4 +57,5 @@ Wspólne standardy budowania, pakowania i uruchamiania produkcji Amiga 1200 AGA 
   * `puae_model = "A1200"` (`2 MB Chip RAM` + `8 MB Fast RAM`, `puae_fpu = "68882"`).
   * **Dla silników 3D i dem `640×480` AGA (`VectorEngine3D`, `Bad Apple`, `Median`, `Intrinsic Gravity`):** `puae_cpu_compatibility = "normal"`, `puae_cpu_throttle = "1000.0"` (maksymalna prędkość CPU).
   * **Dla klasycznych dem `320×256` AGA (`Fluke`, `Fluke 2`):** `puae_cpu_compatibility = "cycle-exact"`, `puae_cpu_throttle = "0.0"` (natywny zegar A1200 `14 MHz`, zapobiega rozjechaniu efektów Coppera i Blittera).
-  * **Obraz `640×480` Non-Interlaced:** ustawić `puae_gfx_autoresize = "enabled"` lub `puae_zoom_mode = "maximum"`, aby nie ucinało dolnych linii ekranu.
+* **Obraz `640×480` AGA (`v2.0.9`):** w `UNI_PLAY` i demach `v2.0.9` obowiązuje standardowy **PAL HIRES LACE + `LOF`** (`BEAMCON0=$0020`, `FMODE=$0003`, `BPL1MOD=BPL2MOD=$0050`, bez `VARBEAMEN`/`SHRES`). Dla `PUAE` ustawić `puae_gfx_autoresize = "enabled"` lub `puae_zoom_mode = "maximum"`, aby nie ucinało dolnych linii ekranu.
+* **Bootowalne `.hdf` RDB (`v2.0.9`):** `S/startup-sequence` zawiera wyłącznie `DEMO_MENU` (uruchamianie przez `dos.library Execute()`, bez zależności od `C:`). W trybie `.hdf` nie obowiązują limity `ws_ExpMem <= 7.5 MB` z WHDLoad — można użyć pełnych `8 MB` Fast RAM.

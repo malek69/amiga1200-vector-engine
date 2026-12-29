@@ -23,7 +23,8 @@ Wyłącznie standardowy **PAL** — bez `VARBEAMEN` i bez `SHRES` (które powodu
 ## 2. Audio Paula DMA
 
 ### A. Strumień PCM w `UNI_PLAY` (`<nazwa>.pcm`)
-* Format: **`8-bit signed PCM` mono**, domyślnie **`14 075 Hz`** (okres `AUDxPER = 252`).
+* **Audio `14-bit` Paula (`<base>.p14`, `v2.1.0`):** `s16be` mono @ **`28 150 Hz`** (`AUDxPER = 126`) — parowanie sprzętowe **`AUD0` (`vol=64`) + `AUD3` (`vol=1`) = L**, **`AUD1` (`vol=64`) + `AUD2` (`vol=1`) = P** (`DMACON = $820f`).
+* **Zgodność wsteczna (`<base>.pcm`):** **`8-bit signed PCM` mono**, domyślnie **`14 075 Hz`** (`AUDxPER = 252`).
 * Podwójny bufor **`aud_buf_0` / `aud_buf_1`** (`16 384 B` w Chip RAM).
 * Obsługa przez DMA — **`0%` obciążenia CPU** na samo odtwarzanie dźwięku.
 * Bezpieczna głośność kanałów `AUDxVOL`: **`#22 – #28`** (`$0016 – $001C`), aby uniknąć przesterowania PWM/HDMI na THEA1200.

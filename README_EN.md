@@ -41,7 +41,7 @@
 
 ## Universal Player **`UNI_PLAY`** (`tools/demo_640p_src/uni_player.s`)
 
-Single binary (`7.6 KB`, `6 479 B` M68k code) with format auto-detection (`UNI_PLAY DH0:<name>`):
+Single binary (`11 KB`, `8 699 B` M68k code) with format auto-detection (`UNI_PLAY DH0:<name>`):
 * **`V64P` / `V64C` / `V64L` / `V64Q`** — `640×480 @ 50 FPS` vector engine (`2 bpl`, `dx/dy` delta, `LZ4 -9` blocks, dynamic Copper palette `op = -2`, motion-adaptive VFR).
 * **`R32L`** — `320×200 @ 25 FPS` raster engine (`5 bpl`, **32-color PLANAR**, progressive, `LZ4 -9` directly into Chip RAM + inter-frame `XOR delta` with scene-locked palette).
 * **Shared resources:** single `LZ4` decoder, shared Chip RAM buffer (`153 KB`), **Paula DMA `14 075 Hz`** audio, and exit debouncing.

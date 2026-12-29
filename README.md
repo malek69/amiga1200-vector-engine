@@ -41,7 +41,7 @@
 
 ## Uniwersalny odtwarzacz **`UNI_PLAY`** (`tools/demo_640p_src/uni_player.s`)
 
-Jedna binarka (`7.6 KB`, `6 479 B` kodu M68k) z autodetekcją formatu (`UNI_PLAY DH0:<nazwa>`):
+Jedna binarka (`11 KB`, `8 699 B` kodu M68k) z autodetekcją formatu (`UNI_PLAY DH0:<nazwa>`):
 * **`V64P` / `V64C` / `V64L` / `V64Q`** — sprawdzony silnik wektorowy `640×480 @ 50 FPS` (`2 bpl`, Delta `dx/dy`, blokowe `LZ4 -9`, dynamiczna paleta Coppera `op = -2`, VFR według ruchu).
 * **`R32L`** — sprawdzony silnik rastrowy `320×200 @ 25 FPS` (`5 bpl`, **32 kolory PLANAR** bez przeplotu, `LZ4 -9` wprost do Chip RAM + `XOR delta` z zamrożoną paletą per scena).
 * **`UMFL` / `UMF2`** — opcjonalny format hybrydowy (`640×480`, `MV 1 px`, `VQ`, `GMC`, `UMF_VEC_C`, `UMF_WORM`, `LZ4 -9`).

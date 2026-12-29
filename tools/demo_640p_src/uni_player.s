@@ -25,8 +25,17 @@ AUD1PER        equ $0b6
 AUD1VOL        equ $0b8
 
 AUDIO_BUF_SIZE equ 8192
-AUDIO_PER      equ 252                  ; 14075 Hz
-STREAM_BUF_SZ  equ 131072
+AUDIO_PER      equ 252                  ; 14075 Hz (stary .pcm 8-bit)
+AUDIO_PER_14   equ 126                  ; 28150 Hz (nowy .p14 14-bit Paula!)
+AUD2LCH        equ $0c0
+AUD2LEN        equ $0c4
+AUD2PER        equ $0c6
+AUD2VOL        equ $0c8
+AUD3LCH        equ $0d0
+AUD3LEN        equ $0d4
+AUD3PER        equ $0d6
+AUD3VOL        equ $0d8
+STREAM_BUF_SZ  equ 262144
 BPL_SZ_R32     equ 8000
 RAW_SZ_R32     equ 40000
 BPL_SIZE       equ 38400
@@ -73,11 +82,21 @@ start:
         cmp.l   #16,d0
         bne.w   close_data
 
-        ; Otworz opcjonalne audio <base>.pcm
+        ; Otworz opcjonalne audio: najpierw <base>.p14 (14-bit 28150Hz), potem <base>.pcm (8-bit 14075Hz)
+        clr.b   is_p14
+        move.l  #path_p14,d1
+        move.l  #1005,d2
+        jsr     -30(a6)
+        move.l  d0,fh_pcm
+        beq.s   .try_pcm8
+        move.b  #1,is_p14
+        bra.s   .aud_ok
+.try_pcm8:
         move.l  #path_pcm,d1
         move.l  #1005,d2
         jsr     -30(a6)
         move.l  d0,fh_pcm
+.aud_ok:
 
         ; Przelacz na odpowiedni silnik (UMF2/UMFL glowny + zgodnosc V64*/R32L/UMF1/AXV1)
         cmp.l   #'UMFL',hdr_buf
@@ -345,10 +364,21 @@ run_axv_engine:
         clr.b   is_v64c
         clr.b   is_v64l
         clr.b   is_v64q
+        clr.b   is_4bpl
+        move.w  #$a205,cop_v_bplcon0    ; 2 bpl, HIRES, LACE, PAL
         cmp.l   #'UMFL',hdr_buf
         bne.s   .no_ul
         move.b  #1,is_v64l              ; UMFL = UMF2 + blokowy LZ4!
 .no_ul:
+        btst    #5,hdr_buf+15           ; flags bit 5 (0x20) = tryb 4 bpl (16 kolorow)!
+        beq.s   .no_4b
+        move.b  #1,is_4bpl
+        move.w  #$c205,cop_v_bplcon0    ; 4 bpl, HIRES, LACE, PAL (16 kolorow)
+.no_4b:
+        btst    #4,hdr_buf+15           ; flags bit 4 (0x10) = wlacz 60-paskowy Copper gradient!
+        beq.s   .no_ug
+        bsr.w   init_vec_copper_grad
+.no_ug:
         move.l  hdr_buf+4,frame_count
         bsr.w   vec_sys_takeover
         tst.l   d0
@@ -413,7 +443,25 @@ axv_clear_all:
         move.w  #9599,d0
 .ar2:   move.l  d1,(a0)+
         dbf     d0,.ar2
-        rts
+        tst.b   is_4bpl
+        beq.s   .ac_dn
+        lea     fast_bpl3,a0
+        move.w  #9599,d0
+.ac3:   move.l  d1,(a0)+
+        dbf     d0,.ac3
+        lea     fast_bpl4,a0
+        move.w  #9599,d0
+.ac4:   move.l  d1,(a0)+
+        dbf     d0,.ac4
+        lea     axv_ref3,a0
+        move.w  #9599,d0
+.ar3:   move.l  d1,(a0)+
+        dbf     d0,.ar3
+        lea     axv_ref4,a0
+        move.w  #9599,d0
+.ar4:   move.l  d1,(a0)+
+        dbf     d0,.ar4
+.ac_dn: rts
 
 axv_copy_fast_to_ref:
         lea     fast_bpl1,a0
@@ -427,7 +475,7 @@ axv_copy_fast_to_ref:
         tst.b   has_bpl2
         bne.s   .cr2_go
         tst.b   bpl2_dirty
-        beq.s   .cr_dn
+        beq.s   .cr3_ck
 .cr2_go:
         lea     fast_bpl2,a0
         lea     axv_ref2,a1
@@ -437,6 +485,25 @@ axv_copy_fast_to_ref:
         move.l  (a0)+,(a1)+
         move.l  (a0)+,(a1)+
         dbf     d0,.cr2
+.cr3_ck:
+        tst.b   is_4bpl
+        beq.s   .cr_dn
+        lea     fast_bpl3,a0
+        lea     axv_ref3,a1
+        move.w  #2399,d0
+.cr3:   move.l  (a0)+,(a1)+
+        move.l  (a0)+,(a1)+
+        move.l  (a0)+,(a1)+
+        move.l  (a0)+,(a1)+
+        dbf     d0,.cr3
+        lea     fast_bpl4,a0
+        lea     axv_ref4,a1
+        move.w  #2399,d0
+.cr4:   move.l  (a0)+,(a1)+
+        move.l  (a0)+,(a1)+
+        move.l  (a0)+,(a1)+
+        move.l  (a0)+,(a1)+
+        dbf     d0,.cr4
 .cr_dn: rts
 
 exec_axv_frame:
@@ -446,15 +513,15 @@ exec_axv_frame:
         move.w  (a0)+,d0
         beq.w   .ax_done                ; 0 = AXV_END
         cmp.w   #1,d0
-        beq.s   .ax_pal4
+        beq.w   .ax_pal4
         cmp.w   #2,d0
-        beq.s   .ax_clr
+        beq.w   .ax_clr
         cmp.w   #3,d0
-        beq.s   .ax_pln
+        beq.w   .ax_pln
         cmp.w   #4,d0
-        beq.s   .ax_vec
+        beq.w   .ax_vec
         cmp.w   #5,d0
-        beq.s   .ax_rect
+        beq.w   .ax_rect
         cmp.w   #6,d0
         beq.w   .ax_worm
         cmp.w   #7,d0
@@ -467,6 +534,18 @@ exec_axv_frame:
         beq.w   .ax_gmc
         cmp.w   #11,d0
         beq.w   .ax_vecc
+        cmp.w   #12,d0
+        beq.w   .ax_grad60
+        cmp.w   #13,d0
+        beq.w   .ax_spr0_pos
+        cmp.w   #14,d0
+        beq.w   .ax_spr0_data
+        cmp.w   #15,d0
+        beq.w   .ax_pal24
+        cmp.w   #16,d0
+        beq.w   .ax_pal16
+        cmp.w   #17,d0
+        beq.w   .ax_pal16_24
         bra.w   .ax_done
 
 .ax_pal4:
@@ -474,13 +553,13 @@ exec_axv_frame:
         move.w  (a0)+,cop_v_c1
         move.w  (a0)+,cop_v_c2
         move.w  (a0)+,cop_v_c3
-        bra.s   .ax_next
+        bra.w   .ax_next
 
 .ax_clr:
         move.l  a0,-(sp)
         bsr.w   vec_clear_fast
         move.l  (sp)+,a0
-        bra.s   .ax_next
+        bra.w   .ax_next
 
 .ax_pln:
         move.w  (a0)+,d0                ; 0 = bpl1, 1 = bpl2
@@ -642,6 +721,85 @@ exec_axv_frame:
         bsr.w   draw_polygon_mode
         bra.w   .ax_next
 
+.ax_grad60:
+        ; UMF_GRAD60: 60 slow RGB12 (120 B) -> gradient Coppera COLOR0
+        lea     cop_v_grad_ptrs(pc),a1
+        moveq   #59,d2
+.ag_cp: move.l  (a1)+,a2
+        move.w  (a0)+,(a2)
+        dbf     d2,.ag_cp
+        bra.w   .ax_next
+
+.ax_spr0_pos:
+        ; UMF_SPR0_POS: HSTART.u16 (9-bit), VSTART.u16
+        move.w  (a0)+,d2
+        move.w  (a0)+,d3
+        bsr.w   v_set_spr0_pos
+        bra.w   .ax_next
+
+.ax_spr0_data:
+        ; UMF_SPR0_DATA: paleta (3 x u16 RGB12) + 64 B obrazu SPR0 16x16
+        move.w  (a0)+,cop_v_s1
+        move.w  (a0)+,cop_v_s2
+        move.w  (a0)+,cop_v_s3
+        lea     v_spr0_data+4,a1
+        moveq   #15,d2
+.as_cp: move.l  (a0)+,(a1)+
+        dbf     d2,.as_cp
+        bra.w   .ax_next
+
+.ax_pal24:
+        ; UMF_PAL24: 24-bit paleta AGA (4 x [R,G,B] = 12 B)
+        ; v_apply_pal24 przesuwa a0 o dokladnie 12 B!
+        bsr.w   v_apply_pal24
+        bra.w   .ax_next
+
+.ax_pal16:
+        ; UMF_PAL16: 16 kolorow RGB12 (32 B) -> cop_v_c0..c15 (VBL, zero tearingu!)
+        lea     cop_v_c0,a1
+        moveq   #15,d2
+.ap16:  move.w  (a0)+,(a1)
+        addq.l  #4,a1
+        dbf     d2,.ap16
+        bra.w   .ax_next
+
+.ax_pal16_24:
+        ; UMF_PAL16_24: 16 kolorow 24-bit RGB (48 B: R,G,B) -> Copper LOCT=0 (hi) + LOCT=1 (lo)!
+        ; ZERO pisania z CPU w trakcie rastera = ZERO tearingu!
+        lea     cop_v_c0,a1             ; wysokie nibble (LOCT=0)
+        lea     cop_v_c0_lo,a2          ; niskie nibble (LOCT=1)
+        moveq   #15,d2
+.ap24:  moveq   #0,d3
+        moveq   #0,d4
+        moveq   #0,d5
+        move.b  (a0)+,d3                ; R
+        move.b  (a0)+,d4                ; G
+        move.b  (a0)+,d5                ; B
+        ; hi = ((R>>4)<<8) | (G&$f0) | (B>>4)
+        move.w  d3,d6
+        lsr.w   #4,d6
+        lsl.w   #8,d6
+        move.w  d4,d7
+        and.w   #$f0,d7
+        or.w    d7,d6
+        move.w  d5,d7
+        lsr.w   #4,d7
+        or.w    d7,d6
+        move.w  d6,(a1)
+        addq.l  #4,a1
+        ; lo = ((R&$0f)<<8) | ((G&$0f)<<4) | (B&$0f)
+        and.w   #$0f,d3
+        lsl.w   #8,d3
+        and.w   #$0f,d4
+        lsl.w   #4,d4
+        or.w    d4,d3
+        and.w   #$0f,d5
+        or.w    d5,d3
+        move.w  d3,(a2)
+        addq.l  #4,a2
+        dbf     d2,.ap24
+        bra.w   .ax_next
+
 .ax_done:
         movem.l (sp)+,d0-d7/a0-a6
         rts
@@ -659,15 +817,24 @@ exec_axv_frame:
 ;   0x87: XOR_REF (32B)
 ;   0x88: MV_FAST_RUN (+ dx.i8, dy.i8, cnt.u8) — ten sam wektor dla cnt+1 blokow
 axv_decode_plane:
-        tst.w   d0
-        beq.s   .ap_b1
-        lea     fast_bpl2,a2
+        cmp.w   #3,d0
+        beq.s   .ap_b4
+        cmp.w   #2,d0
+        beq.s   .ap_b3
+        cmp.w   #1,d0
+        beq.s   .ap_b2
+        lea     fast_bpl1,a2
+        lea     axv_ref1,a3
+        bra.s   .ap_go
+.ap_b2: lea     fast_bpl2,a2
         lea     axv_ref2,a3
         move.b  #1,has_bpl2
         bra.s   .ap_go
-.ap_b1:
-        lea     fast_bpl1,a2
-        lea     axv_ref1,a3
+.ap_b3: lea     fast_bpl3,a2
+        lea     axv_ref3,a3
+        bra.s   .ap_go
+.ap_b4: lea     fast_bpl4,a2
+        lea     axv_ref4,a3
 .ap_go:
         move.l  a3,a5                   ; a5 = ref_base
         moveq   #0,d2                   ; bx (0..39)
@@ -1306,8 +1473,9 @@ ensure_bytes:
         move.l  a0,sb_end
         cmp.l   d4,d5
         bge.s   .eb_ok
-        cmp.l   #65536,d5
+        cmp.l   #STREAM_BUF_SZ-65536,d5
         blt.w   .lz_m
+        bra.s   .eb_eof
 .eb_ok: movem.l (sp)+,d1-d6/a0-a2/a6
         moveq   #1,d0
         rts
@@ -1317,6 +1485,8 @@ ensure_bytes:
         rts
 
 read_next_v64_frame:
+        tst.b   is_4bpl
+        bne.s   .rf_u32
         moveq   #2,d0
         bsr.w   ensure_bytes
         tst.l   d0
@@ -1325,7 +1495,17 @@ read_next_v64_frame:
         moveq   #0,d6
         move.w  (a0)+,d6
         move.l  a0,sb_pos
-        tst.w   d6
+        bra.s   .rf_got
+.rf_u32:
+        moveq   #4,d0
+        bsr.w   ensure_bytes
+        tst.l   d0
+        beq.s   .rf_eof
+        move.l  sb_pos(pc),a0
+        move.l  (a0)+,d6
+        move.l  a0,sb_pos
+.rf_got:
+        tst.l   d6
         beq.s   .rf_zero
         move.l  d6,d0
         bsr.w   ensure_bytes
@@ -1335,9 +1515,10 @@ read_next_v64_frame:
         lea     cur_frame_buf,a1
         move.l  d6,d0
         lsr.l   #1,d0
-        subq.w  #1,d0
+        subq.l  #1,d0
 .rf_cp: move.w  (a0)+,(a1)+
-        dbf     d0,.rf_cp
+        subq.l  #1,d0
+        bpl.s   .rf_cp
         move.l  a0,sb_pos
         move.l  d6,d0
         rts
@@ -1505,6 +1686,9 @@ vec_clear_fast:
 .nc:    rts
 
 vec_copy_fast_to_bpl:
+        ; Poczekaj jesli poprzedni swap czeka na poczatek VBL (zero tearingu!)
+.wsw:   tst.b   vbl_swap_pending
+        bne.s   .wsw
         lea     fast_bpl1,a0
         move.l  draw_bpl1(pc),a1
         move.w  #2399,d0
@@ -1526,15 +1710,29 @@ vec_copy_fast_to_bpl:
         move.l  (a0)+,(a1)+
         move.l  (a0)+,(a1)+
         dbf     d0,.k2
-.kn:    rts
+.kn:    tst.b   is_4bpl
+        beq.s   .k_end
+        lea     fast_bpl3,a0
+        move.l  draw_bpl3(pc),a1
+        move.w  #2399,d0
+.k3:    move.l  (a0)+,(a1)+
+        move.l  (a0)+,(a1)+
+        move.l  (a0)+,(a1)+
+        move.l  (a0)+,(a1)+
+        dbf     d0,.k3
+        lea     fast_bpl4,a0
+        move.l  draw_bpl4(pc),a1
+        move.w  #2399,d0
+.k4:    move.l  (a0)+,(a1)+
+        move.l  (a0)+,(a1)+
+        move.l  (a0)+,(a1)+
+        move.l  (a0)+,(a1)+
+        dbf     d0,.k4
+.k_end: rts
 
 vec_swap_bpl:
-        move.l  v_disp_bpl1(pc),d0
-        move.l  draw_bpl1(pc),v_disp_bpl1
-        move.l  d0,draw_bpl1
-        move.l  v_disp_bpl2(pc),d0
-        move.l  draw_bpl2(pc),v_disp_bpl2
-        move.l  d0,draw_bpl2
+        ; Zleca atomowa podmiane v_disp_bpl1..4 na poczatku najblizszego VBL!
+        move.b  #1,vbl_swap_pending
         rts
 
 ; ============================================================================
@@ -1545,19 +1743,23 @@ vec_sys_takeover:
         tst.l   d0
         beq.w   .vf
         lea     bpl_shared,a0
-        move.l  #38399,d0
+        move.l  #76799,d0
 .vc:    clr.l   (a0)+
         subq.l  #1,d0
         bpl.s   .vc
         move.l  #bpl_shared,v_disp_bpl1
         move.l  #bpl_shared+38400,v_disp_bpl2
-        move.l  #bpl_shared+76800,draw_bpl1
-        move.l  #bpl_shared+115200,draw_bpl2
+        move.l  #bpl_shared+76800,v_disp_bpl3
+        move.l  #bpl_shared+115200,v_disp_bpl4
+        move.l  #bpl_shared+153600,draw_bpl1
+        move.l  #bpl_shared+192000,draw_bpl2
+        move.l  #bpl_shared+230400,draw_bpl3
+        move.l  #bpl_shared+268800,draw_bpl4
         moveq   #0,d1
         bsr.w   set_vec_cop_planes
         lea     CUSTOM,a5
         bsr.w   v_init_spr_ptrs
-        move.w  #$0020,$01dc(a5)
+        move.w  #$0020,$01dc(a5)        ; BEAMCON0: PAL
         move.w  #$0180,$009c(a5)
         move.l  #vec_copper,$0080(a5)
         move.w  #$83e0,$0096(a5)         ; MASTER+BPL+COP+BLT+SPRITE!
@@ -1668,18 +1870,45 @@ set_vec_cop_planes:
         move.w  d0,cop_vb2l
         swap    d0
         move.w  d0,cop_vb2h
+        move.l  v_disp_bpl3(pc),d0
+        add.l   d1,d0
+        move.w  d0,cop_vb3l
+        swap    d0
+        move.w  d0,cop_vb3h
+        move.l  v_disp_bpl4(pc),d0
+        add.l   d1,d0
+        move.w  d0,cop_vb4l
+        swap    d0
+        move.w  d0,cop_vb4h
         rts
 
 vbl_vec_server:
         movem.l d0-d1,-(sp)
         addq.l  #1,hw_vbl_cnt
+        ; Atomowa podmiana buforow dokladnie na poczatku VBL (zero drgan/tearingu!)
+        tst.b   vbl_swap_pending
+        beq.s   .no_sw
+        clr.b   vbl_swap_pending
+        move.l  v_disp_bpl1(pc),d0
+        move.l  draw_bpl1(pc),v_disp_bpl1
+        move.l  d0,draw_bpl1
+        move.l  v_disp_bpl2(pc),d0
+        move.l  draw_bpl2(pc),v_disp_bpl2
+        move.l  d0,draw_bpl2
+        move.l  v_disp_bpl3(pc),d0
+        move.l  draw_bpl3(pc),v_disp_bpl3
+        move.l  d0,draw_bpl3
+        move.l  v_disp_bpl4(pc),d0
+        move.l  draw_bpl4(pc),v_disp_bpl4
+        move.l  d0,draw_bpl4
+.no_sw:
         move.l  v_disp_bpl1(pc),d0
         beq.s   .vv_d
         moveq   #0,d1
         btst    #7,CUSTOM+$004
         bne.s   .vv_e
         moveq   #80,d1
-.vv_e:  bsr.s   set_vec_cop_planes
+.vv_e:  bsr.w   set_vec_cop_planes
 .vv_d:  movem.l (sp)+,d0-d1
         moveq   #0,d0
         rts
@@ -1690,10 +1919,12 @@ vbl_ras_server:
         rts
 
 ; ============================================================================
-; Paula DMA 14075 Hz double-buffer (wspolne!)
+; Paula DMA: 14-bit 28150 Hz (.p14: AUD0+3=L, AUD1+2=P, vol=64+1) lub 8-bit 14075 Hz (.pcm)
 ; ============================================================================
 setup_paula_stream:
-        movem.l d0-d1/a0-a1/a5,-(sp)
+        movem.l d0-d1/a0-a2/a5,-(sp)
+        tst.b   is_p14
+        bne.s   .sp_14
         lea     aud_buf_0,a1
         bsr.w   read_pcm_chunk
         lea     aud_buf_1,a1
@@ -1711,16 +1942,50 @@ setup_paula_stream:
         move.w  #64,AUD1VOL(a5)
         move.w  #$8203,DMACON(a5)
         move.w  #1,pcm_buf_idx
-        movem.l (sp)+,d0-d1/a0-a1/a5
+        movem.l (sp)+,d0-d1/a0-a2/a5
+        rts
+.sp_14:
+        lea     aud_buf_0,a1
+        lea     aud_lo_0,a2
+        bsr.w   read_p14_chunk
+        lea     aud_buf_1,a1
+        lea     aud_lo_1,a2
+        bsr.w   read_p14_chunk
+        lea     CUSTOM,a5
+        move.w  #$000f,DMACON(a5)
+        move.w  #$0180,INTREQ(a5)
+        ; L: AUD0 (hi, vol=64) + AUD3 (lo, vol=1) @ 28150 Hz
+        move.l  #aud_buf_0,AUD0LCH(a5)
+        move.w  #(AUDIO_BUF_SIZE/2),AUD0LEN(a5)
+        move.w  #AUDIO_PER_14,AUD0PER(a5)
+        move.w  #64,AUD0VOL(a5)
+        move.l  #aud_lo_0,AUD3LCH(a5)
+        move.w  #(AUDIO_BUF_SIZE/2),AUD3LEN(a5)
+        move.w  #AUDIO_PER_14,AUD3PER(a5)
+        move.w  #1,AUD3VOL(a5)
+        ; P: AUD1 (hi, vol=64) + AUD2 (lo, vol=1) @ 28150 Hz
+        move.l  #aud_buf_0,AUD1LCH(a5)
+        move.w  #(AUDIO_BUF_SIZE/2),AUD1LEN(a5)
+        move.w  #AUDIO_PER_14,AUD1PER(a5)
+        move.w  #64,AUD1VOL(a5)
+        move.l  #aud_lo_0,AUD2LCH(a5)
+        move.w  #(AUDIO_BUF_SIZE/2),AUD2LEN(a5)
+        move.w  #AUDIO_PER_14,AUD2PER(a5)
+        move.w  #1,AUD2VOL(a5)
+        move.w  #$820f,DMACON(a5)       ; uruchom AUD0..AUD3 w lockstepie!
+        move.w  #1,pcm_buf_idx
+        movem.l (sp)+,d0-d1/a0-a2/a5
         rts
 
 poll_paula_dma:
-        movem.l d0-d1/a0-a1/a5,-(sp)
+        movem.l d0-d1/a0-a2/a5,-(sp)
         lea     CUSTOM,a5
         move.w  INTREQR(a5),d0
         btst    #7,d0
         beq.s   .ns
         move.w  #$0180,INTREQ(a5)
+        tst.b   is_p14
+        bne.s   .pp_14
         move.w  pcm_buf_idx(pc),d0
         beq.s   .u0
         lea     aud_buf_1,a1
@@ -1730,8 +1995,68 @@ poll_paula_dma:
         move.w  #1,pcm_buf_idx
 .go:    move.l  a1,AUD0LCH(a5)
         move.l  a1,AUD1LCH(a5)
-        bsr.s   read_pcm_chunk
-.ns:    movem.l (sp)+,d0-d1/a0-a1/a5
+        bsr.w   read_pcm_chunk
+.ns:    movem.l (sp)+,d0-d1/a0-a2/a5
+        rts
+.pp_14:
+        move.w  pcm_buf_idx(pc),d0
+        beq.s   .u14_0
+        lea     aud_buf_1,a1
+        lea     aud_lo_1,a2
+        clr.w   pcm_buf_idx
+        bra.s   .go14
+.u14_0: lea     aud_buf_0,a1
+        lea     aud_lo_0,a2
+        move.w  #1,pcm_buf_idx
+.go14:  move.l  a1,AUD0LCH(a5)
+        move.l  a1,AUD1LCH(a5)
+        move.l  a2,AUD2LCH(a5)
+        move.l  a2,AUD3LCH(a5)
+        bsr.s   read_p14_chunk
+        movem.l (sp)+,d0-d1/a0-a2/a5
+        rts
+
+; Czyta AUDIO_BUF_SIZE probek s16be -> hi (a1: signed 8-bit) + lo (a2: 6-bit >>2)
+read_p14_chunk:
+        movem.l d0-d4/a0-a3/a6,-(sp)
+        move.l  a1,a3                   ; hi ptr
+        move.l  fh_pcm(pc),d1
+        beq.s   .p14z
+        move.l  #p14_raw_buf,d2
+        move.l  #(AUDIO_BUF_SIZE*2),d3
+        move.l  dos_base(pc),a6
+        jsr     -42(a6)
+        tst.l   d0
+        ble.s   .p14z
+        lsr.l   #1,d0                   ; liczba probek 16-bit
+        lea     p14_raw_buf,a0
+        move.l  d0,d4
+        subq.l  #1,d4
+.p14l:  move.w  (a0)+,d1                ; signed 16-bit BE
+        move.w  d1,d2
+        asr.w   #8,d2                   ; hi = gorne 8 bitow signed
+        move.b  d2,(a3)+
+        asl.w   #8,d2
+        sub.w   d2,d1                   ; reszta (0..255 lub -256..0)
+        asr.w   #2,d1                   ; lo = dolne 6 bitow (vol=1)
+        move.b  d1,(a2)+
+        subq.l  #1,d4
+        bpl.s   .p14l
+        ; Uzupelnij reszte zerami jesli EOF
+        move.l  #AUDIO_BUF_SIZE,d1
+        sub.l   d0,d1
+        ble.s   .p14d
+        subq.l  #1,d1
+.p14p:  clr.b   (a3)+
+        clr.b   (a2)+
+        subq.l  #1,d1
+        bpl.s   .p14p
+        bra.s   .p14d
+.p14z:  move.w  #(AUDIO_BUF_SIZE/4)-1,d0
+.p14zz: clr.l   (a3)+
+        clr.l   (a2)+
+        dbf     d0,.p14zz
+.p14d:  movem.l (sp)+,d0-d4/a0-a3/a6
         rts
 
 read_pcm_chunk:
@@ -1889,12 +2214,13 @@ v_apply_pal24:
 build_paths:
         move.l  arg_ptr(pc),a0
         move.l  arg_len(pc),d0
-        ble.s   .bf
+        ble.w   .bf
         lea     path_v64,a1
         lea     path_r32,a2
         lea     path_pcm,a3
+        lea     path_p14,a4
 .sk:    tst.l   d0
-        ble.s   .bf
+        ble.w   .bf
         cmp.b   #' ',(a0)
         bne.s   .cp
         addq.l  #1,a0
@@ -1911,6 +2237,7 @@ build_paths:
         move.b  d1,(a1)+
         move.b  d1,(a2)+
         move.b  d1,(a3)+
+        move.b  d1,(a4)+
         subq.l  #1,d0
         bgt.s   .cp
 .en:    move.b  #'.',(a1)+
@@ -1928,6 +2255,11 @@ build_paths:
         move.b  #'c',(a3)+
         move.b  #'m',(a3)+
         clr.b   (a3)
+        move.b  #'.',(a4)+
+        move.b  #'p',(a4)+
+        move.b  #'1',(a4)+
+        move.b  #'4',(a4)+
+        clr.b   (a4)
         moveq   #1,d0
         rts
 .bf:    moveq   #0,d0
@@ -1954,8 +2286,12 @@ sb_end:        dc.l 0
 lz_blk_hdr:    dc.l 0,0
 v_disp_bpl1:   dc.l 0
 v_disp_bpl2:   dc.l 0
+v_disp_bpl3:   dc.l 0
+v_disp_bpl4:   dc.l 0
 draw_bpl1:     dc.l 0
 draw_bpl2:     dc.l 0
+draw_bpl3:     dc.l 0
+draw_bpl4:     dc.l 0
 r_disp_ptr:    dc.l 0
 r_draw_ptr:    dc.l 0
 pcm_buf_idx:   dc.w 0
@@ -1966,6 +2302,9 @@ vbl_srv_on:    dc.b 0
 is_v64c:       dc.b 0
 is_v64l:       dc.b 0
 is_v64q:       dc.b 0
+is_4bpl:       dc.b 0
+is_p14:        dc.b 0
+vbl_swap_pending: dc.b 0
 has_bpl2:      dc.b 0
 bpl2_dirty:    dc.b 0
         cnop    0,2
@@ -1993,6 +2332,7 @@ r_pal_buf:     ds.w 32
 path_v64:      ds.b 128
 path_r32:      ds.b 128
 path_pcm:      ds.b 128
+path_p14:      ds.b 128
 
         section chip_cop,data_c
         cnop    0,8
@@ -2018,6 +2358,18 @@ cop_v_c1: dc.w  $0111
 cop_v_c2: dc.w  $0e11
         dc.w    $0186
 cop_v_c3: dc.w  $0e11
+        dc.w    $0188,0,$018a,0,$018c,0,$018e,0
+        dc.w    $0190,0,$0192,0,$0194,0,$0196,0
+        dc.w    $0198,0,$019a,0,$019c,0,$019e,0
+        dc.w    $0106,$0200             ; BPLCON3: LOCT=1 (dolne 4 bity 24-bit RGB!)
+        dc.w    $0180
+cop_v_c0_lo:
+        dc.w    0
+        dc.w    $0182,0,$0184,0,$0186,0
+        dc.w    $0188,0,$018a,0,$018c,0,$018e,0
+        dc.w    $0190,0,$0192,0,$0194,0,$0196,0
+        dc.w    $0198,0,$019a,0,$019c,0,$019e,0
+        dc.w    $0106,$0000             ; BPLCON3: powrot do LOCT=0
         dc.w    $01a2
 cop_v_s1: dc.w  $0ff0
         dc.w    $01a4
@@ -2041,6 +2393,14 @@ cop_vb1l: dc.w  0
 cop_vb2h: dc.w  0
         dc.w    $00e6
 cop_vb2l: dc.w  0
+        dc.w    $00e8
+cop_vb3h: dc.w  0
+        dc.w    $00ea
+cop_vb3l: dc.w  0
+        dc.w    $00ec
+cop_vb4h: dc.w  0
+        dc.w    $00ee
+cop_vb4l: dc.w  0
 cop_v_end:
         dc.w    $ffff,$fffe             ; dla V64G nadpisywane przez init_vec_copper_grad!
         ds.l    124                     ; 60 x (WAIT + MOVE COLOR0) + wrap + END
@@ -2081,24 +2441,31 @@ cop_r_pal:
 
         section chip_bpl,bss_c
         cnop    0,8
-bpl_shared: ds.b 153600                 ; wystarcza dla 2x76800 (vec) i 2x40000 (ras)!
+bpl_shared: ds.b 307200                 ; wystarcza dla 2x4x38400 (4 bpl 640x480) i 2x40000 (ras)!
 
         section audio_chip,bss_c
         cnop    0,8
 aud_buf_0: ds.b AUDIO_BUF_SIZE
 aud_buf_1: ds.b AUDIO_BUF_SIZE
+aud_lo_0:  ds.b AUDIO_BUF_SIZE
+aud_lo_1:  ds.b AUDIO_BUF_SIZE
 
         section vec_fast,bss_p
         cnop    0,4
 stream_buf:    ds.b STREAM_BUF_SZ
 lz_comp_buf:   ds.b 72000
-cur_frame_buf: ds.b 65536
+cur_frame_buf: ds.b 192000
 dec_frame_buf: ds.b 65536
 edge_buf:      ds.b 38400
 fast_bpl1:     ds.b 38400
 fast_bpl2:     ds.b 38400
+fast_bpl3:     ds.b 38400
+fast_bpl4:     ds.b 38400
 axv_ref1:      ds.b 38400
 axv_ref2:      ds.b 38400
+axv_ref3:      ds.b 38400
+axv_ref4:      ds.b 38400
 vq_codebook:   ds.b 8192
+p14_raw_buf:   ds.b AUDIO_BUF_SIZE*2
 fill_lut:      ds.l 131072
         end

@@ -4,20 +4,21 @@
 
 ![Logo](docs/engine_logo_v5.png)
 
-# Amiga 1200 / THEA1200 Unified Vector Engine `v2.0.9`
+# Amiga 1200 / THEA1200 Unified Vector Engine `v2.1.0`
 
-**Universal bare-metal AGA player (`UNI_PLAY` `7.6 KB`: `V64P/C/L/Q` `640×480 @ 50 FPS` + `R32L` `320×200 @ 25 FPS` 32-col PLANAR) and demo pack for Amiga 1200 / THEA1200.** (*malek69 & Gemini AI, 2026*)
+**Universal bare-metal AGA player (`UNI_PLAY` `11 KB`, `8 699 B` M68k code: `V64P/C/L/Q/G` + `UMFL 4 bpl 24-bit` `640×480` + `R32L` `320×200` 32-col + true `14-bit` Paula `28 150 Hz`) and demo pack for Amiga 1200 / THEA1200.** (*malek69 & Gemini AI, 2026*)
 
 > **Ecosystem split:** **`aura3d-aga-engine`** is the primary real-time 3D game engine, while **`amiga1200-vector-engine`** provides the lightweight **`UNI_PLAY`** module for cutscenes, intros/outros, and demoscene packs (IPC `"VECT"` compatible).
 
 ---
 
-## Download — Release `v2.0.9` (`20.64 MB` `.zip`, unpacks to `32 MB` Bootable RDB `.hdf`)
+## Download — Release `v2.1.0` (`.zip`, unpacks to `32 MB` Bootable RDB `.hdf`)
 
-**[→ Download from GitHub Releases `v2.0.9`](https://github.com/malek69/amiga1200-vector-engine/releases/tag/v2.0.9)**
+**[→ Download from GitHub Releases `v2.1.0`](https://github.com/malek69/amiga1200-vector-engine/releases/tag/v2.1.0)**
 
-* **`VectorEngine_v2.0.9_Demos_THEA1200.zip`** (`20.64 MB`) — contains ready-to-use **`VectorEngine_v2.0.9_Demos_THEA1200.hdf`** (`32 MB`) + **`VectorEngine_v2.0.9_Demos_THEA1200.cfg`** (`2.6 KB`)
-* Display mode aligned with *Astral Frontier: Solaris AGA v2.0.9* (**PAL HIRES LACE + `LOF`**, `BEAMCON0=$0020`, `FMODE=$0003`) — zero stripes on **THEA1200** (Amiberry Lite 5.8.10).
+* **`VectorEngine_v2.1.0_Demos_THEA1200.zip`** — contains ready-to-use **`VectorEngine_v2.1.0_Demos_THEA1200.hdf`** (`32 MB`) + **`VectorEngine_v2.1.0_Demos_THEA1200.cfg`** (`2.6 KB`)
+* **What's new in `v2.1.0` (verified on THEA1200):** true **`14-bit` Paula audio (`<base>.p14`, `28 150 Hz`)**, fixed **DMA double-buffering**, fixed **`50 FPS` A/V sync** in *Bad Apple!!* and *Median*, **atomic VBL page-flip (`vbl_swap_pending`)**, and **`UMFL 4 bpl` (`16`-col, tearing-free `24-bit` Copper palette `op=17`)**.
+* Display mode aligned with *Astral Frontier: Solaris AGA* and *Aura3D* (**PAL HIRES LACE + `LOF`**, `BEAMCON0=$0020`, `FMODE=$0003`).
 * **`DEMO_MENU`** with crisp `cp850-8x8` bitmap font, 16-color `192×120` thumbnails, `INFO` panel, and direct `dos.library Execute()` launching (`S/startup-sequence` = `DEMO_MENU`, zero external `C:Delete`).
 
 ### Demos included (`640×480 @ 50 FPS`)

@@ -1,3 +1,13 @@
+## v2.1.0 — 2026-12-29 (Prawdziwe `14-bit` Paula `28 150 Hz`, Atomowy VBL Swap, `UMFL 4 bpl 24-bit`, Fix Audio *Bad Apple!!* / *Median*)
+
+* **Audio `14-bit` Paula (`<base>.p14`, `28 150 Hz`) w [`UNI_PLAY`](tools/demo_640p_src/uni_player.s):** autodetekcja `<base>.p14` (parowanie sprzętowe `AUD0+AUD3` = L, `AUD1+AUD2` = P, `vol=64` + `vol=1`, `DMACON=$820f`) z pełną kompatybilnością wsteczną dla `<base>.pcm` (`8-bit 14 075 Hz`).
+* **Naprawiony double-buffering Paula DMA (`setup_paula_stream` / `poll_paula_dma`):** wyeliminowano nadpisywanie aktywnego bufora DMA (zero trzasków i wyciszeń).
+* **Naprawiona synchronizacja audio/wideo `50 FPS`:** zdjęto błędny bit `0x08` (`25 FPS`) w nagłówkach `badapple.v64` (`219.5 s == 219.5 s`) oraz `median.v64` (`129.8 s == 129.9 s`) — muzyka gra teraz do samego końca obu dem.
+* **Atomowa podmiana buforów w VBL (`vbl_swap_pending`):** `v_disp_bpl1..4 ↔ draw_bpl1..4` przełącza się wyłącznie na początku VBL (zero rozrywania obrazu przy szybkim ruchu).
+* **Hybrydowy silnik `UMFL` (`4 bpl`, `16` kolorów, `640×480`):** scalono opcode'y `V64G` (`op=12` Copper gradient `60` pasków, `op=13/14` sprite `SPR0`, `op=15` `pal24`, `op=16` `UMF_PAL16`, `op=17` `24-bit` paleta AGA w Copper liście `LOCT=0/1` bez tearingu) oraz naprawiono limit `ensure_bytes` (`STREAM_BUF_SZ - 65536`, zero Guru `0000 0006`).
+* **Zweryfikowane na THEA1200:** *Bad Apple!!*, *Median*, *Intrinsic Gravity*, *Fluke Tribute*, *Fluke II 3D* oraz *HERO* (`640×480` `16` kol. `24-bit` AGA + `14-bit` audio) — wszystko działa poprawnie.
+* **Nowe kodery:** `tools/build_hero_640_sharp.py` (`unsharp mask` + `24-bit` paleta AGA per scena) oraz `tools/build_hero_hybrid_umfl.py`.
+
 ## v2.0.9 — 2026-12-28 (Uniwersalny Player `UNI_PLAY`, Dynamiczna Paleta `V64Q`, Raster `R32L` 32-kol. & `VectorPlayer_640_THEA1200.hdf`)
 
 * **Uniwersalny odtwarzacz [`UNI_PLAY`](tools/demo_640p_src/uni_player.s) (`5.3 KB`):** jedna binarka z autodetekcją formatu łącząca silnik wektorowy `640×480 @ 50 FPS` (`V64P/C/L/Q`) oraz rastrowy `320×200 @ 25 FPS` (`R32L`, 32 kolory PLANAR + `LZ4` wprost do Chip RAM, zero C2P), ze wspólnym audio Paula DMA `14.075 kHz` i wspólnym debounce wyjścia (`Fire`/`LMB`/`ESC`).

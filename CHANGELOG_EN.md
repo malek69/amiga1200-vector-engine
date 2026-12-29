@@ -1,3 +1,13 @@
+## v2.1.0 — 2026-12-29 (True `14-bit` Paula `28 150 Hz`, Atomic VBL Swap, `UMFL 4 bpl 24-bit`, *Bad Apple!!* / *Median* Audio Fix)
+
+* **True `14-bit` Paula audio (`<base>.p14`, `28 150 Hz`) in [`UNI_PLAY`](tools/demo_640p_src/uni_player.s):** auto-detects `<base>.p14` (hardware pairing `AUD0+AUD3` = L, `AUD1+AUD2` = R, `vol=64` + `vol=1`, `DMACON=$820f`) with full backward compatibility for `<base>.pcm` (`8-bit 14 075 Hz`).
+* **Fixed Paula DMA double-buffering (`setup_paula_stream` / `poll_paula_dma`):** stopped overwriting the active queued buffer (no clicks or silent dropouts).
+* **Fixed `50 FPS` A/V sync:** cleared erroneous `0x08` (`25 FPS`) header flag in `badapple.v64` (`219.5 s == 219.5 s`) and `median.v64` (`129.8 s == 129.9 s`) — music now plays cleanly all the way to the end.
+* **Atomic VBL page-flip (`vbl_swap_pending`):** swaps `v_disp_bpl1..4 ↔ draw_bpl1..4` exclusively at VBL start (zero tearing during fast motion).
+* **Hybrid `UMFL` engine (`4 bpl`, `16` colors, `640×480`):** merged `V64G` opcodes (`op=12` 60-band Copper gradient, `op=13/14` `SPR0`, `op=15` `pal24`, `op=16` `UMF_PAL16`, `op=17` tearing-free `24-bit` AGA Copper palette `LOCT=0/1`) and fixed `ensure_bytes` limit (`STREAM_BUF_SZ - 65536`, eliminates Guru `0000 0006`).
+* **Verified on THEA1200 hardware:** *Bad Apple!!*, *Median*, *Intrinsic Gravity*, *Fluke Tribute*, *Fluke II 3D*, and *HERO* (`640×480` `16`-col `24-bit` AGA + `14-bit` audio) all pass.
+* **New encoders:** `tools/build_hero_640_sharp.py` (`unsharp mask` + per-scene `24-bit` AGA palette) and `tools/build_hero_hybrid_umfl.py`.
+
 ## v2.0.9 — 2026-12-28 (Universal Player `UNI_PLAY`, Dynamic Palette `V64Q`, 32-col `R32L` Raster & `VectorPlayer_640_THEA1200.hdf`)
 
 * **Universal player [`UNI_PLAY`](tools/demo_640p_src/uni_player.s) (`5.3 KB`):** single binary with format auto-detection combining the `640×480 @ 50 FPS` vector engine (`V64P/C/L/Q`) and `320×200 @ 25 FPS` raster engine (`R32L`, 32-color PLANAR + `LZ4` directly into Chip RAM, zero C2P), sharing Paula DMA `14.075 kHz` audio and exit debouncing (`Fire`/`LMB`/`ESC`).

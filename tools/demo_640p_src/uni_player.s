@@ -1924,7 +1924,7 @@ vbl_ras_server:
 setup_paula_stream:
         movem.l d0-d1/a0-a2/a5,-(sp)
         tst.b   is_p14
-        bne.s   .sp_14
+        bne.w   .sp_14
         lea     aud_buf_0,a1
         bsr.w   read_pcm_chunk
         lea     aud_buf_1,a1
@@ -1941,7 +1941,15 @@ setup_paula_stream:
         move.w  #AUDIO_PER,AUD1PER(a5)
         move.w  #64,AUD1VOL(a5)
         move.w  #$8203,DMACON(a5)
-        move.w  #1,pcm_buf_idx
+        moveq   #3,d1
+.w_s8:  move.b  $6(a5),d0
+.w_s8b: cmp.b   $6(a5),d0
+        beq.s   .w_s8b
+        dbf     d1,.w_s8
+        move.w  #$0180,INTREQ(a5)
+        move.l  #aud_buf_1,AUD0LCH(a5)  ; zakolejkuj Buf 1 jako nastepny po Buf 0!
+        move.l  #aud_buf_1,AUD1LCH(a5)
+        move.w  #0,pcm_buf_idx          ; nastepny IRQ zwolni Buf 0 (do wypelnienia!)
         movem.l (sp)+,d0-d1/a0-a2/a5
         rts
 .sp_14:
@@ -1973,7 +1981,17 @@ setup_paula_stream:
         move.w  #AUDIO_PER_14,AUD2PER(a5)
         move.w  #1,AUD2VOL(a5)
         move.w  #$820f,DMACON(a5)       ; uruchom AUD0..AUD3 w lockstepie!
-        move.w  #1,pcm_buf_idx
+        moveq   #3,d1
+.w_s14: move.b  $6(a5),d0
+.w_s14b: cmp.b  $6(a5),d0
+        beq.s   .w_s14b
+        dbf     d1,.w_s14
+        move.w  #$0180,INTREQ(a5)
+        move.l  #aud_buf_1,AUD0LCH(a5)  ; zakolejkuj Buf 1 jako nastepny po Buf 0!
+        move.l  #aud_buf_1,AUD1LCH(a5)
+        move.l  #aud_lo_1,AUD2LCH(a5)
+        move.l  #aud_lo_1,AUD3LCH(a5)
+        move.w  #0,pcm_buf_idx          ; nastepny IRQ zwolni Buf 0 (do wypelnienia!)
         movem.l (sp)+,d0-d1/a0-a2/a5
         rts
 
@@ -1988,31 +2006,39 @@ poll_paula_dma:
         bne.s   .pp_14
         move.w  pcm_buf_idx(pc),d0
         beq.s   .u0
+        ; Buf 1 wlasnie skonczyl -> zakolejkuj Buf 0 (wczesniej juz gotowy!), nadpisz Buf 1!
+        move.l  #aud_buf_0,AUD0LCH(a5)
+        move.l  #aud_buf_0,AUD1LCH(a5)
         lea     aud_buf_1,a1
         clr.w   pcm_buf_idx
         bra.s   .go
-.u0:    lea     aud_buf_0,a1
+.u0:    ; Buf 0 wlasnie skonczyl -> zakolejkuj Buf 1 (wczesniej juz gotowy!), nadpisz Buf 0!
+        move.l  #aud_buf_1,AUD0LCH(a5)
+        move.l  #aud_buf_1,AUD1LCH(a5)
+        lea     aud_buf_0,a1
         move.w  #1,pcm_buf_idx
-.go:    move.l  a1,AUD0LCH(a5)
-        move.l  a1,AUD1LCH(a5)
-        bsr.w   read_pcm_chunk
+.go:    bsr.w   read_pcm_chunk
 .ns:    movem.l (sp)+,d0-d1/a0-a2/a5
         rts
 .pp_14:
         move.w  pcm_buf_idx(pc),d0
         beq.s   .u14_0
+        move.l  #aud_buf_0,AUD0LCH(a5)
+        move.l  #aud_buf_0,AUD1LCH(a5)
+        move.l  #aud_lo_0,AUD2LCH(a5)
+        move.l  #aud_lo_0,AUD3LCH(a5)
         lea     aud_buf_1,a1
         lea     aud_lo_1,a2
         clr.w   pcm_buf_idx
         bra.s   .go14
-.u14_0: lea     aud_buf_0,a1
+.u14_0: move.l  #aud_buf_1,AUD0LCH(a5)
+        move.l  #aud_buf_1,AUD1LCH(a5)
+        move.l  #aud_lo_1,AUD2LCH(a5)
+        move.l  #aud_lo_1,AUD3LCH(a5)
+        lea     aud_buf_0,a1
         lea     aud_lo_0,a2
         move.w  #1,pcm_buf_idx
-.go14:  move.l  a1,AUD0LCH(a5)
-        move.l  a1,AUD1LCH(a5)
-        move.l  a2,AUD2LCH(a5)
-        move.l  a2,AUD3LCH(a5)
-        bsr.s   read_p14_chunk
+.go14:  bsr.s   read_p14_chunk
         movem.l (sp)+,d0-d1/a0-a2/a5
         rts
 

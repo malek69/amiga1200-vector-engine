@@ -44,14 +44,15 @@
 Jedna binarka (`11 KB`, `8 699 B` kodu M68k) z autodetekcją formatu (`UNI_PLAY DH0:<nazwa>`):
 * **`V64P` / `V64C` / `V64L` / `V64Q`** — sprawdzony silnik wektorowy `640×480 @ 50 FPS` (`2 bpl`, Delta `dx/dy`, blokowe `LZ4 -9`, dynamiczna paleta Coppera `op = -2`, VFR według ruchu).
 * **`R32L`** — sprawdzony silnik rastrowy `320×200 @ 25 FPS` (`5 bpl`, **32 kolory PLANAR** bez przeplotu, `LZ4 -9` wprost do Chip RAM + `XOR delta` z zamrożoną paletą per scena).
-* **`UMFL` / `UMF2`** — opcjonalny format hybrydowy (`640×480`, `MV 1 px`, `VQ`, `GMC`, `UMF_VEC_C`, `UMF_WORM`, `LZ4 -9`).
-* **Wspólne zasoby:** jeden dekoder `LZ4`, współdzielony bufor Chip RAM (`153 KB`), audio **Paula DMA** oraz debounce wyjścia.
+* **`UMFL` / `UMF2`** — silnik hybrydowy (`640×480`, `2` lub `4 bpl` = `4/16` kol., `24-bit` Copper paleta `op=17`, `SPR0`, opcjonalny Copper gradient, `MV 1 px`, `VQ`, `GMC`, `UMF_VEC_C`, `UMF_WORM`, `LZ4 -9`).
+* **Wspólne zasoby:** jeden dekoder `LZ4`, współdzielony bufor Chip RAM (`307 KB`), **`14-bit` audio Paula (`<base>.p14`, `28 150 Hz`)** + zgodność wsteczna `<base>.pcm` (`14 075 Hz`), atomowy VBL swap oraz debounce wyjścia.
 
 ---
 
 ## Narzędzia (`tools/`)
 
 * **`tools/auto_pack_yt.py`** — **automat YT/MP4 → `UNI_PLAY`**: pobiera film, analizuje sceny (nasycenie, histogram, cięcia, kolory AGA) i sam wybiera najlepszy silnik (`V64Q` wektory vs `R32L` 32-kol. raster) + generuje audio `14 075 Hz`.
+* **`tools/build_hero_640_sharp.py`** — konwerter `640×480 @ 25 FPS` → `UMFL 4 bpl` (`unsharp mask` + `24-bit` paleta AGA w Copper liście `op=17`).
 * **`tools/vectorize_dynpal_640p.py`** — konwerter wideo → `V64Q` (4 kolory AGA, dynamiczna paleta `op = -2`, VFR).
 * **`tools/build_r32_movie.py`** — konwerter wideo → `R32L` (32 kolory PLANAR, zamrożona paleta per scena + `XOR delta`).
 * **`tools/build_scenowy_hdf.py`** — generator `DEMO_MENU` i bootowalnych obrazów RDB `.hdf` (`xdftool` + `rdbtool`).

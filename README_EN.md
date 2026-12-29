@@ -44,13 +44,15 @@
 Single binary (`11 KB`, `8 699 B` M68k code) with format auto-detection (`UNI_PLAY DH0:<name>`):
 * **`V64P` / `V64C` / `V64L` / `V64Q`** — `640×480 @ 50 FPS` vector engine (`2 bpl`, `dx/dy` delta, `LZ4 -9` blocks, dynamic Copper palette `op = -2`, motion-adaptive VFR).
 * **`R32L`** — `320×200 @ 25 FPS` raster engine (`5 bpl`, **32-color PLANAR**, progressive, `LZ4 -9` directly into Chip RAM + inter-frame `XOR delta` with scene-locked palette).
-* **Shared resources:** single `LZ4` decoder, shared Chip RAM buffer (`153 KB`), **Paula DMA `14 075 Hz`** audio, and exit debouncing.
+* **`UMFL` / `UMF2`** — hybrid engine (`640×480`, `2` or `4 bpl` = `4/16` col., `24-bit` Copper palette `op=17`, `SPR0`, optional Copper gradient, `MV 1 px`, `VQ`, `GMC`, `UMF_VEC_C`, `UMF_WORM`, `LZ4 -9`).
+* **Shared resources:** single `LZ4` decoder, shared Chip RAM buffer (`307 KB`), **`14-bit` Paula audio (`<base>.p14`, `28 150 Hz`)** + backward-compatible `<base>.pcm` (`14 075 Hz`), atomic VBL swap, and exit debouncing.
 
 ---
 
 ## Tools (`tools/`)
 
 * **`tools/auto_pack_yt.py`** — **automatic YT/MP4 → `UNI_PLAY` pipeline**: downloads video, analyzes scenes (saturation, histogram, cuts, AGA color count), auto-selects the best engine (`V64Q` vectors vs `R32L` 32-col raster), and extracts `14 075 Hz` audio.
+* **`tools/build_hero_640_sharp.py`** — `640×480 @ 25 FPS` → `UMFL 4 bpl` converter (`unsharp mask` + per-scene `24-bit` AGA Copper palette `op=17`).
 * **`tools/vectorize_dynpal_640p.py`** — video → `V64Q` converter (4-color AGA, dynamic palette `op = -2`, VFR).
 * **`tools/build_r32_movie.py`** — video → `R32L` converter (32-color PLANAR, scene-locked palette + `XOR delta`).
 * **`tools/build_scenowy_hdf.py`** — `DEMO_MENU` & bootable RDB `.hdf` builder (`xdftool` + `rdbtool`).

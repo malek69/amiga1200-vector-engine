@@ -23,7 +23,7 @@
 
 | Sekcja | Typ pamięci | Rozmiar | Rola |
 | :--- | :--- | :---: | :--- |
-| `code` | Fast / Public | **`6 479 B`** | Kod wszystkich silników + dekoder `LZ4` + Paula DMA |
+| `code` | Fast / Public | **`8 699 B`** | Kod wszystkich silników + dekoder `LZ4` + `14-bit` Paula DMA |
 | `chip_cop` | `MEMF_CHIP` | `296 B` | Listy Coppera (`vec_copper` + `ras_copper`) |
 | `chip_bpl` | `MEMF_CHIP` | `153 600 B` | Współdzielony podwójny bufor (`2×76 800 B` dla `640×480` `2 bpl` lub `2×40 000 B` dla `R32L`) |
 | `audio_chip` | `MEMF_CHIP` | `16 384 B` | Podwójny bufor Paula DMA (`aud_buf_0` + `aud_buf_1`) |

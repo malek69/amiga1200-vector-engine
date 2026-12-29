@@ -5,7 +5,7 @@
 # Architektura (`UNI_PLAY` + `VectorEngine3D`)
 
 Projekt składa się z dwóch niezależnych, uzupełniających się warstw:
-1. **`UNI_PLAY`** (`tools/demo_640p_src/uni_player.s`, **`7,6 KB`**, `code = 6 479 B`) — lekki bare-metalowy odtwarzacz AGA dla cutscenek, dem wektorowych i strumieni wideo.
+1. **`UNI_PLAY`** (`tools/demo_640p_src/uni_player.s`, **`11 KB`**, `code = 8 699 B`) — lekki bare-metalowy odtwarzacz AGA dla cutscenek, dem wektorowych i strumieni wideo (`14-bit` Paula `.p14`, atomowy VBL swap, `UMFL 4 bpl 24-bit`).
 2. **`VectorEngine3D`** (`src/main.s`, `v2.0.3`) — silnik grafiki 3D czasu rzeczywistego z Z-Buforem i cieniowaniem Gouraud/Phong.
 
 *(W ekosystemie projektu gry 3D w czasie rzeczywistym realizuje `aura3d-aga-engine`, a `amiga1200-vector-engine` dostarcza lekki moduł `UNI_PLAY` do cutscenek i dem).*

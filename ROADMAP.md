@@ -1,8 +1,8 @@
 # Roadmap — Amiga 1200 / THEA1200 Unified Vector Engine
 
 ## Aktualny stan (`v2.0.9`)
-- [x] **Uniwersalny bare-metalowy odtwarzacz AGA `UNI_PLAY` (`7.6 KB`, `code = 6 479 B`):** autodetekcja `V64P/C/L/Q` (`640×480 @ 50 FPS`), `R32L` (`320×200 @ 25 FPS`, 32 kol. planar), `UMF1`, `AXV1`, `UMF2`/`UMFL` + wspólne audio **Paula DMA**.
-- [x] **Bootowalny obraz RDB `.hdf` z `DEMO_MENU` (spakowany release `v2.0.9` `.zip`, `20.64 MB`):** 5 pełnych dem w `640×480 @ 50 FPS`, tryb PAL HIRES LACE + `LOF` (*Astral Frontier*), bezpośrednie `dos.library Execute()`.
+- [x] **Uniwersalny bare-metalowy odtwarzacz AGA `UNI_PLAY` (`11 KB`, `code = 8 699 B`):** autodetekcja `V64P/C/L/Q/G` (`640×480 @ 50 FPS`), `UMFL 4 bpl` (`16` kol. `24-bit` Copper paleta `op=17`), `R32L` (`320×200 @ 25 FPS`, 32 kol. planar) + atomowy VBL swap + **`14-bit` audio Paula (`<base>.p14`, `28 150 Hz`)**.
+- [x] **Bootowalny obraz RDB `.hdf` z `DEMO_MENU` (spakowany release `v2.1.0` `.zip`, `20.65 MB`):** 5 pełnych dem w `640×480 @ 50 FPS` z naprawionym audio `1:1`, tryb PAL HIRES LACE + `LOF` (`BEAMCON0 = $0020`), bezpośrednie `dos.library Execute()`.
 - [x] **Kompletna polska Wiki (`docs/wiki/`, 9 stron, 0 martwych linków, `485` procedur API)** oraz specyfikacja bajtowa **[docs/CODECS.md](docs/CODECS.md)**.
 - [x] **Porządek w repozytorium:** usunięte nieudane eksperymenty z `tools/`, odrzucone `.mp4` z `demos/`, stare playery przeniesione do `archive/legacy_players/`.
 

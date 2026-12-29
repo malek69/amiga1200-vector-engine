@@ -85,6 +85,20 @@ Każda płaszczyzna `640×480` = `40 × 30 = 1200` makrobloków `16×16` (`1` s�
 | `0x8A` | `VQ_RUN` | `idx.u8, cnt.u8` | Powtarza kafelek `vq_codebook[idx]` dla `cnt + 1` bloków |
 | `0x8B` | `GMC_SKIP` | `cnt.u8` | Kopiuje `cnt + 1` bloków z `axv_ref` przesuniętych o globalny wektor `(gmc_dx, gmc_dy)` |
 
+### Rozszerzenia `UMFL` w `v2.1.0` (`4 bpl`, `16` kol. `24-bit` AGA + warstwy `V64G`)
+- **Flagi nagłówka (`hdr_buf+15`):**
+  - `bit 3` (`0x08`) = `25 FPS` (połowa `50 Hz`)
+  - `bit 4` (`0x10`) = włącz `60`-paskowy Copper gradient `COLOR0` (`init_vec_copper_grad`)
+  - `bit 5` (`0x20`) = tryb **`4 bpl` (`16` kolorów, `BPLCON0 = $c205`)** + długość klatki `u32 BE` + `cur_frame_buf = 192 KB`
+- **Nowe opcode'y klatki (`exec_axv_frame`):**
+  - `12 = UMF_GRAD60` (`120 B`): `60 × u16 RGB12` → `cop_v_grad_ptrs`
+  - `13 = UMF_SPR0_POS` (`4 B`): `HSTART.u16, VSTART.u16` → `v_set_spr0_pos`
+  - `14 = UMF_SPR0_DATA` (`70 B`): `3 × u16 RGB12` + `64 B` obrazu `SPR0` `16×16`
+  - `15 = UMF_PAL24` (`12 B`): `4 × [R, G, B]` → `v_apply_pal24`
+  - `16 = UMF_PAL16` (`32 B`): `16 × u16 RGB12` → `cop_v_c0..c15` (w VBL, zero tearingu)
+  - `17 = UMF_PAL16_24` (`48 B`): `16 × [R, G, B]` → **bezszwowa `24-bit` paleta AGA w Copper liście (`BPLCON3 LOCT=0/1`)**, zero tearingu
+- **Audio `<base>.p14` (`14-bit` Paula `28 150 Hz`):** `UNI_PLAY` sprawdza najpierw `<base>.p14` (`s16be` mono @ `28 150 Hz` → `AUD0+AUD3` L, `AUD1+AUD2` P, `vol=64+1`, `DMACON=$820f`), a przy braku pliku używa `<base>.pcm` (`8-bit 14 075 Hz`).
+
 ---
 
 ## 4. Pozostałe obsługiwane formaty (zgodność wsteczna)
@@ -120,6 +134,8 @@ Każda płaszczyzna `640×480` = `40 × 30 = 1200` makrobloków `16×16` (`1` s�
 | `tools/vectorize_dynpal_640p.py` | Konwerter wideo `640×480` → `V64Q` (dynamiczna paleta `op = -2`, VFR) |
 | `tools/build_r32_movie.py` | Konwerter wideo `320×200` → `R32L` (32 kolory planar, *scene-locked palette* + `XOR delta`) |
 | `tools/v64c_to_v64l.py` | Pakowanie blokowe `V64C → V64L` (`LZ4 -9`) |
+| `tools/build_hero_640_sharp.py` | Konwerter `640×480 @ 25 FPS` → `UMFL 4 bpl` (`unsharp mask` + `24-bit` Copper paleta `op=17` per scena) |
+| `tools/build_hero_hybrid_umfl.py` | Koder hybrydowy `UMFL` (bloki `16×16` + `SPR0` + opcjonalny Copper gradient / cel-shading *XIII*) |
 | `tools/demo_640p_src/uni_player.s` | Źródło asemblerowe **`UNI_PLAY`** (`vasmm68k_mot -m68020 -Fhunkexe -kick1hunks -nosym`) |
 
 *(Eksperymentalne skrypty `encode_umf2.py`, `encode_axv.py`, `encode_rdo_umf.py`, `build_umf_demo.py`, `build_r256_movie.py` oraz `r256_player.s` zostały usunięte z `tools/` — ich historia pozostaje w gicie).*
